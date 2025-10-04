@@ -18,6 +18,7 @@ interface PlayerListProps {
   currentPlayerId?: string;
   availableCharacters?: Character[];
   characterSelections?: Record<string, string>;
+  characterAvatars?: Record<string, string>;  // characterId -> avatar URL
   onPlayerClick?: (playerId: string) => void;
 }
 
@@ -27,6 +28,7 @@ export default function PlayerList({
   currentPlayerId,
   availableCharacters = [],
   characterSelections = {},
+  characterAvatars = {},
   onPlayerClick,
 }: PlayerListProps) {
   const [viewingPlayerId, setViewingPlayerId] = useState<string | null>(null);
@@ -80,9 +82,24 @@ export default function PlayerList({
                     : "bg-gray-700"
                 } ${character ? "cursor-pointer hover:bg-gray-600" : ""}`}
               >
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-white font-medium">{player.name}</span>
+                <div className="flex items-center gap-3 flex-1">
+                  {/* Character Avatar */}
+                  {character && characterAvatars[character.id] && (
+                    <img 
+                      src={characterAvatars[character.id]} 
+                      alt={character.name}
+                      className="w-10 h-10 rounded-full object-cover border-2 border-purple-500"
+                    />
+                  )}
+                  {character && !characterAvatars[character.id] && (
+                    <div className="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center border-2 border-gray-500">
+                      <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />
+                    </div>
+                  )}
+                  
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-white font-medium">{player.name}</span>
                     {player.id === hostId && (
                       <span className="px-2 py-0.5 text-xs bg-yellow-500 text-black rounded-full font-semibold">
                         HOST
@@ -94,20 +111,32 @@ export default function PlayerList({
                       </span>
                     )}
                   </div>
-                  {character && (
-                    <span className="text-xs text-gray-400">
-                      {character.name}
-                    </span>
-                  )}
+                    {character && (
+                      <span className="text-xs text-gray-400">
+                        {character.name}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div>{getStatusIcon(player.status)}</div>
+                <div className="flex-shrink-0">{getStatusIcon(player.status)}</div>
               </div>
               
               {/* Character Details Panel */}
               {isViewing && character && (
                 <div className="mt-2 p-4 bg-gray-900 rounded-lg border border-purple-500">
-                  <h4 className="text-lg font-bold text-white mb-2">{character.name}</h4>
-                  <p className="text-sm text-gray-300 mb-3">{character.description}</p>
+                  <div className="flex items-start gap-4 mb-3">
+                    {characterAvatars[character.id] && (
+                      <img 
+                        src={characterAvatars[character.id]} 
+                        alt={character.name}
+                        className="w-20 h-20 rounded-lg object-cover border-2 border-purple-500"
+                      />
+                    )}
+                    <div className="flex-1">
+                      <h4 className="text-lg font-bold text-white mb-2">{character.name}</h4>
+                      <p className="text-sm text-gray-300">{character.description}</p>
+                    </div>
+                  </div>
                   <div className="space-y-1 text-xs">
                     <p className="text-purple-400">
                       <strong>Class:</strong> {character.attributes?.class || "Unknown"}

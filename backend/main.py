@@ -1,7 +1,8 @@
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from services.redis_session_manager import session_manager
 from services.ai_dm import ai_dm
+from services.asset_generator import asset_generator
 from websocket.connection_manager import manager
 from models import (
     CreateSessionRequest,
@@ -14,7 +15,11 @@ from models import (
 )
 import json
 import os
+import base64
+import asyncio
+from typing import List
 from dotenv import load_dotenv
+from models.game import Character
 
 load_dotenv()
 
@@ -113,8 +118,83 @@ async def get_session(session_id: str):
     )
 
 
+async def generate_character_avatars(session_id: str, characters: List[Character]):
+    """Background task to generate avatars for all characters"""
+    for character in characters:
+        try:
+            # Generate avatar for this character
+            avatar_bytes = await asset_generator.generate_avatar(
+                description=f"{character.name}: {character.description}",
+                style="fantasy art, detailed character portrait, D&D style"
+            )
+            
+            if avatar_bytes:
+                # Convert to base64 for transmission
+                avatar_base64 = base64.b64encode(avatar_bytes).decode('utf-8')
+                
+                # Send via WebSocket to all connected players in the session
+                await manager.broadcast_to_session(
+                    {
+                        "type": "character_avatar_generated",
+                        "character_id": character.id,
+                        "character_name": character.name,
+                        "avatar": f"data:image/png;base64,{avatar_base64}"
+                    },
+                    session_id
+                )
+                
+                print(f"Generated and sent avatar for {character.name}")
+            else:
+                print(f"Failed to generate avatar for {character.name}")
+                
+        except Exception as e:
+            print(f"Error generating avatar for {character.name}: {e}")
+            # Continue with other characters even if one fails
+            continue
+        
+        # Small delay to avoid rate limiting
+        await asyncio.sleep(0.5)
+
+
+async def generate_scene_background_task(session_id: str, world_description: str):
+    """Background task to generate scene background for the game"""
+    try:
+        # Extract first 500 chars of world description for the background
+        description = world_description[:500] if len(world_description) > 500 else world_description
+        
+        print(f"Generating scene background for session {session_id}...")
+        
+        # Generate scene background
+        background_bytes = await asset_generator.generate_scene_background(
+            description=description,
+            style="epic fantasy landscape, cinematic, atmospheric, immersive D&D environment"
+        )
+        
+        if background_bytes:
+            # Convert to base64 for transmission
+            background_base64 = base64.b64encode(background_bytes).decode('utf-8')
+            
+            # Send via WebSocket to all connected players in the session
+            await manager.broadcast_to_session(
+                {
+                    "type": "scene_background_generated",
+                    "background": f"data:image/png;base64,{background_base64}"
+                },
+                session_id
+            )
+            
+            print(f"Generated and sent scene background for session {session_id}")
+        else:
+            print(f"Failed to generate scene background for session {session_id}")
+            
+    except Exception as e:
+        print(f"Error generating scene background: {e}")
+        import traceback
+        traceback.print_exc()
+
+
 @app.post("/api/sessions/{session_id}/world")
-async def generate_world(session_id: str, request: GenerateWorldRequest):
+async def generate_world(session_id: str, request: GenerateWorldRequest, background_tasks: BackgroundTasks):
     """Generate world for the game (host only)"""
     session = session_manager.get_session(session_id)
     
@@ -175,8 +255,14 @@ async def generate_world(session_id: str, request: GenerateWorldRequest):
         },
         session_id
     )
+
+    # Start background task to generate avatars for each character
+    background_tasks.add_task(generate_character_avatars, session_id, characters)
     
-    return {"status": "world_generated", "num_characters": len(characters)}
+    # Start background task to generate scene background
+    background_tasks.add_task(generate_scene_background_task, session_id, world.content)
+    
+    return {"status": "world_generated", "num_characters": len(characters), "characters": characters}
 
 
 @app.post("/api/sessions/{session_id}/select_character")

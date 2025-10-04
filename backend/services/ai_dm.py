@@ -10,7 +10,7 @@ load_dotenv()
 
 
 class AIDungeonMaster:
-    """AI Dungeon Master powered by Gemini-2.0-flash-exp"""
+    """AI Dungeon Master powered by Gemini-2.0-flash"""
     
     def __init__(self):
         api_key = os.getenv("GEMINI_API_KEY")
@@ -18,7 +18,7 @@ class AIDungeonMaster:
             raise ValueError("GEMINI_API_KEY not found in environment variables")
         
         genai.configure(api_key=api_key)
-        self.model = genai.GenerativeModel("gemini-2.0-flash-exp")
+        self.model = genai.GenerativeModel("gemini-2.0-flash")
         
         # Load instruction prompts
         self.world_instruction = self._load_instruction("generate_world.md")
