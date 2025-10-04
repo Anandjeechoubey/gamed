@@ -1,25 +1,24 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
-import os
-import json
-
+from services.redis_session_manager import session_manager
+from services.ai_dm import ai_dm
+from websocket.connection_manager import manager
 from models import (
     CreateSessionRequest,
     JoinSessionRequest,
     PlayerResponse,
     SessionResponse,
-    PlayerStatus,
     GenerateWorldRequest,
     SelectCharacterRequest,
+    PlayerStatus,
 )
-from services import session_manager, ai_dm
-from websocket import manager
+import json
+import os
+from dotenv import load_dotenv
 
 load_dotenv()
 
 app = FastAPI(title="D&D AI Backend", version="1.0.0")
-
 # Configure CORS
 origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 app.add_middleware(
@@ -125,16 +124,36 @@ async def generate_world(session_id: str, request: GenerateWorldRequest):
     if session.status != "waiting":
         raise HTTPException(status_code=400, detail="World already generated")
     
-    # Generate world
-    world = ai_dm.generate_world(request.host_input)
+    # Generate world with tracking
+    world, prompt_used, world_response = ai_dm.generate_world(request.host_input)
     session.world = world
     session.status = "world_generated"
+    
+    # Track world generation event
+    session.add_event(
+        event_type="world_generation_started",
+        actor_id=session.host_id,
+        data={"host_input": request.host_input},
+        llm_request=prompt_used,
+        llm_response=world_response,
+        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "world_generation"}
+    )
     
     # Generate 2x characters based on number of players
     num_players = len(session.players)
     characters = ai_dm.generate_characters(num_players * 2, world)
     session.available_characters = characters
     session.status = "character_selection"
+    
+    # Track character generation
+    session.add_event(
+        event_type="characters_generated",
+        actor_id="system",
+        data={
+            "num_characters": len(characters),
+            "character_names": [c.name for c in characters]
+        }
+    )
     
     # Update all players to character selection status
     for player in session.players:
@@ -191,7 +210,10 @@ async def select_character(session_id: str, request: SelectCharacterRequest):
     player.character = character
     player.status = PlayerStatus.CHARACTER_SELECTION  # Keep in selection state until host confirms
     
-    session_manager.update_session(session)
+    # Track character selection event
+    session_manager.add_character_selection_event(
+        session, request.player_id, request.character_id, character.name
+    )
     
     # Notify all players
     await manager.broadcast_to_session(
@@ -232,7 +254,8 @@ async def lock_character_selections(session_id: str):
     for player in session.players:
         player.status = PlayerStatus.READY
     
-    session_manager.update_session(session)
+    # Track selections locked event
+    session_manager.add_selections_locked_event(session)
     
     # Notify all players
     await manager.broadcast_to_session(
@@ -262,9 +285,23 @@ async def start_campaign(session_id: str):
     print(f"Generating campaign with world content length: {len(session.world.content) if session.world else 0}")
     print(f"Number of characters: {len(selected_characters)}")
     
-    campaign = ai_dm.generate_campaign(session.world, selected_characters)
+    campaign, prompt_used, campaign_response = ai_dm.generate_campaign(session.world, selected_characters)
     session.campaign = campaign
     session.status = "active"
+    
+    # Track campaign generation event
+    session.add_event(
+        event_type="campaign_started",
+        actor_id=session.host_id,
+        data={
+            "campaign_length": len(campaign),
+            "num_players": len(session.players),
+            "characters": [{"name": c.name, "player": p.name} for p in session.players if p.character for c in [p.character]]
+        },
+        llm_request=prompt_used[:1000],  # Truncate for storage
+        llm_response=campaign_response,
+        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "campaign_generation"}
+    )
     
     # Update all players to active
     for player in session.players:

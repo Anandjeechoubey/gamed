@@ -1,7 +1,8 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Literal, Dict, Any
+from typing import List, Optional, Literal, Dict, Any, Union
 from datetime import datetime
 from enum import Enum
+import json
 
 
 class PlayerStatus(str, Enum):
@@ -55,6 +56,20 @@ class World(BaseModel):
     generated_at: datetime = Field(default_factory=datetime.now)
 
 
+class GameEvent(BaseModel):
+    """Tracks every action/event in the game for full replay capability"""
+    event_id: str
+    timestamp: datetime = Field(default_factory=datetime.now)
+    event_type: str  # e.g., "session_created", "player_joined", "world_generated", "character_selected", etc.
+    actor_id: Optional[str] = None  # Player or system that triggered the event
+    data: Dict[str, Any] = {}  # Event-specific data
+    
+    # For LLM interactions
+    llm_request: Optional[str] = None  # User input or prompt sent to LLM
+    llm_response: Optional[str] = None  # Response from LLM
+    llm_metadata: Dict[str, Any] = {}  # Model, tokens, etc.
+
+
 class GameSession(BaseModel):
     id: str
     host_id: str
@@ -67,6 +82,10 @@ class GameSession(BaseModel):
     world: Optional[World] = None  # Generated world
     available_characters: List[Character] = []  # Characters generated for players
     campaign: Optional[str] = None  # Generated campaign
+    
+    # Event tracking for full game replay
+    events: List[GameEvent] = []  # Complete chronological event log
+    last_updated: datetime = Field(default_factory=datetime.now)
     
     def add_player(self, player: Player) -> bool:
         if len(self.players) >= self.max_players:
@@ -91,6 +110,24 @@ class GameSession(BaseModel):
     def is_character_selected(self, character_id: str) -> bool:
         """Check if a character is already selected by a player"""
         return any(p.character and p.character.id == character_id for p in self.players)
+    
+    def add_event(self, event_type: str, actor_id: Optional[str] = None, 
+                  data: Dict[str, Any] = None, llm_request: Optional[str] = None,
+                  llm_response: Optional[str] = None, llm_metadata: Dict[str, Any] = None) -> GameEvent:
+        """Add an event to the session history"""
+        import uuid
+        event = GameEvent(
+            event_id=str(uuid.uuid4()),
+            event_type=event_type,
+            actor_id=actor_id,
+            data=data or {},
+            llm_request=llm_request,
+            llm_response=llm_response,
+            llm_metadata=llm_metadata or {}
+        )
+        self.events.append(event)
+        self.last_updated = datetime.now()
+        return event
 
 
 class CreateSessionRequest(BaseModel):

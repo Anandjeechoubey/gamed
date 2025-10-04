@@ -170,28 +170,34 @@ Return ONLY valid JSON."""
             turn_number=turn_number,
             narration="The story continues as you venture deeper into the unknown...",
             prompt=Prompt(
-                type=PromptType.TEXT,
                 question="What do you do next?",
                 max_length=200
             )
         )
     
-    def generate_world(self, host_input: str) -> World:
-        """Generate a world using the world generation instruction + host input"""
+    def generate_world(self, user_input: str) -> tuple[World, str, str]:
+        """Generate a world based on user input
+        
+        Returns:
+            tuple: (World, prompt_used, response_text)
+        """
+        
         prompt = f"""{self.world_instruction}
 
-Host input for world customization:
-{host_input}
+User input for world customization:
+{user_input}
 
-Generate a complete world based on the instruction above and the host's input. Follow the structure exactly."""
+Generate a complete world document following the instruction format above.
+"""
         
         try:
             response = self.model.generate_content(prompt)
             world_content = response.text
-            return World(content=world_content)
+            return World(content=world_content), prompt, world_content
         except Exception as e:
             print(f"Error generating world: {e}")
-            return World(content="A mysterious world awaits to be explored...")
+            fallback = "A mysterious world awaits to be explored..."
+            return World(content=fallback), prompt, fallback
     
     def generate_characters(self, num_players: int, world: World) -> List[Character]:
         """Generate characters based on the number of players and the world"""
@@ -243,8 +249,12 @@ Return ONLY valid JSON in this exact format:
             # Fallback characters
             return self._get_fallback_characters(num_players)
     
-    def generate_campaign(self, world: World, characters: List[Character]) -> str:
-        """Generate a campaign based on the world and selected characters"""
+    def generate_campaign(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
+        """Generate a campaign based on the world and selected characters
+        
+        Returns:
+            tuple: (campaign_text, prompt_used, response_text)
+        """
         
         # Build character information
         char_info = "\n".join([
@@ -265,10 +275,12 @@ Based on the world and characters above, generate a complete campaign following 
         
         try:
             response = self.model.generate_content(prompt)
-            return response.text
+            campaign_text = response.text
+            return campaign_text, prompt, campaign_text
         except Exception as e:
             print(f"Error generating campaign: {e}")
-            return "The adventure begins as the heroes gather..."
+            fallback = "The adventure begins as the heroes gather..."
+            return fallback, prompt, fallback
     
     def _parse_json_response(self, response_text: str) -> dict:
         """Parse JSON response, handling markdown code blocks"""
