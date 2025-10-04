@@ -13,6 +13,7 @@ from .game import (
     SessionResponse,
     GenerateWorldRequest,
     SelectCharacterRequest,
+    GameEvent
 )
 
 __all__ = [
@@ -30,4 +31,5 @@ __all__ = [
     "SessionResponse",
     "GenerateWorldRequest",
     "SelectCharacterRequest",
+    "GameEvent",
 ]
