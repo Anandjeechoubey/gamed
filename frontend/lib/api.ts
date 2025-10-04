@@ -32,6 +32,7 @@ export interface SessionResponse {
   world?: any;
   available_characters?: any[];
   campaign?: string;
+  current_scene?: any;
 }
 
 export interface JoinResponse {

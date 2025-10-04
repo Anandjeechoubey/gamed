@@ -1,6 +1,7 @@
 from .game import (
     Player,
     PlayerStatus,
+    PlayerStats,
     Character,
     World,
     Prompt,
@@ -18,11 +19,17 @@ from .game import (
     LoginRequest,
     UserResponse,
     GameHistoryResponse,
+    Scene,
+    SceneObjective,
+    PlayerAction,
+    PlayerActionRequest,
+    StartSceneRequest,
 )
 
 __all__ = [
     "Player",
     "PlayerStatus",
+    "PlayerStats",
     "Character",
     "World",
     "Prompt",
@@ -40,4 +47,9 @@ __all__ = [
     "LoginRequest",
     "UserResponse",
     "GameHistoryResponse",
+    "Scene",
+    "SceneObjective",
+    "PlayerAction",
+    "PlayerActionRequest",
+    "StartSceneRequest",
 ]
