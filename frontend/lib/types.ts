@@ -48,3 +48,37 @@ export interface WSMessage {
   type: string;
   [key: string]: any;
 }
+
+export interface User {
+  handle: string;
+  display_name: string;
+  created_at: string;
+}
+
+export interface GameParticipant {
+  user_handle: string;
+  character_name: string | null;
+  joined_at: string;
+}
+
+export interface GameHistory {
+  id: number;
+  session_id: string;
+  host_handle: string;
+  status: string;
+  created_at: string;
+  completed_at: string | null;
+  participant_count: number;
+  participants: GameParticipant[];
+}
+
+export interface GameEvent {
+  event_id: string;
+  timestamp: string;
+  event_type: string;
+  actor_id: string | null;
+  data: Record<string, any>;
+  llm_request: string | null;
+  llm_response: string | null;
+  llm_metadata: Record<string, any>;
+}

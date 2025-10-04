@@ -20,6 +20,17 @@ class Character(BaseModel):
     description: str
     attributes: Dict[str, Any] = {}  # Flexible character attributes
     backstory: str = ""
+
+
+class PlayerStats(BaseModel):
+    """Player's game stats that evolve during gameplay"""
+    health: int = 100
+    max_health: int = 100
+    experience: int = 0
+    level: int = 1
+    inventory: List[str] = []  # Items acquired during gameplay
+    status_effects: List[str] = []  # Buffs/debuffs
+    notes: str = ""  # Player's personal notes
     
 
 class Player(BaseModel):
@@ -27,6 +38,7 @@ class Player(BaseModel):
     name: str
     status: PlayerStatus = PlayerStatus.WAITING
     character: Optional[Character] = None  # Selected character
+    stats: PlayerStats = Field(default_factory=PlayerStats)  # Player's gameplay stats
     joined_at: datetime = Field(default_factory=datetime.now)
 
 
@@ -56,6 +68,40 @@ class World(BaseModel):
     generated_at: datetime = Field(default_factory=datetime.now)
 
 
+class SceneObjective(BaseModel):
+    """What players need to accomplish in a scene"""
+    description: str
+    completed: bool = False
+    success_conditions: List[str] = []
+
+
+class PlayerAction(BaseModel):
+    """A player's action within a scene"""
+    action_id: str
+    player_id: str
+    player_name: str
+    action_text: str  # What the player wants to do
+    timestamp: datetime = Field(default_factory=datetime.now)
+    dm_response: Optional[str] = None  # DM's narration of the outcome
+    stat_changes: Dict[str, Any] = {}  # HP changes, items gained, etc.
+
+
+class Scene(BaseModel):
+    """A dynamic scene within the campaign"""
+    scene_id: str
+    scene_number: int
+    title: str
+    description: str  # Initial scene setting
+    objective: SceneObjective
+    participating_players: List[str] = []  # Player IDs involved in this scene
+    actions: List[PlayerAction] = []  # All actions taken in this scene
+    current_turn_player: Optional[str] = None  # Which player's turn it is
+    status: Literal["active", "completed"] = "active"
+    created_at: datetime = Field(default_factory=datetime.now)
+    completed_at: Optional[datetime] = None
+    outcome_summary: Optional[str] = None  # Summary when scene completes
+
+
 class GameEvent(BaseModel):
     """Tracks every action/event in the game for full replay capability"""
     event_id: str
@@ -81,7 +127,12 @@ class GameSession(BaseModel):
     max_players: int = 6
     world: Optional[World] = None  # Generated world
     available_characters: List[Character] = []  # Characters generated for players
-    campaign: Optional[str] = None  # Generated campaign
+    campaign: Optional[str] = None  # Generated campaign (now serves as story guide)
+    
+    # Scene-based gameplay
+    scenes: List[Scene] = []  # All scenes in the game
+    current_scene: Optional[Scene] = None  # Active scene
+    campaign_progress: int = 0  # % of campaign completed
     
     # Event tracking for full game replay
     events: List[GameEvent] = []  # Complete chronological event log
@@ -132,12 +183,14 @@ class GameSession(BaseModel):
 
 class CreateSessionRequest(BaseModel):
     host_name: str
-    max_players: int = Field(default=6, ge=2, le=6)
+    user_handle: str
+    max_players: int = Field(default=6, ge=1, le=6)
 
 
 class JoinSessionRequest(BaseModel):
     session_id: str
     player_name: str
+    user_handle: str
 
 
 class PlayerResponse(BaseModel):
@@ -163,3 +216,40 @@ class GenerateWorldRequest(BaseModel):
 class SelectCharacterRequest(BaseModel):
     player_id: str
     character_id: str
+    user_handle: str
+
+
+class CreateUserRequest(BaseModel):
+    handle: str = Field(min_length=3, max_length=20, pattern=r"^[a-zA-Z0-9_]+$")
+    display_name: str = Field(min_length=1, max_length=50)
+
+
+class LoginRequest(BaseModel):
+    handle: str
+
+
+class UserResponse(BaseModel):
+    handle: str
+    display_name: str
+    created_at: str
+
+
+class GameHistoryResponse(BaseModel):
+    id: int
+    session_id: str
+    host_handle: str
+    status: str
+    created_at: str
+    completed_at: Optional[str]
+    participant_count: int
+    participants: List[Dict[str, Any]]
+
+
+class PlayerActionRequest(BaseModel):
+    player_id: str
+    action_text: str  # What the player wants to do
+
+
+class StartSceneRequest(BaseModel):
+    """Request to generate a new scene"""
+    pass  # System will use current game state

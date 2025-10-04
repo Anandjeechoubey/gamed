@@ -26,6 +26,7 @@ export default function GamePage({ params }: PageProps) {
 
   const [playerId, setPlayerId] = useState<string>("");
   const [playerName, setPlayerName] = useState<string>("");
+  const [userHandle, setUserHandle] = useState<string>("");
   const [players, setPlayers] = useState<Player[]>([]);
   const [hostId, setHostId] = useState<string>("");
   const [gameStatus, setGameStatus] = useState<"waiting" | "world_generated" | "character_selection" | "ready" | "active" | "completed">("waiting");
@@ -45,23 +46,79 @@ export default function GamePage({ params }: PageProps) {
   const [isLockingSelections, setIsLockingSelections] = useState(false);
   const [characterAvatars, setCharacterAvatars] = useState<Record<string, string>>({});  // characterId -> avatar URL
   const [sceneBackground, setSceneBackground] = useState<string | null>(null);  // Scene background image URL
+  const [isEndingGame, setIsEndingGame] = useState(false);
+  
+  // Scene-based gameplay
+  const [currentScene, setCurrentScene] = useState<any>(null);
+  const [actionInput, setActionInput] = useState("");
+  const [isSubmittingAction, setIsSubmittingAction] = useState(false);
 
   useEffect(() => {
     // Get player info from localStorage
     const storedPlayerId = localStorage.getItem("playerId");
     const storedPlayerName = localStorage.getItem("playerName");
     const storedSessionId = localStorage.getItem("sessionId");
+    const storedUserHandle = localStorage.getItem("userHandle");
 
-    if (!storedPlayerId || !storedPlayerName || storedSessionId !== sessionId) {
+    if (!storedPlayerId || !storedPlayerName || storedSessionId !== sessionId || !storedUserHandle) {
       router.push("/");
       return;
     }
 
     setPlayerId(storedPlayerId);
     setPlayerName(storedPlayerName);
+    setUserHandle(storedUserHandle);
 
-    // Fetch session details
-    fetchSessionDetails();
+    // Fetch session details and restore state
+    const loadSessionState = async () => {
+      try {
+        const session = await api.getSession(sessionId);
+        setPlayers(session.players);
+        setHostId(session.host_id);
+        setGameStatus(session.status as any);
+        
+        // Restore available characters if they exist
+        if (session.available_characters && session.available_characters.length > 0) {
+          setAvailableCharacters(session.available_characters);
+        }
+        
+        // Restore campaign narrative if it exists (old system - shouldn't be shown)
+        if (session.campaign) {
+          setCampaignNarrative(session.campaign);
+        }
+        
+        // Restore current scene if it exists (NEW!)
+        if (session.current_scene) {
+          setCurrentScene(session.current_scene);
+          console.log("Scene restored:", session.current_scene);
+        }
+        
+        // Restore character selections from players
+        const selections: Record<string, string> = {};
+        session.players.forEach((player: any) => {
+          if (player.character) {
+            selections[player.id] = player.character.id;
+            // Use storedPlayerId directly to avoid state timing issues
+            if (player.id === storedPlayerId) {
+              setSelectedCharacter(player.character.id);
+            }
+          }
+        });
+        setCharacterSelections(selections);
+        
+        console.log("Session details restored:", {
+          status: session.status,
+          hasCharacters: (session.available_characters?.length || 0) > 0,
+          hasCampaign: !!session.campaign,
+          hasScene: !!session.current_scene,
+          players: session.players.length
+        });
+      } catch (error) {
+        console.error("Failed to fetch session:", error);
+      }
+    };
+    
+    loadSessionState();
 
     // Setup WebSocket connection
     const websocket = new WebSocketClient(
@@ -81,17 +138,6 @@ export default function GamePage({ params }: PageProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
-
-  const fetchSessionDetails = async () => {
-    try {
-      const session = await api.getSession(sessionId);
-      setPlayers(session.players);
-      setHostId(session.host_id);
-      setGameStatus(session.status as any);
-    } catch (error) {
-      console.error("Failed to fetch session:", error);
-    }
-  };
 
   const handleWebSocketMessage = (message: WSMessage) => {
     console.log("WebSocket message received:", message);
@@ -163,10 +209,49 @@ export default function GamePage({ params }: PageProps) {
         break;
 
       case "campaign_started":
-        console.log("Campaign started", message);
+        console.log("Campaign started - should not see this anymore");
         setGameStatus("active");
-        if (message.campaign) {
-          setCampaignNarrative(message.campaign);
+        break;
+
+      case "scene_started":
+        console.log("Scene started", message);
+        setGameStatus("active");
+        setCurrentScene(message.scene);
+        break;
+
+      case "action_result":
+        console.log("Action result received:", message);
+        // Update scene with new action and narration
+        setCurrentScene((prev: any) => {
+          if (!prev) return prev;
+          
+          const updatedScene = {
+            ...prev,
+            actions: [...(prev.actions || []), message.action],
+            current_turn_player: message.next_turn_player
+          };
+          
+          // Update objective if scene is complete
+          if (message.scene_complete) {
+            updatedScene.objective = { 
+              ...prev.objective, 
+              completed: true 
+            };
+          }
+          
+          console.log("Scene updated with new action:", updatedScene);
+          return updatedScene;
+        });
+        
+        // Update player stats if included
+        if (message.updated_player_stats) {
+          setPlayers((prevPlayers: any[]) => 
+            prevPlayers.map(p => 
+              p.id === message.updated_player_stats.player_id 
+                ? { ...p, stats: message.updated_player_stats }
+                : p
+            )
+          );
         }
         break;
 
@@ -181,6 +266,13 @@ export default function GamePage({ params }: PageProps) {
       case "scene_background_generated":
         console.log("Scene background generated");
         setSceneBackground(message.background);
+        break;
+
+      case "game_completed":
+        console.log("Game completed", message);
+        setGameStatus("completed");
+        alert(message.message || "Game has been completed by the host");
+        router.push("/dashboard");
         break;
     }
   };
@@ -211,7 +303,11 @@ export default function GamePage({ params }: PageProps) {
       await fetch(`http://localhost:8000/api/sessions/${sessionId}/select_character`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_id: playerId, character_id: characterId }),
+        body: JSON.stringify({ 
+          player_id: playerId, 
+          character_id: characterId,
+          user_handle: userHandle 
+        }),
       });
       setSelectedCharacter(characterId);
       console.log("Character selected:", characterId);
@@ -255,6 +351,60 @@ export default function GamePage({ params }: PageProps) {
       });
     } catch (error) {
       console.error("Failed to submit response:", error);
+    }
+  };
+
+  const handleEndGame = async () => {
+    if (!confirm("Are you sure you want to end this game? All players will be notified.")) {
+      return;
+    }
+
+    setIsEndingGame(true);
+    try {
+      await api.completeGame(sessionId);
+      alert("Game has been completed! Redirecting to dashboard...");
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Failed to end game:", error);
+      alert("Failed to end game. Please try again.");
+    } finally {
+      setIsEndingGame(false);
+    }
+  };
+
+  const handleSubmitAction = async () => {
+    if (!actionInput.trim()) {
+      alert("Please enter an action");
+      return;
+    }
+
+    setIsSubmittingAction(true);
+    try {
+      await fetch(`http://localhost:8000/api/sessions/${sessionId}/action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          player_id: playerId,
+          action_text: actionInput
+        })
+      });
+      setActionInput(""); // Clear input after submission
+    } catch (error) {
+      console.error("Failed to submit action:", error);
+      alert("Failed to submit action. Please try again.");
+    } finally {
+      setIsSubmittingAction(false);
+    }
+  };
+
+  const handleNextScene = async () => {
+    try {
+      await fetch(`http://localhost:8000/api/sessions/${sessionId}/next_scene`, {
+        method: "POST"
+      });
+    } catch (error) {
+      console.error("Failed to generate next scene:", error);
+      alert("Failed to generate next scene.");
     }
   };
 
@@ -332,7 +482,7 @@ export default function GamePage({ params }: PageProps) {
                 <p className="text-gray-300 mb-6">
                   Share the session code with your friends to join the adventure!
                 </p>
-                {isHost && players.length >= 2 ? (
+                {isHost && players.length >= 1 ? (
                   <div className="space-y-4">
                     <h3 className="text-xl font-bold text-white">Generate Your World</h3>
                     <textarea
@@ -361,7 +511,7 @@ export default function GamePage({ params }: PageProps) {
                   </div>
                 ) : (
                   <p className="text-yellow-400">
-                    {isHost ? "Need at least 2 players to start" : "Waiting for host to generate the world..."}
+                    {isHost ? "Ready to start when you are!" : "Waiting for host to generate the world..."}
                   </p>
                 )}
               </div>
@@ -480,30 +630,253 @@ export default function GamePage({ params }: PageProps) {
               </div>
             )}
 
-            {gameStatus === "active" && campaignNarrative && (
-              <div className="bg-gray-800 rounded-lg p-8 shadow-lg">
-                <h2 className="text-3xl font-bold text-white mb-6 text-center">
-                  Your Campaign Story
-                </h2>
-                <div className="prose prose-invert max-w-none">
-                  <div className="text-gray-200 leading-relaxed whitespace-pre-wrap">
-                    {campaignNarrative}
+            {gameStatus === "active" && currentScene && (
+              <div className="space-y-6">
+                {/* Scene Header */}
+                <div className="bg-gradient-to-r from-purple-900 to-blue-900 rounded-lg p-6 shadow-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <h2 className="text-3xl font-bold text-white">
+                      Scene {currentScene.scene_number}: {currentScene.title}
+                    </h2>
+                    {isHost && (
+                      <button
+                        onClick={handleEndGame}
+                        disabled={isEndingGame}
+                        className="bg-red-600 hover:bg-red-700 disabled:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm"
+                      >
+                        {isEndingGame ? "Ending..." : "End Game"}
+                      </button>
+                    )}
+                  </div>
+                  <div className="bg-black/20 rounded p-4 mt-4">
+                    <p className="text-sm text-purple-300 font-semibold mb-2">🎯 Objective:</p>
+                    <p className="text-white">{currentScene.objective?.description}</p>
+                    {currentScene.objective?.completed && (
+                      <p className="text-green-400 font-bold mt-2">✅ Objective Complete!</p>
+                    )}
                   </div>
                 </div>
+
+                {/* Scene Description */}
+                <div className="bg-gray-800 rounded-lg p-8 shadow-lg">
+                  <div className="prose prose-invert max-w-none">
+                    <div className="text-gray-200 leading-relaxed whitespace-pre-wrap text-lg">
+                      {currentScene.description}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action History */}
+                {currentScene.actions && currentScene.actions.length > 0 && (
+                  <div className="bg-gray-800 rounded-lg p-6 shadow-lg space-y-4">
+                    <h3 className="text-xl font-bold text-white mb-4">📜 Story So Far</h3>
+                    {currentScene.actions.map((action: any) => (
+                      <div key={action.action_id} className="border-l-4 border-blue-500 pl-4 py-2">
+                        <p className="text-blue-400 font-semibold">
+                          {action.player_name}: "{action.action_text}"
+                        </p>
+                        <div className="text-gray-300 mt-2 italic">
+                          {action.narration}
+                        </div>
+                        {action.stat_changes && (action.stat_changes.items_gained?.length > 0 || action.stat_changes.health_change !== 0) && (
+                          <div className="text-sm text-yellow-400 mt-2">
+                            {action.stat_changes.health_change !== 0 && (
+                              <span className="mr-4">
+                                {action.stat_changes.health_change > 0 ? '❤️ +' : '💔 '}
+                                {action.stat_changes.health_change} HP
+                              </span>
+                            )}
+                            {action.stat_changes.items_gained?.map((item: string) => (
+                              <span key={item} className="mr-2">🎒 +{item}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Action Input */}
+                {!currentScene.objective?.completed && (
+                  <div className="bg-gray-800 rounded-lg p-6 shadow-lg">
+                    <div className="mb-4">
+                      {currentScene.current_turn_player === playerId ? (
+                        <p className="text-green-400 font-bold text-lg">🎮 It's your turn!</p>
+                      ) : (
+                        <p className="text-yellow-400 font-semibold">
+                          ⏳ Waiting for {players.find(p => p.id === currentScene.current_turn_player)?.name || 'another player'}'s action...
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <textarea
+                        value={actionInput}
+                        onChange={(e) => setActionInput(e.target.value)}
+                        placeholder="What do you do? (e.g., 'I search the room for clues', 'I attack the goblin', 'I try to persuade the guard')"
+                        className="w-full bg-gray-700 text-white rounded-lg p-4 min-h-[100px] resize-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                        disabled={currentScene.current_turn_player !== playerId || isSubmittingAction}
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            if (currentScene.current_turn_player === playerId) {
+                              handleSubmitAction();
+                            }
+                          }
+                        }}
+                      />
+                      <button
+                        onClick={handleSubmitAction}
+                        disabled={currentScene.current_turn_player !== playerId || isSubmittingAction || !actionInput.trim()}
+                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-bold py-3 px-6 rounded-lg transition-colors"
+                      >
+                        {isSubmittingAction ? "Submitting..." : "Take Action"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Next Scene Button (Host only, when objective complete) */}
+                {isHost && currentScene.objective?.completed && (
+                  <div className="bg-green-900/30 border-2 border-green-500 rounded-lg p-6 shadow-lg text-center">
+                    <p className="text-green-400 font-bold mb-4">
+                      ✅ Scene Complete! Ready for the next chapter?
+                    </p>
+                    <button
+                      onClick={handleNextScene}
+                      className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors"
+                    >
+                      Continue to Next Scene
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
 
           {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <PlayerList
-              players={players}
-              hostId={hostId}
-              currentPlayerId={playerId}
-              availableCharacters={availableCharacters}
-              characterSelections={characterSelections}
-              characterAvatars={characterAvatars}
-            />
+          <div className="lg:col-span-1 space-y-4">
+            {/* Player Stats (Active Game) */}
+            {gameStatus === "active" && players.length > 0 && (
+              <div className="bg-gray-800 rounded-lg p-6 shadow-lg">
+                <h3 className="text-xl font-bold text-white mb-4">🎭 Party</h3>
+                <div className="space-y-4">
+                  {players.map((player: any) => (
+                    <div 
+                      key={player.id} 
+                      className={`bg-gray-700 rounded-lg p-4 border-2 ${
+                        player.id === playerId 
+                          ? 'border-blue-500' 
+                          : currentScene?.current_turn_player === player.id
+                          ? 'border-yellow-500'
+                          : 'border-transparent'
+                      }`}
+                    >
+                      {/* Player Name & Character */}
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <p className="text-white font-bold">{player.name}</p>
+                          <p className="text-gray-400 text-sm">
+                            {player.character?.name || "No character"}
+                          </p>
+                        </div>
+                        {currentScene?.current_turn_player === player.id && (
+                          <span className="text-yellow-400 text-xs font-bold animate-pulse">
+                            🎮 TURN
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Stats */}
+                      {player.stats && (
+                        <div className="space-y-2">
+                          {/* Health Bar */}
+                          <div>
+                            <div className="flex justify-between text-xs mb-1">
+                              <span className="text-gray-400">HP</span>
+                              <span className="text-red-400 font-mono">
+                                {player.stats.health}/{player.stats.max_health}
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-600 rounded-full h-2">
+                              <div 
+                                className="bg-gradient-to-r from-red-600 to-red-400 h-2 rounded-full transition-all duration-300"
+                                style={{ width: `${(player.stats.health / player.stats.max_health) * 100}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Level & XP */}
+                          <div className="flex items-center justify-between text-sm">
+                            <div className="flex items-center gap-2">
+                              <span className="text-purple-400 font-bold">
+                                Lvl {player.stats.level}
+                              </span>
+                              <span className="text-gray-500">|</span>
+                              <span className="text-blue-400 text-xs">
+                                {player.stats.experience} XP
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Inventory */}
+                          {player.stats.inventory && player.stats.inventory.length > 0 && (
+                            <div className="mt-2 pt-2 border-t border-gray-600">
+                              <p className="text-xs text-gray-400 mb-1">🎒 Inventory:</p>
+                              <div className="flex flex-wrap gap-1">
+                                {player.stats.inventory.slice(0, 5).map((item: string, idx: number) => (
+                                  <span 
+                                    key={idx} 
+                                    className="text-xs bg-gray-600 text-yellow-300 px-2 py-1 rounded"
+                                    title={item}
+                                  >
+                                    {item.length > 10 ? item.substring(0, 10) + '...' : item}
+                                  </span>
+                                ))}
+                                {player.stats.inventory.length > 5 && (
+                                  <span className="text-xs text-gray-400">
+                                    +{player.stats.inventory.length - 5} more
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Status Effects */}
+                          {player.stats.status_effects && player.stats.status_effects.length > 0 && (
+                            <div className="mt-2 pt-2 border-t border-gray-600">
+                              <p className="text-xs text-gray-400 mb-1">✨ Effects:</p>
+                              <div className="flex flex-wrap gap-1">
+                                {player.stats.status_effects.map((effect: string, idx: number) => (
+                                  <span 
+                                    key={idx} 
+                                    className="text-xs bg-purple-900/50 text-purple-300 px-2 py-1 rounded"
+                                  >
+                                    {effect}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Player List (Non-Active Game) */}
+            {gameStatus !== "active" && (
+              <PlayerList
+                players={players}
+                hostId={hostId}
+                currentPlayerId={playerId}
+                availableCharacters={availableCharacters}
+                characterSelections={characterSelections}
+                characterAvatars={characterAvatars}
+              />
+            )}
           </div>
         </div>
       </div>
