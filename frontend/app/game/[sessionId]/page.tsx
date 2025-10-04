@@ -44,6 +44,7 @@ export default function GamePage({ params }: PageProps) {
   const [viewingPlayer, setViewingPlayer] = useState<string | null>(null);
   const [campaignNarrative, setCampaignNarrative] = useState<string | null>(null);
   const [isLockingSelections, setIsLockingSelections] = useState(false);
+  const [isEndingGame, setIsEndingGame] = useState(false);
 
   useEffect(() => {
     // Get player info from localStorage
@@ -61,8 +62,49 @@ export default function GamePage({ params }: PageProps) {
     setPlayerName(storedPlayerName);
     setUserHandle(storedUserHandle);
 
-    // Fetch session details
-    fetchSessionDetails();
+    // Fetch session details and restore state
+    const loadSessionState = async () => {
+      try {
+        const session = await api.getSession(sessionId);
+        setPlayers(session.players);
+        setHostId(session.host_id);
+        setGameStatus(session.status as any);
+        
+        // Restore available characters if they exist
+        if (session.available_characters && session.available_characters.length > 0) {
+          setAvailableCharacters(session.available_characters);
+        }
+        
+        // Restore campaign narrative if it exists
+        if (session.campaign) {
+          setCampaignNarrative(session.campaign);
+        }
+        
+        // Restore character selections from players
+        const selections: Record<string, string> = {};
+        session.players.forEach((player: any) => {
+          if (player.character) {
+            selections[player.id] = player.character.id;
+            // Use storedPlayerId directly to avoid state timing issues
+            if (player.id === storedPlayerId) {
+              setSelectedCharacter(player.character.id);
+            }
+          }
+        });
+        setCharacterSelections(selections);
+        
+        console.log("Session details restored:", {
+          status: session.status,
+          hasCharacters: (session.available_characters?.length || 0) > 0,
+          hasCampaign: !!session.campaign,
+          players: session.players.length
+        });
+      } catch (error) {
+        console.error("Failed to fetch session:", error);
+      }
+    };
+    
+    loadSessionState();
 
     // Setup WebSocket connection
     const websocket = new WebSocketClient(
@@ -82,17 +124,6 @@ export default function GamePage({ params }: PageProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
-
-  const fetchSessionDetails = async () => {
-    try {
-      const session = await api.getSession(sessionId);
-      setPlayers(session.players);
-      setHostId(session.host_id);
-      setGameStatus(session.status as any);
-    } catch (error) {
-      console.error("Failed to fetch session:", error);
-    }
-  };
 
   const handleWebSocketMessage = (message: WSMessage) => {
     console.log("WebSocket message received:", message);
@@ -169,6 +200,13 @@ export default function GamePage({ params }: PageProps) {
         if (message.campaign) {
           setCampaignNarrative(message.campaign);
         }
+        break;
+
+      case "game_completed":
+        console.log("Game completed", message);
+        setGameStatus("completed");
+        alert(message.message || "Game has been completed by the host");
+        router.push("/dashboard");
         break;
     }
   };
@@ -247,6 +285,24 @@ export default function GamePage({ params }: PageProps) {
       });
     } catch (error) {
       console.error("Failed to submit response:", error);
+    }
+  };
+
+  const handleEndGame = async () => {
+    if (!confirm("Are you sure you want to end this game? All players will be notified.")) {
+      return;
+    }
+
+    setIsEndingGame(true);
+    try {
+      await api.completeGame(sessionId);
+      alert("Game has been completed! Redirecting to dashboard...");
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Failed to end game:", error);
+      alert("Failed to end game. Please try again.");
+    } finally {
+      setIsEndingGame(false);
     }
   };
 
@@ -474,6 +530,24 @@ export default function GamePage({ params }: PageProps) {
                     {campaignNarrative}
                   </div>
                 </div>
+                
+                {/* Host Controls */}
+                {isHost && (
+                  <div className="mt-8 pt-6 border-t border-gray-700">
+                    <div className="flex items-center justify-between">
+                      <p className="text-gray-400 text-sm">
+                        Game is active. Players can rejoin anytime before it expires.
+                      </p>
+                      <button
+                        onClick={handleEndGame}
+                        disabled={isEndingGame}
+                        className="bg-red-600 hover:bg-red-700 disabled:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition-colors"
+                      >
+                        {isEndingGame ? "Ending..." : "End Game"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

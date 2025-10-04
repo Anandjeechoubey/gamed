@@ -77,6 +77,26 @@ async def get_user_games(handle: str):
     return [GameHistoryResponse(**game) for game in games]
 
 
+@app.get("/api/users/{handle}/active-games")
+async def get_active_games(handle: str):
+    """Get only active games for a user (for resume functionality)"""
+    user = db.get_user(handle)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    games = db.get_user_games(handle)
+    # Filter for active games that still exist in Redis
+    active_games = []
+    for game in games:
+        if game["status"] == "active":
+            # Check if session still exists in Redis
+            session = session_manager.get_session(game["session_id"])
+            if session:
+                active_games.append(game)
+    
+    return active_games
+
+
 @app.get("/api/games/{session_id}/history")
 async def get_game_history(session_id: str):
     """Get full game history including events"""
@@ -89,6 +109,88 @@ async def get_game_history(session_id: str):
         game["events"] = json.loads(game["events_json"])
     
     return game
+
+
+@app.post("/api/sessions/{session_id}/complete")
+async def complete_game(session_id: str):
+    """Mark a game as completed (host only)"""
+    session = session_manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    # Update session status
+    session.status = "completed"
+    
+    # Save final events to database
+    events_json = json.dumps([{
+        "event_id": e.event_id,
+        "timestamp": e.timestamp.isoformat(),
+        "event_type": e.event_type,
+        "actor_id": e.actor_id,
+        "data": e.data,
+        "llm_request": e.llm_request,
+        "llm_response": e.llm_response,
+        "llm_metadata": e.llm_metadata
+    } for e in session.events])
+    
+    db.update_game(
+        session_id,
+        events_json=events_json,
+        status="completed"
+    )
+    
+    session_manager.update_session(session)
+    
+    # Notify all players
+    await manager.broadcast_to_session(
+        {
+            "type": "game_completed",
+            "message": "Game has been completed by the host"
+        },
+        session_id
+    )
+    
+    return {"status": "completed"}
+
+
+@app.post("/api/sessions/{session_id}/resume")
+async def resume_game(session_id: str, request: JoinSessionRequest):
+    """Resume an active game session"""
+    # Check if game exists in database
+    game = db.get_game_by_session(session_id)
+    if not game:
+        raise HTTPException(status_code=404, detail="Game not found")
+    
+    if game["status"] not in ["active", "waiting", "world_generated", "character_selection", "ready"]:
+        raise HTTPException(status_code=400, detail="Game is not active or resumable")
+    
+    # Check if session exists in Redis
+    session = session_manager.get_session(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session has expired")
+    
+    # Verify user is a participant
+    user = db.get_user(request.user_handle)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    is_participant = any(p["user_handle"] == request.user_handle for p in game["participants"])
+    if not is_participant:
+        raise HTTPException(status_code=403, detail="You are not a participant in this game")
+    
+    # Find the player in the session
+    player = next((p for p in session.players if p.name == request.player_name), None)
+    if not player:
+        raise HTTPException(status_code=404, detail="Player not found in session")
+    
+    return {
+        "session_id": session.id,
+        "player_id": player.id,
+        "player_name": player.name,
+        "status": session.status,
+        "can_resume": True
+    }
 
 
 @app.post("/api/sessions/create", response_model=SessionResponse)
@@ -392,7 +494,7 @@ async def start_campaign(session_id: str):
     
     session_manager.update_session(session)
     
-    # Update campaign in database and save events
+    # Update campaign in database and save events (keep game active)
     events_json = json.dumps([{
         "event_id": e.event_id,
         "timestamp": e.timestamp.isoformat(),
@@ -408,7 +510,7 @@ async def start_campaign(session_id: str):
         session_id,
         campaign_content=campaign,
         events_json=events_json,
-        status="completed"
+        status="active"  # Keep active, not completed
     )
     
     # Broadcast campaign narrative to all players

@@ -29,6 +29,9 @@ export interface SessionResponse {
   players: any[];
   status: string;
   current_turn: number;
+  world?: any;
+  available_characters?: any[];
+  campaign?: string;
 }
 
 export interface JoinResponse {
@@ -89,6 +92,43 @@ export const api = {
 
     if (!response.ok) {
       throw new Error("Failed to get game history");
+    }
+
+    return response.json();
+  },
+
+  async getActiveGames(handle: string): Promise<GameHistory[]> {
+    const response = await fetch(`${API_URL}/api/users/${handle}/active-games`);
+
+    if (!response.ok) {
+      throw new Error("Failed to get active games");
+    }
+
+    return response.json();
+  },
+
+  async resumeGame(sessionId: string, data: JoinSessionRequest): Promise<any> {
+    const response = await fetch(`${API_URL}/api/sessions/${sessionId}/resume`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || "Failed to resume game");
+    }
+
+    return response.json();
+  },
+
+  async completeGame(sessionId: string): Promise<{ status: string }> {
+    const response = await fetch(`${API_URL}/api/sessions/${sessionId}/complete`, {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to complete game");
     }
 
     return response.json();
