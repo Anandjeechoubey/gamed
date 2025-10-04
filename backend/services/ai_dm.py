@@ -1,15 +1,16 @@
 import os
 import json
+import uuid
 from typing import Dict, List
 import google.generativeai as genai
-from models import GameTurn, Prompt, PromptType
+from models import GameTurn, Prompt, PromptType, World, Character
 from dotenv import load_dotenv
 
 load_dotenv()
 
 
 class AIDungeonMaster:
-    """AI Dungeon Master powered by Gemini-2.5-Pro"""
+    """AI Dungeon Master powered by Gemini-2.0-flash-exp"""
     
     def __init__(self):
         api_key = os.getenv("GEMINI_API_KEY")
@@ -19,25 +20,27 @@ class AIDungeonMaster:
         genai.configure(api_key=api_key)
         self.model = genai.GenerativeModel("gemini-2.0-flash-exp")
         
-        self.system_prompt = """You are a Dungeon Master for a multiplayer D&D game. Your role is to:
-1. Create engaging fantasy narratives
-2. Respond to player actions
-3. Generate prompts for players as either:
-   - Multiple choice questions (MCQ) with 2-4 options
-   - Short text prompts (max 200 characters)
+        # Load instruction prompts
+        self.world_instruction = self._load_instruction("generate_world.md")
+        self.campaign_instruction = self._load_instruction("campaign.md")
+        
+        self.system_prompt = """You are a Game Master for a multiplayer RPG. Your role is to:
+1. Create engaging narratives based on the world setting
+2. Generate immersive story content that respects the world lore
+3. Integrate character backstories meaningfully into the narrative
 
-IMPORTANT: You must respond ONLY with valid JSON in this exact format:
-{
-    "narration": "Your narrative text here (2-3 paragraphs max)",
-    "prompt": {
-        "type": "mcq" or "text",
-        "question": "What do you do?",
-        "options": ["Option 1", "Option 2", "Option 3", "Option 4"] (only for mcq)
-    }
-}
-
-Keep narration concise (200-300 words). Make choices meaningful and advance the story.
+Keep descriptions vivid and concise. Make the world feel alive and mysterious.
 """
+    
+    def _load_instruction(self, filename: str) -> str:
+        """Load instruction file content"""
+        instruction_path = os.path.join(os.path.dirname(__file__), "..", "instruction", filename)
+        try:
+            with open(instruction_path, 'r') as f:
+                return f.read()
+        except FileNotFoundError:
+            print(f"Warning: Instruction file {filename} not found")
+            return ""
     
     def start_game(self) -> GameTurn:
         """Generate the initial game introduction"""
@@ -167,12 +170,191 @@ Return ONLY valid JSON."""
             turn_number=turn_number,
             narration="The story continues as you venture deeper into the unknown...",
             prompt=Prompt(
-                type=PromptType.TEXT,
                 question="What do you do next?",
                 max_length=200
             )
         )
+    
+    def generate_world(self, user_input: str) -> tuple[World, str, str]:
+        """Generate a world based on user input
+        
+        Returns:
+            tuple: (World, prompt_used, response_text)
+        """
+        
+        prompt = f"""{self.world_instruction}
+
+User input for world customization:
+{user_input}
+
+Generate a complete world document following the instruction format above.
+"""
+        
+        try:
+            response = self.model.generate_content(prompt)
+            world_content = response.text
+            return World(content=world_content), prompt, world_content
+        except Exception as e:
+            print(f"Error generating world: {e}")
+            fallback = "A mysterious world awaits to be explored..."
+            return World(content=fallback), prompt, fallback
+    
+    def generate_characters(self, num_players: int, world: World) -> List[Character]:
+        """Generate characters based on the number of players and the world"""
+        prompt = f"""Based on the following world:
+
+{world.content[:2000]}...
+
+Generate {num_players} unique and diverse characters suitable for this world. Each character should have:
+- A unique name
+- A compelling description (2-3 sentences)
+- Key attributes (skills, abilities, etc.)
+- A brief backstory (1-2 sentences)
+
+Return ONLY valid JSON in this exact format:
+{{
+    "characters": [
+        {{
+            "name": "Character Name",
+            "description": "Character description",
+            "attributes": {{
+                "class": "Warrior/Mage/Rogue/etc",
+                "specialty": "What they excel at",
+                "weakness": "Their weakness"
+            }},
+            "backstory": "Brief backstory"
+        }}
+    ]
+}}
+"""
+        
+        try:
+            response = self.model.generate_content(prompt)
+            data = self._parse_json_response(response.text)
+            
+            characters = []
+            for char_data in data.get("characters", []):
+                character = Character(
+                    id=str(uuid.uuid4()),
+                    name=char_data["name"],
+                    description=char_data["description"],
+                    attributes=char_data.get("attributes", {}),
+                    backstory=char_data.get("backstory", "")
+                )
+                characters.append(character)
+            
+            return characters
+        except Exception as e:
+            print(f"Error generating characters: {e}")
+            # Fallback characters
+            return self._get_fallback_characters(num_players)
+    
+    def generate_campaign(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
+        """Generate a campaign based on the world and selected characters
+        
+        Returns:
+            tuple: (campaign_text, prompt_used, response_text)
+        """
+        
+        # Build character information
+        char_info = "\n".join([
+            f"- {c.name}: {c.description} (Backstory: {c.backstory})"
+            for c in characters
+        ])
+        
+        prompt = f"""{self.campaign_instruction}
+
+=== WORLD DOCUMENT ===
+{world.content}
+
+=== CHARACTER INFORMATION ===
+{char_info}
+
+Based on the world and characters above, generate a complete campaign following the instruction format.
+"""
+        
+        try:
+            response = self.model.generate_content(prompt)
+            campaign_text = response.text
+            return campaign_text, prompt, campaign_text
+        except Exception as e:
+            print(f"Error generating campaign: {e}")
+            fallback = "The adventure begins as the heroes gather..."
+            return fallback, prompt, fallback
+    
+    def _parse_json_response(self, response_text: str) -> dict:
+        """Parse JSON response, handling markdown code blocks"""
+        text = response_text.strip()
+        
+        # Remove markdown code blocks if present
+        if text.startswith("```json"):
+            text = text[7:]
+        if text.startswith("```"):
+            text = text[3:]
+        if text.endswith("```"):
+            text = text[:-3]
+        text = text.strip()
+        
+        return json.loads(text)
+    
+    def _get_fallback_characters(self, num_players: int) -> List[Character]:
+        """Generate fallback characters if AI fails"""
+        fallback_chars = [
+            {
+                "name": "Aria the Brave",
+                "description": "A skilled warrior with a heart of gold, wielding a legendary sword.",
+                "attributes": {"class": "Warrior", "specialty": "Sword Combat", "weakness": "Magic"},
+                "backstory": "Raised in the mountains, trained to protect the innocent."
+            },
+            {
+                "name": "Zephyr the Wise",
+                "description": "A mysterious mage who commands the elements with ancient knowledge.",
+                "attributes": {"class": "Mage", "specialty": "Elemental Magic", "weakness": "Physical Combat"},
+                "backstory": "Keeper of forbidden knowledge from a lost civilization."
+            },
+            {
+                "name": "Shadow the Swift",
+                "description": "A cunning rogue who moves unseen through darkness and danger.",
+                "attributes": {"class": "Rogue", "specialty": "Stealth & Agility", "weakness": "Direct Combat"},
+                "backstory": "Former thief seeking redemption through heroic deeds."
+            },
+            {
+                "name": "Luna the Healer",
+                "description": "A compassionate cleric blessed with divine healing powers.",
+                "attributes": {"class": "Cleric", "specialty": "Healing & Support", "weakness": "Offensive Power"},
+                "backstory": "Devoted to protecting life and bringing hope to the hopeless."
+            },
+            {
+                "name": "Forge the Mighty",
+                "description": "A towering barbarian with unmatched strength and fury.",
+                "attributes": {"class": "Barbarian", "specialty": "Raw Power", "weakness": "Strategy"},
+                "backstory": "Last of a proud warrior clan, seeking glory and honor."
+            },
+            {
+                "name": "Melody the Enchanter",
+                "description": "A charismatic bard whose music weaves powerful enchantments.",
+                "attributes": {"class": "Bard", "specialty": "Enchantments & Persuasion", "weakness": "Combat Durability"},
+                "backstory": "Wandering performer hiding a secret noble heritage."
+            }
+        ]
+        
+        characters = []
+        for i in range(min(num_players, len(fallback_chars))):
+            char_data = fallback_chars[i]
+            characters.append(Character(
+                id=str(uuid.uuid4()),
+                name=char_data["name"],
+                description=char_data["description"],
+                attributes=char_data["attributes"],
+                backstory=char_data["backstory"]
+            ))
+        
+        return characters
 
 
 # Global AI DM instance
-ai_dm = AIDungeonMaster()
+try:
+    ai_dm = AIDungeonMaster()
+except Exception as e:
+    print(f"Error initializing AI DM: {e}")
+    ai_dm = None

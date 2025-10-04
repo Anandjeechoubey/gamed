@@ -1,27 +1,61 @@
 "use client";
 
 import { Player, PlayerStatus } from "@/lib/types";
-import { Users, Check, Clock, Loader2 } from "lucide-react";
+import { Users, Check, Clock, Loader2, User } from "lucide-react";
+import { useState } from "react";
+
+interface Character {
+  id: string;
+  name: string;
+  description: string;
+  attributes?: any;
+  backstory?: string;
+}
 
 interface PlayerListProps {
   players: Player[];
   hostId: string;
   currentPlayerId?: string;
+  availableCharacters?: Character[];
+  characterSelections?: Record<string, string>;
+  onPlayerClick?: (playerId: string) => void;
 }
 
 export default function PlayerList({
   players,
   hostId,
   currentPlayerId,
+  availableCharacters = [],
+  characterSelections = {},
+  onPlayerClick,
 }: PlayerListProps) {
+  const [viewingPlayerId, setViewingPlayerId] = useState<string | null>(null);
+
   const getStatusIcon = (status: PlayerStatus) => {
     switch (status) {
       case PlayerStatus.SUBMITTED:
         return <Check className="w-4 h-4 text-green-500" />;
       case PlayerStatus.ACTIVE:
         return <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />;
+      case PlayerStatus.READY:
+        return <Check className="w-4 h-4 text-green-500" />;
+      case PlayerStatus.CHARACTER_SELECTION:
+        return <User className="w-4 h-4 text-yellow-500" />;
       case PlayerStatus.WAITING:
         return <Clock className="w-4 h-4 text-gray-400" />;
+    }
+  };
+
+  const getPlayerCharacter = (playerId: string) => {
+    const characterId = characterSelections[playerId];
+    if (!characterId) return null;
+    return availableCharacters.find(c => c.id === characterId);
+  };
+
+  const handlePlayerClick = (playerId: string) => {
+    const character = getPlayerCharacter(playerId);
+    if (character) {
+      setViewingPlayerId(viewingPlayerId === playerId ? null : playerId);
     }
   };
 
@@ -32,31 +66,64 @@ export default function PlayerList({
         <h2 className="text-xl font-bold text-white">Players ({players.length})</h2>
       </div>
       <div className="space-y-3">
-        {players.map((player) => (
-          <div
-            key={player.id}
-            className={`flex items-center justify-between p-3 rounded-lg ${
-              player.id === currentPlayerId
-                ? "bg-purple-900/50 border border-purple-500"
-                : "bg-gray-700"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-white font-medium">{player.name}</span>
-              {player.id === hostId && (
-                <span className="px-2 py-0.5 text-xs bg-yellow-500 text-black rounded-full font-semibold">
-                  HOST
-                </span>
-              )}
-              {player.id === currentPlayerId && (
-                <span className="px-2 py-0.5 text-xs bg-purple-500 text-white rounded-full font-semibold">
-                  YOU
-                </span>
+        {players.map((player) => {
+          const character = getPlayerCharacter(player.id);
+          const isViewing = viewingPlayerId === player.id;
+          
+          return (
+            <div key={player.id}>
+              <div
+                onClick={() => handlePlayerClick(player.id)}
+                className={`flex items-center justify-between p-3 rounded-lg transition-all ${
+                  player.id === currentPlayerId
+                    ? "bg-purple-900/50 border border-purple-500"
+                    : "bg-gray-700"
+                } ${character ? "cursor-pointer hover:bg-gray-600" : ""}`}
+              >
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-white font-medium">{player.name}</span>
+                    {player.id === hostId && (
+                      <span className="px-2 py-0.5 text-xs bg-yellow-500 text-black rounded-full font-semibold">
+                        HOST
+                      </span>
+                    )}
+                    {player.id === currentPlayerId && (
+                      <span className="px-2 py-0.5 text-xs bg-purple-500 text-white rounded-full font-semibold">
+                        YOU
+                      </span>
+                    )}
+                  </div>
+                  {character && (
+                    <span className="text-xs text-gray-400">
+                      {character.name}
+                    </span>
+                  )}
+                </div>
+                <div>{getStatusIcon(player.status)}</div>
+              </div>
+              
+              {/* Character Details Panel */}
+              {isViewing && character && (
+                <div className="mt-2 p-4 bg-gray-900 rounded-lg border border-purple-500">
+                  <h4 className="text-lg font-bold text-white mb-2">{character.name}</h4>
+                  <p className="text-sm text-gray-300 mb-3">{character.description}</p>
+                  <div className="space-y-1 text-xs">
+                    <p className="text-purple-400">
+                      <strong>Class:</strong> {character.attributes?.class || "Unknown"}
+                    </p>
+                    <p className="text-blue-400">
+                      <strong>Specialty:</strong> {character.attributes?.specialty || "Unknown"}
+                    </p>
+                    {character.backstory && (
+                      <p className="text-gray-400 italic mt-2">{character.backstory}</p>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
-            <div>{getStatusIcon(player.status)}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

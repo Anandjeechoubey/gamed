@@ -1,19 +1,32 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Literal
+from typing import List, Optional, Literal, Dict, Any, Union
 from datetime import datetime
 from enum import Enum
+import json
 
 
 class PlayerStatus(str, Enum):
     WAITING = "waiting"
+    CHARACTER_SELECTION = "character_selection"
+    READY = "ready"
     ACTIVE = "active"
     SUBMITTED = "submitted"
 
+
+class Character(BaseModel):
+    """RPG Character model"""
+    id: str
+    name: str
+    description: str
+    attributes: Dict[str, Any] = {}  # Flexible character attributes
+    backstory: str = ""
+    
 
 class Player(BaseModel):
     id: str
     name: str
     status: PlayerStatus = PlayerStatus.WAITING
+    character: Optional[Character] = None  # Selected character
     joined_at: datetime = Field(default_factory=datetime.now)
 
 
@@ -37,15 +50,42 @@ class GameTurn(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.now)
 
 
+class World(BaseModel):
+    """Generated world model"""
+    content: str  # Full world generation content
+    generated_at: datetime = Field(default_factory=datetime.now)
+
+
+class GameEvent(BaseModel):
+    """Tracks every action/event in the game for full replay capability"""
+    event_id: str
+    timestamp: datetime = Field(default_factory=datetime.now)
+    event_type: str  # e.g., "session_created", "player_joined", "world_generated", "character_selected", etc.
+    actor_id: Optional[str] = None  # Player or system that triggered the event
+    data: Dict[str, Any] = {}  # Event-specific data
+    
+    # For LLM interactions
+    llm_request: Optional[str] = None  # User input or prompt sent to LLM
+    llm_response: Optional[str] = None  # Response from LLM
+    llm_metadata: Dict[str, Any] = {}  # Model, tokens, etc.
+
+
 class GameSession(BaseModel):
     id: str
     host_id: str
     players: List[Player] = []
     current_turn: int = 0
     game_history: List[GameTurn] = []
-    status: Literal["waiting", "active", "completed"] = "waiting"
+    status: Literal["waiting", "world_generated", "character_selection", "ready", "active", "completed"] = "waiting"
     created_at: datetime = Field(default_factory=datetime.now)
     max_players: int = 6
+    world: Optional[World] = None  # Generated world
+    available_characters: List[Character] = []  # Characters generated for players
+    campaign: Optional[str] = None  # Generated campaign
+    
+    # Event tracking for full game replay
+    events: List[GameEvent] = []  # Complete chronological event log
+    last_updated: datetime = Field(default_factory=datetime.now)
     
     def add_player(self, player: Player) -> bool:
         if len(self.players) >= self.max_players:
@@ -58,6 +98,36 @@ class GameSession(BaseModel):
     
     def all_players_submitted(self) -> bool:
         return all(p.status == PlayerStatus.SUBMITTED for p in self.players)
+    
+    def all_players_ready(self) -> bool:
+        """Check if all players have selected characters"""
+        return all(p.status == PlayerStatus.READY for p in self.players)
+    
+    def get_character(self, character_id: str) -> Optional[Character]:
+        """Get a character by ID from available characters"""
+        return next((c for c in self.available_characters if c.id == character_id), None)
+    
+    def is_character_selected(self, character_id: str) -> bool:
+        """Check if a character is already selected by a player"""
+        return any(p.character and p.character.id == character_id for p in self.players)
+    
+    def add_event(self, event_type: str, actor_id: Optional[str] = None, 
+                  data: Dict[str, Any] = None, llm_request: Optional[str] = None,
+                  llm_response: Optional[str] = None, llm_metadata: Dict[str, Any] = None) -> GameEvent:
+        """Add an event to the session history"""
+        import uuid
+        event = GameEvent(
+            event_id=str(uuid.uuid4()),
+            event_type=event_type,
+            actor_id=actor_id,
+            data=data or {},
+            llm_request=llm_request,
+            llm_response=llm_response,
+            llm_metadata=llm_metadata or {}
+        )
+        self.events.append(event)
+        self.last_updated = datetime.now()
+        return event
 
 
 class CreateSessionRequest(BaseModel):
@@ -81,3 +151,15 @@ class SessionResponse(BaseModel):
     players: List[Player]
     status: str
     current_turn: int
+    world: Optional[World] = None
+    available_characters: List[Character] = []
+    campaign: Optional[str] = None
+
+
+class GenerateWorldRequest(BaseModel):
+    host_input: str  # Input from host to customize world generation
+
+
+class SelectCharacterRequest(BaseModel):
+    player_id: str
+    character_id: str

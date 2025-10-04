@@ -1,6 +1,8 @@
 from .game import (
     Player,
     PlayerStatus,
+    Character,
+    World,
     Prompt,
     PromptType,
     GameTurn,
@@ -9,11 +11,15 @@ from .game import (
     JoinSessionRequest,
     PlayerResponse,
     SessionResponse,
+    GenerateWorldRequest,
+    SelectCharacterRequest,
 )
 
 __all__ = [
     "Player",
     "PlayerStatus",
+    "Character",
+    "World",
     "Prompt",
     "PromptType",
     "GameTurn",
@@ -22,4 +28,6 @@ __all__ = [
     "JoinSessionRequest",
     "PlayerResponse",
     "SessionResponse",
+    "GenerateWorldRequest",
+    "SelectCharacterRequest",
 ]
