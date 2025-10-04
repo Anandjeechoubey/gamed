@@ -132,12 +132,14 @@ class GameSession(BaseModel):
 
 class CreateSessionRequest(BaseModel):
     host_name: str
-    max_players: int = Field(default=6, ge=2, le=6)
+    user_handle: str
+    max_players: int = Field(default=6, ge=1, le=6)
 
 
 class JoinSessionRequest(BaseModel):
     session_id: str
     player_name: str
+    user_handle: str
 
 
 class PlayerResponse(BaseModel):
@@ -163,3 +165,30 @@ class GenerateWorldRequest(BaseModel):
 class SelectCharacterRequest(BaseModel):
     player_id: str
     character_id: str
+    user_handle: str
+
+
+class CreateUserRequest(BaseModel):
+    handle: str = Field(min_length=3, max_length=20, pattern=r"^[a-zA-Z0-9_]+$")
+    display_name: str = Field(min_length=1, max_length=50)
+
+
+class LoginRequest(BaseModel):
+    handle: str
+
+
+class UserResponse(BaseModel):
+    handle: str
+    display_name: str
+    created_at: str
+
+
+class GameHistoryResponse(BaseModel):
+    id: int
+    session_id: str
+    host_handle: str
+    status: str
+    created_at: str
+    completed_at: Optional[str]
+    participant_count: int
+    participants: List[Dict[str, Any]]

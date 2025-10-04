@@ -1,13 +1,26 @@
+import { User, GameHistory } from "./types";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+export interface CreateUserRequest {
+  handle: string;
+  display_name: string;
+}
+
+export interface LoginRequest {
+  handle: string;
+}
 
 export interface CreateSessionRequest {
   host_name: string;
+  user_handle: string;
   max_players?: number;
 }
 
 export interface JoinSessionRequest {
   session_id: string;
   player_name: string;
+  user_handle: string;
 }
 
 export interface SessionResponse {
@@ -30,6 +43,58 @@ export interface SubmitResponseRequest {
 }
 
 export const api = {
+  // User endpoints
+  async registerUser(data: CreateUserRequest): Promise<User> {
+    const response = await fetch(`${API_URL}/api/users/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || "Failed to register user");
+    }
+
+    return response.json();
+  },
+
+  async loginUser(data: LoginRequest): Promise<User> {
+    const response = await fetch(`${API_URL}/api/users/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || "Failed to login");
+    }
+
+    return response.json();
+  },
+
+  async getUserGames(handle: string): Promise<GameHistory[]> {
+    const response = await fetch(`${API_URL}/api/users/${handle}/games`);
+
+    if (!response.ok) {
+      throw new Error("Failed to get user games");
+    }
+
+    return response.json();
+  },
+
+  async getGameHistory(sessionId: string): Promise<any> {
+    const response = await fetch(`${API_URL}/api/games/${sessionId}/history`);
+
+    if (!response.ok) {
+      throw new Error("Failed to get game history");
+    }
+
+    return response.json();
+  },
+
+  // Session endpoints
   async createSession(data: CreateSessionRequest): Promise<SessionResponse> {
     const response = await fetch(`${API_URL}/api/sessions/create`, {
       method: "POST",

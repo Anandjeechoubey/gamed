@@ -26,6 +26,7 @@ export default function GamePage({ params }: PageProps) {
 
   const [playerId, setPlayerId] = useState<string>("");
   const [playerName, setPlayerName] = useState<string>("");
+  const [userHandle, setUserHandle] = useState<string>("");
   const [players, setPlayers] = useState<Player[]>([]);
   const [hostId, setHostId] = useState<string>("");
   const [gameStatus, setGameStatus] = useState<"waiting" | "world_generated" | "character_selection" | "ready" | "active" | "completed">("waiting");
@@ -49,14 +50,16 @@ export default function GamePage({ params }: PageProps) {
     const storedPlayerId = localStorage.getItem("playerId");
     const storedPlayerName = localStorage.getItem("playerName");
     const storedSessionId = localStorage.getItem("sessionId");
+    const storedUserHandle = localStorage.getItem("userHandle");
 
-    if (!storedPlayerId || !storedPlayerName || storedSessionId !== sessionId) {
+    if (!storedPlayerId || !storedPlayerName || storedSessionId !== sessionId || !storedUserHandle) {
       router.push("/");
       return;
     }
 
     setPlayerId(storedPlayerId);
     setPlayerName(storedPlayerName);
+    setUserHandle(storedUserHandle);
 
     // Fetch session details
     fetchSessionDetails();
@@ -196,7 +199,11 @@ export default function GamePage({ params }: PageProps) {
       await fetch(`http://localhost:8000/api/sessions/${sessionId}/select_character`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_id: playerId, character_id: characterId }),
+        body: JSON.stringify({ 
+          player_id: playerId, 
+          character_id: characterId,
+          user_handle: userHandle 
+        }),
       });
       setSelectedCharacter(characterId);
       console.log("Character selected:", characterId);
@@ -309,7 +316,7 @@ export default function GamePage({ params }: PageProps) {
                 <p className="text-gray-300 mb-6">
                   Share the session code with your friends to join the adventure!
                 </p>
-                {isHost && players.length >= 2 ? (
+                {isHost && players.length >= 1 ? (
                   <div className="space-y-4">
                     <h3 className="text-xl font-bold text-white">Generate Your World</h3>
                     <textarea
@@ -338,7 +345,7 @@ export default function GamePage({ params }: PageProps) {
                   </div>
                 ) : (
                   <p className="text-yellow-400">
-                    {isHost ? "Need at least 2 players to start" : "Waiting for host to generate the world..."}
+                    {isHost ? "Ready to start when you are!" : "Waiting for host to generate the world..."}
                   </p>
                 )}
               </div>

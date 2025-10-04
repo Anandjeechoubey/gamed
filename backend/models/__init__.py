@@ -13,7 +13,11 @@ from .game import (
     SessionResponse,
     GenerateWorldRequest,
     SelectCharacterRequest,
-    GameEvent
+    GameEvent,
+    CreateUserRequest,
+    LoginRequest,
+    UserResponse,
+    GameHistoryResponse,
 )
 
 __all__ = [
@@ -32,4 +36,8 @@ __all__ = [
     "GenerateWorldRequest",
     "SelectCharacterRequest",
     "GameEvent",
+    "CreateUserRequest",
+    "LoginRequest",
+    "UserResponse",
+    "GameHistoryResponse",
 ]
