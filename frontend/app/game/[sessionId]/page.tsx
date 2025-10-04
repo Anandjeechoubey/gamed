@@ -44,6 +44,8 @@ export default function GamePage({ params }: PageProps) {
   const [viewingPlayer, setViewingPlayer] = useState<string | null>(null);
   const [campaignNarrative, setCampaignNarrative] = useState<string | null>(null);
   const [isLockingSelections, setIsLockingSelections] = useState(false);
+  const [characterAvatars, setCharacterAvatars] = useState<Record<string, string>>({});  // characterId -> avatar URL
+  const [sceneBackground, setSceneBackground] = useState<string | null>(null);  // Scene background image URL
   const [isEndingGame, setIsEndingGame] = useState(false);
   
   // Scene-based gameplay
@@ -253,6 +255,19 @@ export default function GamePage({ params }: PageProps) {
         }
         break;
 
+      case "character_avatar_generated":
+        console.log("Character avatar generated:", message.character_name);
+        setCharacterAvatars(prev => ({
+          ...prev,
+          [message.character_id]: message.avatar
+        }));
+        break;
+
+      case "scene_background_generated":
+        console.log("Scene background generated");
+        setSceneBackground(message.background);
+        break;
+
       case "game_completed":
         console.log("Game completed", message);
         setGameStatus("completed");
@@ -402,7 +417,15 @@ export default function GamePage({ params }: PageProps) {
   const isHost = playerId === hostId;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 p-4">
+    <div 
+      className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 p-4 transition-all duration-1000"
+      style={sceneBackground ? {
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(${sceneBackground})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      } : undefined}
+    >
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="bg-gray-800 rounded-lg p-6 mb-6 shadow-lg">
@@ -851,6 +874,7 @@ export default function GamePage({ params }: PageProps) {
                 currentPlayerId={playerId}
                 availableCharacters={availableCharacters}
                 characterSelections={characterSelections}
+                characterAvatars={characterAvatars}
               />
             )}
           </div>
