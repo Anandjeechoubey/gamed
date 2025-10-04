@@ -10,6 +10,8 @@ from models import (
     PlayerResponse,
     SessionResponse,
     PlayerStatus,
+    GenerateWorldRequest,
+    SelectCharacterRequest,
 )
 from services import session_manager, ai_dm
 from websocket import manager
@@ -48,7 +50,10 @@ async def create_session(request: CreateSessionRequest):
             host_id=session.host_id,
             players=session.players,
             status=session.status,
-            current_turn=session.current_turn
+            current_turn=session.current_turn,
+            world=session.world,
+            available_characters=session.available_characters,
+            campaign=session.campaign
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -69,18 +74,18 @@ async def join_session(request: JoinSessionRequest):
         )
     
     # Notify all players in the session
-    await manager.broadcast_to_session(
-        {
-            "type": "player_joined",
-            "player": {
-                "id": player.id,
-                "name": player.name,
-                "status": player.status
-            },
-            "total_players": len(session.players)
+    broadcast_message = {
+        "type": "player_joined",
+        "player": {
+            "id": player.id,
+            "name": player.name,
+            "status": player.status
         },
-        session.id
-    )
+        "total_players": len(session.players)
+    }
+    print(f"Broadcasting player_joined: {broadcast_message} to session {session.id}")
+    print(f"Connected players in session: {manager.get_session_player_count(session.id)}")
+    await manager.broadcast_to_session(broadcast_message, session.id)
     
     return {
         "session_id": session.id,
@@ -102,28 +107,164 @@ async def get_session(session_id: str):
         host_id=session.host_id,
         players=session.players,
         status=session.status,
-        current_turn=session.current_turn
+        current_turn=session.current_turn,
+        world=session.world,
+        available_characters=session.available_characters,
+        campaign=session.campaign
     )
 
 
-@app.post("/api/sessions/{session_id}/start")
-async def start_game(session_id: str):
-    """Start the game (host only)"""
+@app.post("/api/sessions/{session_id}/world")
+async def generate_world(session_id: str, request: GenerateWorldRequest):
+    """Generate world for the game (host only)"""
     session = session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     
     if session.status != "waiting":
-        raise HTTPException(status_code=400, detail="Game already started")
+        raise HTTPException(status_code=400, detail="World already generated")
     
-    # Update session status
+    # Generate world
+    world = ai_dm.generate_world(request.host_input)
+    session.world = world
+    session.status = "world_generated"
+    
+    # Generate 2x characters based on number of players
+    num_players = len(session.players)
+    characters = ai_dm.generate_characters(num_players * 2, world)
+    session.available_characters = characters
+    session.status = "character_selection"
+    
+    # Update all players to character selection status
+    for player in session.players:
+        player.status = PlayerStatus.CHARACTER_SELECTION
+    
+    session_manager.update_session(session)
+    
+    # Broadcast to all players
+    await manager.broadcast_to_session(
+        {
+            "type": "world_generated",
+            "characters": [{
+                "id": c.id,
+                "name": c.name,
+                "description": c.description,
+                "attributes": c.attributes,
+                "backstory": c.backstory
+            } for c in characters]
+        },
+        session_id
+    )
+    
+    return {"status": "world_generated", "num_characters": len(characters)}
+
+
+@app.post("/api/sessions/{session_id}/select_character")
+async def select_character(session_id: str, request: SelectCharacterRequest):
+    """Player selects/changes their character (before host confirms)"""
+    session = session_manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    if session.status != "character_selection":
+        raise HTTPException(status_code=400, detail="Not in character selection phase")
+    
+    # Get the player
+    player = session.get_player(request.player_id)
+    if not player:
+        raise HTTPException(status_code=404, detail="Player not found")
+    
+    # Check if character exists
+    character = session.get_character(request.character_id)
+    if not character:
+        raise HTTPException(status_code=404, detail="Character not found")
+    
+    # Check if character is already selected by another player
+    if session.is_character_selected(request.character_id):
+        # Check if it's selected by the same player (allowing re-selection)
+        if player.character and player.character.id != request.character_id:
+            raise HTTPException(status_code=400, detail="Character already selected by another player")
+    
+    # Assign character to player (or change their selection)
+    player.character = character
+    player.status = PlayerStatus.CHARACTER_SELECTION  # Keep in selection state until host confirms
+    
+    session_manager.update_session(session)
+    
+    # Notify all players
+    await manager.broadcast_to_session(
+        {
+            "type": "character_selected",
+            "player_id": request.player_id,
+            "player_name": player.name,
+            "character": {
+                "id": character.id,
+                "name": character.name
+            },
+            "selected_count": sum(1 for p in session.players if p.character is not None),
+            "total_players": len(session.players)
+        },
+        session_id
+    )
+    
+    return {"status": "character_selected"}
+
+
+@app.post("/api/sessions/{session_id}/lock_selections")
+async def lock_character_selections(session_id: str):
+    """Lock character selections and transition to ready state (host only)"""
+    session = session_manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    if session.status != "character_selection":
+        raise HTTPException(status_code=400, detail="Not in character selection phase")
+    
+    # Check if all players have selected characters
+    if not all(p.character is not None for p in session.players):
+        raise HTTPException(status_code=400, detail="Not all players have selected characters")
+    
+    # Lock selections and transition to ready
+    session.status = "ready"
+    for player in session.players:
+        player.status = PlayerStatus.READY
+    
+    session_manager.update_session(session)
+    
+    # Notify all players
+    await manager.broadcast_to_session(
+        {
+            "type": "selections_locked",
+            "message": "Character selections are locked. Host can now start the campaign."
+        },
+        session_id
+    )
+    
+    return {"status": "selections_locked"}
+
+
+@app.post("/api/sessions/{session_id}/start")
+async def start_campaign(session_id: str):
+    """Generate and display campaign story (host only)"""
+    session = session_manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    if session.status != "ready":
+        raise HTTPException(status_code=400, detail="Not all players are ready")
+    
+    # Generate campaign story
+    selected_characters = [p.character for p in session.players if p.character]
+    print(f"Generating campaign with world content length: {len(session.world.content) if session.world else 0}")
+    print(f"Number of characters: {len(selected_characters)}")
+    
+    campaign = ai_dm.generate_campaign(session.world, selected_characters)
+    session.campaign = campaign
     session.status = "active"
-    
-    # Generate first turn with AI DM
-    first_turn = ai_dm.start_game()
-    session.game_history.append(first_turn)
-    session.current_turn = 1
     
     # Update all players to active
     for player in session.players:
@@ -131,28 +272,21 @@ async def start_game(session_id: str):
     
     session_manager.update_session(session)
     
-    # Broadcast game start to all players
+    # Broadcast campaign narrative to all players
     await manager.broadcast_to_session(
         {
-            "type": "game_started",
-            "turn": {
-                "turn_number": first_turn.turn_number,
-                "narration": first_turn.narration,
-                "prompt": {
-                    "type": first_turn.prompt.type,
-                    "question": first_turn.prompt.question,
-                    "options": first_turn.prompt.options
-                }
-            }
+            "type": "campaign_started",
+            "campaign": campaign
         },
         session_id
     )
     
-    return {"status": "started"}
+    return {"status": "campaign_started"}
 
 
-@app.post("/api/sessions/{session_id}/submit")
-async def submit_response(session_id: str, response: PlayerResponse):
+# Remove turn-based gameplay for now
+# @app.post("/api/sessions/{session_id}/submit")
+# async def submit_response(session_id: str, response: PlayerResponse):
     """Submit a player's response"""
     session = session_manager.get_session(session_id)
     
@@ -226,6 +360,10 @@ async def submit_response(session_id: str, response: PlayerResponse):
 @app.websocket("/ws/{session_id}/{player_id}")
 async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: str):
     """WebSocket endpoint for real-time game updates"""
+    # Accept the connection first
+    await websocket.accept()
+    
+    # Validate session and player after accepting
     session = session_manager.get_session(session_id)
     
     if not session:
@@ -237,20 +375,21 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
         await websocket.close(code=4004, reason="Player not found")
         return
     
-    await manager.connect(session_id, player_id, websocket)
+    # Register the connection (don't accept again since we already did)
+    if session_id not in manager.active_connections:
+        manager.active_connections[session_id] = {}
+    manager.active_connections[session_id][player_id] = websocket
     
     try:
         # Send initial connection confirmation
-        await manager.send_personal_message(
-            {
-                "type": "connected",
-                "session_id": session_id,
-                "player_id": player_id,
-                "message": "Connected to game session"
-            },
-            session_id,
-            player_id
-        )
+        await websocket.send_text(json.dumps({
+            "type": "connected",
+            "session_id": session_id,
+            "player_id": player_id,
+            "message": "Connected to game session"
+        }))
+        
+        print(f"WebSocket connected: session={session_id}, player={player_id}")
         
         # Keep connection alive and handle messages
         while True:
@@ -259,26 +398,32 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
             
             # Handle ping messages
             if message.get("type") == "ping":
-                await manager.send_personal_message(
-                    {"type": "pong"},
-                    session_id,
-                    player_id
-                )
+                await websocket.send_text(json.dumps({"type": "pong"}))
             
     except WebSocketDisconnect:
+        print(f"WebSocket disconnected: session={session_id}, player={player_id}")
         manager.disconnect(session_id, player_id)
         
+        # Remove player from session if still in waiting phase
+        session = session_manager.get_session(session_id)
+        if session and session.status == "waiting":
+            session.players = [p for p in session.players if p.id != player_id]
+            session_manager.update_session(session)
+        
         # Notify other players
-        await manager.broadcast_to_session(
-            {
-                "type": "player_disconnected",
-                "player_id": player_id,
-                "player_name": player.name
-            },
-            session_id
-        )
+        if session:
+            await manager.broadcast_to_session(
+                {
+                    "type": "player_disconnected",
+                    "player_id": player_id,
+                    "player_name": player.name
+                },
+                session_id
+            )
     except Exception as e:
-        print(f"WebSocket error: {e}")
+        print(f"WebSocket error: session={session_id}, player={player_id}, error={e}")
+        import traceback
+        traceback.print_exc()
         manager.disconnect(session_id, player_id)
 
 

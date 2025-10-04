@@ -1,5 +1,7 @@
 export enum PlayerStatus {
   WAITING = "waiting",
+  CHARACTER_SELECTION = "character_selection",
+  READY = "ready",
   ACTIVE = "active",
   SUBMITTED = "submitted",
 }

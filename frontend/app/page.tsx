@@ -21,6 +21,7 @@ export default function Home() {
 
   const handleCreateSession = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("Creating session...", { hostName, maxPlayers });
     setLoading(true);
     setError("");
 
@@ -30,14 +31,18 @@ export default function Home() {
         max_players: maxPlayers,
       });
 
+      console.log("Session created:", response);
+
       // Store session info in localStorage
       localStorage.setItem("sessionId", response.session_id);
       localStorage.setItem("playerId", response.host_id);
       localStorage.setItem("playerName", hostName);
 
       // Navigate to game page
+      console.log("Navigating to game page...");
       router.push(`/game/${response.session_id}`);
     } catch (err) {
+      console.error("Failed to create session:", err);
       setError("Failed to create session. Please try again.");
       setLoading(false);
     }

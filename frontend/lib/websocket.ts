@@ -37,10 +37,24 @@ export class WebSocketClient {
       }
     };
 
-    this.ws.onclose = () => {
-      console.log("WebSocket disconnected");
+    this.ws.onclose = (event) => {
+      console.log("WebSocket disconnected", event.code, event.reason);
       this.stopPing();
       this.onDisconnect?.();
+      
+      // Don't reconnect if the server rejected the connection (4004 = session/player not found)
+      if (event.code === 4004) {
+        console.error("Connection rejected:", event.reason);
+        // Clear localStorage and redirect to home
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('playerId');
+          localStorage.removeItem('playerName');
+          localStorage.removeItem('sessionId');
+          window.location.href = '/';
+        }
+        return;
+      }
+      
       this.attemptReconnect();
     };
 
