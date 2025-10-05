@@ -105,7 +105,7 @@ export default function DashboardPage() {
 
       // Navigate to game page
       router.push(`/game/${response.session_id}`);
-    } catch (err) {
+    } catch {
       alert("Failed to join session. Please check the session code.");
       setLoading(false);
     }
@@ -131,8 +131,8 @@ export default function DashboardPage() {
 
       // Navigate to game page
       router.push(`/game/${response.session_id}`);
-    } catch (err: any) {
-      alert(err.message || "Failed to resume game. It may have expired.");
+    } catch {
+      alert("Failed to resume game. It may have expired.");
       setLoading(false);
       // Reload games to update status
       loadGames(userHandle);

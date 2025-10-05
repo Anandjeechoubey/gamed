@@ -46,7 +46,7 @@ export interface GameSession {
 
 export interface WSMessage {
   type: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface User {
@@ -77,8 +77,8 @@ export interface GameEvent {
   timestamp: string;
   event_type: string;
   actor_id: string | null;
-  data: Record<string, any>;
+  data: Record<string, unknown>;
   llm_request: string | null;
   llm_response: string | null;
-  llm_metadata: Record<string, any>;
+  llm_metadata: Record<string, unknown>;
 }

@@ -29,13 +29,60 @@ export interface JoinSessionRequest {
 export interface SessionResponse {
   session_id: string;
   host_id: string;
-  players: any[];
+  players: Player[];
   status: string;
   current_turn: number;
-  world?: any;
-  available_characters?: any[];
+  world?: Record<string, unknown>;
+  available_characters?: Character[];
   campaign?: string;
-  current_scene?: any;
+  current_scene?: Scene;
+}
+
+interface Player {
+  id: string;
+  name: string;
+  status: string;
+  character?: Character;
+  stats?: PlayerStats;
+}
+
+interface Character {
+  id: string;
+  name: string;
+  description: string;
+  attributes?: Record<string, unknown>;
+  backstory?: string;
+}
+
+interface Scene {
+  scene_id: string;
+  scene_number: number;
+  title: string;
+  description: string;
+  objective?: SceneObjective;
+  actions?: SceneAction[];
+  current_turn_player?: string;
+}
+
+interface SceneObjective {
+  description: string;
+  completed: boolean;
+}
+
+interface SceneAction {
+  action_id: string;
+  player_name: string;
+  action_text: string;
+  narration: string;
+  stat_changes?: Record<string, unknown>;
+}
+
+interface PlayerStats {
+  health: number;
+  max_health: number;
+  level: number;
+  experience: number;
+  inventory: string[];
 }
 
 export interface JoinResponse {
@@ -47,6 +94,33 @@ export interface JoinResponse {
 export interface SubmitResponseRequest {
   player_id: string;
   response: string;
+}
+
+export interface GameHistoryResponse {
+  session_id: string;
+  host_handle: string;
+  status: string;
+  created_at: string;
+  completed_at: string | null;
+  participants: GameParticipant[];
+  campaign_content: string | null;
+  events: GameEvent[];
+}
+
+interface GameParticipant {
+  user_handle: string;
+  character_name: string | null;
+}
+
+interface GameEvent {
+  event_id: string;
+  timestamp: string;
+  event_type: string;
+  actor_id: string | null;
+  data: Record<string, unknown>;
+  llm_request: string | null;
+  llm_response: string | null;
+  llm_metadata: Record<string, unknown>;
 }
 
 export const api = {
@@ -91,7 +165,7 @@ export const api = {
     return response.json();
   },
 
-  async getGameHistory(sessionId: string): Promise<any> {
+  async getGameHistory(sessionId: string): Promise<GameHistoryResponse> {
     const response = await fetch(`${API_URL}/api/games/${sessionId}/history`);
 
     if (!response.ok) {
@@ -111,7 +185,7 @@ export const api = {
     return response.json();
   },
 
-  async resumeGame(sessionId: string, data: JoinSessionRequest): Promise<any> {
+  async resumeGame(sessionId: string, data: JoinSessionRequest): Promise<JoinResponse> {
     const response = await fetch(`${API_URL}/api/sessions/${sessionId}/resume`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

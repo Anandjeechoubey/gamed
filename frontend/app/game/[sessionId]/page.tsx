@@ -11,13 +11,56 @@ import {
   PlayerStatus,
 } from "@/lib/types";
 import PlayerList from "@/components/PlayerList";
-import NarrationDisplay from "@/components/NarrationDisplay";
-import PromptInput from "@/components/PromptInput";
 import DebugPanel from "@/components/DebugPanel";
 import { Copy, Check, Loader2, Play } from "lucide-react";
 
 interface PageProps {
   params: Promise<{ sessionId: string }>;
+}
+
+interface Character {
+  id: string;
+  name: string;
+  description: string;
+  attributes?: Record<string, unknown>;
+  backstory?: string;
+}
+
+interface Scene {
+  scene_id: string;
+  scene_number: number;
+  title: string;
+  description: string;
+  objective?: {
+    description: string;
+    completed: boolean;
+  };
+  actions?: SceneAction[];
+  current_turn_player?: string;
+}
+
+interface SceneAction {
+  action_id: string;
+  player_name: string;
+  action_text: string;
+  narration: string;
+  stat_changes?: {
+    health_change?: number;
+    items_gained?: string[];
+    [key: string]: unknown;
+  };
+}
+
+interface ExtendedPlayer extends Player {
+  character?: Character;
+  stats?: {
+    health: number;
+    max_health: number;
+    level: number;
+    experience: number;
+    inventory: string[];
+    status_effects?: string[];
+  };
 }
 
 export default function GamePage({ params }: PageProps) {
@@ -26,31 +69,30 @@ export default function GamePage({ params }: PageProps) {
   const router = useRouter();
 
   const [playerId, setPlayerId] = useState<string>("");
-  const [playerName, setPlayerName] = useState<string>("");
+  const [, setPlayerName] = useState<string>("");
   const [userHandle, setUserHandle] = useState<string>("");
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [players, setPlayers] = useState<ExtendedPlayer[]>([]);
   const [hostId, setHostId] = useState<string>("");
   const [gameStatus, setGameStatus] = useState<"waiting" | "world_generated" | "character_selection" | "ready" | "active" | "completed">("waiting");
-  const [currentTurn, setCurrentTurn] = useState<GameTurn | null>(null);
+  const [, setCurrentTurn] = useState<GameTurn | null>(null);
   const [connected, setConnected] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [submittedCount, setSubmittedCount] = useState(0);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [ws, setWs] = useState<WebSocketClient | null>(null);
+  const [, setSubmittedCount] = useState(0);
+  const [, setHasSubmitted] = useState(false);
+  const [, setWs] = useState<WebSocketClient | null>(null);
   const [worldInput, setWorldInput] = useState("");
-  const [availableCharacters, setAvailableCharacters] = useState<any[]>([]);
+  const [availableCharacters, setAvailableCharacters] = useState<Character[]>([]);
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [isGeneratingWorld, setIsGeneratingWorld] = useState(false);
   const [characterSelections, setCharacterSelections] = useState<Record<string, string>>({});  // playerId -> characterId
-  const [viewingPlayer, setViewingPlayer] = useState<string | null>(null);
-  const [campaignNarrative, setCampaignNarrative] = useState<string | null>(null);
+  const [, setCampaignNarrative] = useState<string | null>(null);
   const [isLockingSelections, setIsLockingSelections] = useState(false);
   const [characterAvatars, setCharacterAvatars] = useState<Record<string, string>>({});  // characterId -> avatar URL
   const [sceneBackground, setSceneBackground] = useState<string | null>(null);  // Scene background image URL
   const [isEndingGame, setIsEndingGame] = useState(false);
   
   // Scene-based gameplay
-  const [currentScene, setCurrentScene] = useState<any>(null);
+  const [currentScene, setCurrentScene] = useState<Scene | null>(null);
   const [actionInput, setActionInput] = useState("");
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
 
@@ -74,9 +116,9 @@ export default function GamePage({ params }: PageProps) {
     const loadSessionState = async () => {
       try {
         const session = await api.getSession(sessionId);
-        setPlayers(session.players);
+        setPlayers(session.players as ExtendedPlayer[]);
         setHostId(session.host_id);
-        setGameStatus(session.status as any);
+        setGameStatus(session.status as "waiting" | "world_generated" | "character_selection" | "ready" | "active" | "completed");
         
         // Restore available characters if they exist
         if (session.available_characters && session.available_characters.length > 0) {
@@ -96,7 +138,7 @@ export default function GamePage({ params }: PageProps) {
         
         // Restore character selections from players
         const selections: Record<string, string> = {};
-        session.players.forEach((player: any) => {
+        session.players.forEach((player) => {
           if (player.character) {
             selections[player.id] = player.character.id;
             // Use storedPlayerId directly to avoid state timing issues
@@ -147,7 +189,7 @@ export default function GamePage({ params }: PageProps) {
       case "player_joined":
         console.log("Player joined event:", message.player);
         setPlayers((prev) => {
-          const newPlayers = [...prev, message.player];
+          const newPlayers = [...prev, message.player as ExtendedPlayer];
           console.log("Updated players list:", newPlayers);
           return newPlayers;
         });
@@ -167,20 +209,20 @@ export default function GamePage({ params }: PageProps) {
 
       case "game_started":
         setGameStatus("active");
-        setCurrentTurn(message.turn);
+        setCurrentTurn(message.turn as GameTurn);
         setHasSubmitted(false);
         setSubmittedCount(0);
         break;
 
       case "player_submitted":
-        setSubmittedCount(message.submitted_count);
+        setSubmittedCount(message.submitted_count as number);
         if (message.player_id === playerId) {
           setHasSubmitted(true);
         }
         break;
 
       case "next_turn":
-        setCurrentTurn(message.turn);
+        setCurrentTurn(message.turn as GameTurn);
         setHasSubmitted(false);
         setSubmittedCount(0);
         // Reset all player statuses
@@ -195,15 +237,16 @@ export default function GamePage({ params }: PageProps) {
 
       case "world_generated":
         console.log("World generated, characters:", message.characters);
-        setAvailableCharacters(message.characters || []);
+        setAvailableCharacters((message.characters || []) as Character[]);
         setGameStatus("character_selection");
         break;
 
       case "character_selected":
         console.log("Character selected:", message);
+        const characterData = message.character as { id: string };
         setCharacterSelections(prev => ({
           ...prev,
-          [message.player_id]: message.character.id
+          [message.player_id as string]: characterData.id
         }));
         // Keep players in CHARACTER_SELECTION status until host locks
         break;
@@ -223,25 +266,25 @@ export default function GamePage({ params }: PageProps) {
       case "scene_started":
         console.log("Scene started", message);
         setGameStatus("active");
-        setCurrentScene(message.scene);
+        setCurrentScene(message.scene as Scene);
         break;
 
       case "action_result":
         console.log("Action result received:", message);
         // Update scene with new action and narration
-        setCurrentScene((prev: any) => {
+        setCurrentScene((prev) => {
           if (!prev) return prev;
           
-          const updatedScene = {
+          const updatedScene: Scene = {
             ...prev,
-            actions: [...(prev.actions || []), message.action],
-            current_turn_player: message.next_turn_player
+            actions: [...(prev.actions || []), message.action as SceneAction],
+            current_turn_player: message.next_turn_player as string
           };
           
           // Update objective if scene is complete
-          if (message.scene_complete) {
+          if (message.scene_complete && prev.objective) {
             updatedScene.objective = { 
-              ...prev.objective, 
+              description: prev.objective.description,
               completed: true 
             };
           }
@@ -252,10 +295,11 @@ export default function GamePage({ params }: PageProps) {
         
         // Update player stats if included
         if (message.updated_player_stats) {
-          setPlayers((prevPlayers: any[]) => 
+          const statsData = message.updated_player_stats as ExtendedPlayer['stats'];
+          setPlayers((prevPlayers) => 
             prevPlayers.map(p => 
-              p.id === message.updated_player_stats.player_id 
-                ? { ...p, stats: message.updated_player_stats }
+              p.id === (message.updated_player_stats as { player_id: string }).player_id 
+                ? { ...p, stats: statsData }
                 : p
             )
           );
@@ -266,13 +310,13 @@ export default function GamePage({ params }: PageProps) {
         console.log("Character avatar generated:", message.character_name);
         setCharacterAvatars(prev => ({
           ...prev,
-          [message.character_id]: message.avatar
+          [message.character_id as string]: message.avatar as string
         }));
         break;
 
       case "scene_background_generated":
         console.log("Scene background generated");
-        setSceneBackground(message.background);
+        setSceneBackground(message.background as string);
         break;
 
       case "game_completed":
@@ -350,16 +394,6 @@ export default function GamePage({ params }: PageProps) {
     }
   };
 
-  const handleSubmitResponse = async (response: string) => {
-    try {
-      await api.submitResponse(sessionId, {
-        player_id: playerId,
-        response,
-      });
-    } catch (error) {
-      console.error("Failed to submit response:", error);
-    }
-  };
 
   const handleEndGame = async () => {
     if (!confirm("Are you sure you want to end this game? All players will be notified.")) {
@@ -573,10 +607,10 @@ export default function GamePage({ params }: PageProps) {
                         <p className="text-gray-300 mb-3">{character.description}</p>
                         <div className="space-y-1 text-sm">
                           <p className="text-purple-400">
-                            <strong>Class:</strong> {character.attributes?.class || "Unknown"}
+                            <strong>Class:</strong> {(character.attributes?.class as string) || "Unknown"}
                           </p>
                           <p className="text-blue-400">
-                            <strong>Specialty:</strong> {character.attributes?.specialty || "Unknown"}
+                            <strong>Specialty:</strong> {(character.attributes?.specialty as string) || "Unknown"}
                           </p>
                           <p className="text-gray-400 italic mt-2">{character.backstory}</p>
                         </div>
@@ -677,23 +711,23 @@ export default function GamePage({ params }: PageProps) {
                 {currentScene.actions && currentScene.actions.length > 0 && (
                   <div className="bg-gray-800 rounded-lg p-6 shadow-lg space-y-4">
                     <h3 className="text-xl font-bold text-white mb-4">📜 Story So Far</h3>
-                    {currentScene.actions.map((action: any) => (
+                    {currentScene.actions.map((action: SceneAction) => (
                       <div key={action.action_id} className="border-l-4 border-blue-500 pl-4 py-2">
                         <p className="text-blue-400 font-semibold">
-                          {action.player_name}: "{action.action_text}"
+                          {action.player_name}: &quot;{action.action_text}&quot;
                         </p>
                         <div className="text-gray-300 mt-2 italic">
                           {action.narration}
                         </div>
-                        {action.stat_changes && (action.stat_changes.items_gained?.length > 0 || action.stat_changes.health_change !== 0) && (
+                        {action.stat_changes && ((action.stat_changes.items_gained?.length ?? 0) > 0 || (action.stat_changes.health_change ?? 0) !== 0) && (
                           <div className="text-sm text-yellow-400 mt-2">
-                            {action.stat_changes.health_change !== 0 && (
+                            {(action.stat_changes.health_change ?? 0) !== 0 && (
                               <span className="mr-4">
-                                {action.stat_changes.health_change > 0 ? '❤️ +' : '💔 '}
-                                {action.stat_changes.health_change} HP
+                                {(action.stat_changes.health_change ?? 0) > 0 ? '❤️ +' : '💔 '}
+                                {action.stat_changes.health_change ?? 0} HP
                               </span>
                             )}
-                            {action.stat_changes.items_gained?.map((item: string) => (
+                            {action.stat_changes.items_gained && Array.isArray(action.stat_changes.items_gained) && action.stat_changes.items_gained.map((item: string) => (
                               <span key={item} className="mr-2">🎒 +{item}</span>
                             ))}
                           </div>
@@ -708,10 +742,10 @@ export default function GamePage({ params }: PageProps) {
                   <div className="bg-gray-800 rounded-lg p-6 shadow-lg">
                     <div className="mb-4">
                       {currentScene.current_turn_player === playerId ? (
-                        <p className="text-green-400 font-bold text-lg">🎮 It's your turn!</p>
+                        <p className="text-green-400 font-bold text-lg">🎮 It&apos;s your turn!</p>
                       ) : (
                         <p className="text-yellow-400 font-semibold">
-                          ⏳ Waiting for {players.find(p => p.id === currentScene.current_turn_player)?.name || 'another player'}'s action...
+                          ⏳ Waiting for {players.find(p => p.id === currentScene.current_turn_player)?.name || "another player"}&apos;s action...
                         </p>
                       )}
                     </div>
@@ -768,7 +802,7 @@ export default function GamePage({ params }: PageProps) {
               <div className="bg-gray-800 rounded-lg p-6 shadow-lg">
                 <h3 className="text-xl font-bold text-white mb-4">🎭 Party</h3>
                 <div className="space-y-4">
-                  {players.map((player: any) => (
+                  {players.map((player: ExtendedPlayer) => (
                     <div 
                       key={player.id} 
                       className={`bg-gray-700 rounded-lg p-4 border-2 ${
@@ -831,7 +865,7 @@ export default function GamePage({ params }: PageProps) {
                             <div className="mt-2 pt-2 border-t border-gray-600">
                               <p className="text-xs text-gray-400 mb-1">🎒 Inventory:</p>
                               <div className="flex flex-wrap gap-1">
-                                {player.stats.inventory.slice(0, 5).map((item: string, idx: number) => (
+                                {player.stats.inventory.slice(0, 5).map((item: string, idx) => (
                                   <span 
                                     key={idx} 
                                     className="text-xs bg-gray-600 text-yellow-300 px-2 py-1 rounded"
@@ -854,7 +888,7 @@ export default function GamePage({ params }: PageProps) {
                             <div className="mt-2 pt-2 border-t border-gray-600">
                               <p className="text-xs text-gray-400 mb-1">✨ Effects:</p>
                               <div className="flex flex-wrap gap-1">
-                                {player.stats.status_effects.map((effect: string, idx: number) => (
+                                {player.stats.status_effects.map((effect: string, idx) => (
                                   <span 
                                     key={idx} 
                                     className="text-xs bg-purple-900/50 text-purple-300 px-2 py-1 rounded"

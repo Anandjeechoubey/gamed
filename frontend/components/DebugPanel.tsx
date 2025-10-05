@@ -8,9 +8,94 @@ interface DebugPanelProps {
   sessionId: string;
 }
 
+interface DebugData {
+  status: string;
+  host_id: string;
+  created_at: string;
+  last_updated: string;
+  campaign_progress: number;
+  players: DebugPlayer[];
+  world?: { content: string; content_length: number };
+  character_narrative_web?: string;
+  character_narrative_web_length?: number;
+  campaign?: string;
+  campaign_length?: number;
+  narrative_graph?: NarrativeGraph;
+  scenes: DebugScene[];
+  events: DebugEvent[];
+}
+
+interface DebugPlayer {
+  id: string;
+  name: string;
+  user_handle: string;
+  status: string;
+  character?: {
+    name: string;
+    description: string;
+  };
+  stats: {
+    health: number;
+    max_health: number;
+    level: number;
+    experience: number;
+    inventory: string[];
+  };
+}
+
+interface NarrativeGraph {
+  title: string;
+  description: string;
+  main_themes: string[];
+  starting_event_id: string;
+  current_event_id: string;
+  events: GraphEvent[];
+  edges: GraphEdge[];
+}
+
+interface GraphEvent {
+  id: string;
+  name: string;
+  type: string;
+  narrative_purpose: string;
+}
+
+interface GraphEdge {
+  from_event_id: string;
+  to_event_id: string;
+  condition: string;
+}
+
+interface DebugScene {
+  scene_id: string;
+  scene_number: number;
+  title: string;
+  description: string;
+  status: string;
+  objective: {
+    description: string;
+    completed: boolean;
+  };
+  actions: unknown[];
+}
+
+interface DebugEvent {
+  event_id: string;
+  event_type: string;
+  timestamp: string;
+  actor_id?: string;
+  llm_metadata?: {
+    model: string;
+    operation: string;
+  };
+  llm_request?: string;
+  llm_response?: string;
+  data?: Record<string, unknown>;
+}
+
 export default function DebugPanel({ sessionId }: DebugPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [debugData, setDebugData] = useState<any>(null);
+  const [debugData, setDebugData] = useState<DebugData | null>(null);
   const [loading, setLoading] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
@@ -132,7 +217,7 @@ export default function DebugPanel({ sessionId }: DebugPanelProps) {
               {/* Players */}
               <CollapsibleSection title={`Players (${debugData.players.length})`} section="players">
                 <div className="space-y-4">
-                  {debugData.players.map((player: any) => (
+                  {debugData.players.map((player: DebugPlayer) => (
                     <div key={player.id} className="bg-gray-800 p-3 rounded">
                       <p className="text-white font-semibold">{player.name} (@{player.user_handle})</p>
                       <p className="text-gray-400 text-xs">ID: {player.id} | Status: {player.status}</p>
@@ -198,8 +283,8 @@ export default function DebugPanel({ sessionId }: DebugPanelProps) {
                     
                     <div>
                       <h4 className="font-bold text-white mb-2">Events:</h4>
-                      {debugData.narrative_graph.events.map((event: any) => (
-                        <div key={event.id} className={`bg-gray-800 p-3 rounded mb-2 ${event.id === debugData.narrative_graph.current_event_id ? 'border-2 border-yellow-500' : ''}`}>
+                      {debugData.narrative_graph.events.map((event: GraphEvent) => (
+                        <div key={event.id} className={`bg-gray-800 p-3 rounded mb-2 ${event.id === debugData.narrative_graph?.current_event_id ? 'border-2 border-yellow-500' : ''}`}>
                           <p className="text-white font-semibold">{event.id}: {event.name}</p>
                           <p className="text-xs text-gray-400">{event.type}</p>
                           <p className="text-sm text-gray-300 mt-1">{event.narrative_purpose}</p>
@@ -209,7 +294,7 @@ export default function DebugPanel({ sessionId }: DebugPanelProps) {
 
                     <div>
                       <h4 className="font-bold text-white mb-2">Edges:</h4>
-                      {debugData.narrative_graph.edges.map((edge: any, idx: number) => (
+                      {debugData.narrative_graph.edges.map((edge: GraphEdge, idx) => (
                         <div key={idx} className="bg-gray-800 p-2 rounded mb-1 text-sm text-gray-300">
                           <p>{edge.from_event_id} → {edge.to_event_id}</p>
                           <p className="text-xs text-blue-400">Condition: {edge.condition}</p>
@@ -223,7 +308,7 @@ export default function DebugPanel({ sessionId }: DebugPanelProps) {
               {/* Scenes */}
               <CollapsibleSection title={`Scenes (${debugData.scenes.length})`} section="scenes">
                 <div className="space-y-4">
-                  {debugData.scenes.map((scene: any) => (
+                  {debugData.scenes.map((scene: DebugScene) => (
                     <div key={scene.scene_id} className="bg-gray-800 p-3 rounded">
                       <p className="text-white font-semibold">Scene {scene.scene_number}: {scene.title}</p>
                       <p className="text-xs text-gray-400">Status: {scene.status} | ID: {scene.scene_id}</p>
@@ -245,7 +330,7 @@ export default function DebugPanel({ sessionId }: DebugPanelProps) {
               {/* Event Log */}
               <CollapsibleSection title={`Event Log (${debugData.events.length} events)`} section="events">
                 <div className="space-y-2">
-                  {debugData.events.map((event: any) => (
+                  {debugData.events.map((event: DebugEvent) => (
                     <div key={event.event_id} className="bg-gray-800 p-3 rounded">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-white font-semibold">{event.event_type}</span>
