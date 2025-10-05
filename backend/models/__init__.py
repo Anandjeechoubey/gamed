@@ -6,7 +6,6 @@ from .game import (
     World,
     Prompt,
     PromptType,
-    GameEvent,
     GameTurn,
     GameSession,
     CreateSessionRequest,
@@ -15,9 +14,7 @@ from .game import (
     SessionResponse,
     GenerateWorldRequest,
     SelectCharacterRequest,
-    NarrativeEdge,
-    NarrativeEvent,
-    NarrativeGraph,
+    GameEvent,
     CreateUserRequest,
     LoginRequest,
     UserResponse,
@@ -27,6 +24,9 @@ from .game import (
     PlayerAction,
     PlayerActionRequest,
     StartSceneRequest,
+    NarrativeEvent,
+    NarrativeEdge,
+    NarrativeGraph,
 )
 
 __all__ = [
@@ -47,9 +47,6 @@ __all__ = [
     "GenerateWorldRequest",
     "SelectCharacterRequest",
     "GameEvent",
-    "NarrativeEdge",
-    "NarrativeEvent",
-    "NarrativeGraph",
     "CreateUserRequest",
     "LoginRequest",
     "UserResponse",
@@ -59,4 +56,7 @@ __all__ = [
     "PlayerAction",
     "PlayerActionRequest",
     "StartSceneRequest",
+    "NarrativeEvent",
+    "NarrativeEdge",
+    "NarrativeGraph",
 ]

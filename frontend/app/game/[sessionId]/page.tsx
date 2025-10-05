@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, getApiUrl } from "@/lib/api";
 import { WebSocketClient } from "@/lib/websocket";
 import {
   Player,
@@ -13,6 +13,7 @@ import {
 import PlayerList from "@/components/PlayerList";
 import NarrationDisplay from "@/components/NarrationDisplay";
 import PromptInput from "@/components/PromptInput";
+import DebugPanel from "@/components/DebugPanel";
 import { Copy, Check, Loader2, Play } from "lucide-react";
 
 interface PageProps {
@@ -158,6 +159,12 @@ export default function GamePage({ params }: PageProps) {
         );
         break;
 
+      case "player_reconnected":
+        console.log("Player reconnected:", message.player_name);
+        // Player is already in the list, just log the reconnection
+        // Could add a toast notification here if desired
+        break;
+
       case "game_started":
         setGameStatus("active");
         setCurrentTurn(message.turn);
@@ -284,7 +291,7 @@ export default function GamePage({ params }: PageProps) {
     }
     setIsGeneratingWorld(true);
     try {
-      await fetch(`http://localhost:8000/api/sessions/${sessionId}/world`, {
+      await fetch(`${getApiUrl()}/api/sessions/${sessionId}/world`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ host_input: worldInput }),
@@ -300,7 +307,7 @@ export default function GamePage({ params }: PageProps) {
 
   const handleSelectCharacter = async (characterId: string) => {
     try {
-      await fetch(`http://localhost:8000/api/sessions/${sessionId}/select_character`, {
+      await fetch(`${getApiUrl()}/api/sessions/${sessionId}/select_character`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
@@ -320,7 +327,7 @@ export default function GamePage({ params }: PageProps) {
   const handleLockSelections = async () => {
     setIsLockingSelections(true);
     try {
-      await fetch(`http://localhost:8000/api/sessions/${sessionId}/lock_selections`, {
+      await fetch(`${getApiUrl()}/api/sessions/${sessionId}/lock_selections`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
@@ -380,7 +387,7 @@ export default function GamePage({ params }: PageProps) {
 
     setIsSubmittingAction(true);
     try {
-      await fetch(`http://localhost:8000/api/sessions/${sessionId}/action`, {
+      await fetch(`${getApiUrl()}/api/sessions/${sessionId}/action`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -399,7 +406,7 @@ export default function GamePage({ params }: PageProps) {
 
   const handleNextScene = async () => {
     try {
-      await fetch(`http://localhost:8000/api/sessions/${sessionId}/next_scene`, {
+      await fetch(`${getApiUrl()}/api/sessions/${sessionId}/next_scene`, {
         method: "POST"
       });
     } catch (error) {
@@ -880,6 +887,9 @@ export default function GamePage({ params }: PageProps) {
           </div>
         </div>
       </div>
+
+      {/* Debug Panel - Always Available */}
+      <DebugPanel sessionId={sessionId} />
     </div>
   );
 }

@@ -15,8 +15,14 @@ Your job is to design a **branching, dynamic RPG campaign** as a structured grap
 
 ### 📦 Output Format
 
-Output a **single JSON array** containing both `NarrativeEvent` and `NarrativeEdge` objects.
-Each object must follow one of the two schemas below.
+Output a **single JSON object** matching the `NarrativeGraph` schema below.
+
+The graph must contain:
+- Graph metadata (title, description, themes)
+- Array of `NarrativeEvent` objects
+- Array of `NarrativeEdge` objects
+
+**CRITICAL:** All required fields must be present. Do not omit any fields.
 
 ---
 
@@ -50,22 +56,22 @@ Each object must follow one of the two schemas below.
 }
 ```
 
----
-
 #### `NarrativeEdge`
 
 ```json
 {
-  "type": "edge",
-  "id": "ED1",
   "from_event_id": "EV1",
   "to_event_id": "EV2",
   "condition": "PCs successfully protect the merchant",
-  "consequence": "They gain a new ally and a lead on the cult’s plan",
-  "new_stakes": "Cult retaliates with greater force in the slums",
-  "optional": false
+  "description": "They gain a new ally and a lead on the cult's plan. Cult retaliates with greater force in the slums."
 }
 ```
+
+**Required Fields:**
+- `from_event_id` (string) - Source event ID
+- `to_event_id` (string) - Destination event ID  
+- `condition` (string) - What must happen for this transition
+- `description` (string) - What happens during this transition
 
 ---
 
@@ -106,42 +112,54 @@ Each object must follow one of the two schemas below.
 
 6. **Validation Checklist:**
 
-   * Every `story_vector` target must exist as an event.
    * Every edge must reference valid event IDs.
    * No event is completely isolated (no orphaned nodes).
+   * **ALL edges must have: from_event_id, to_event_id, condition, description**
 
 ---
 
-✅ **Pro Tip:** Think of events as “decision scenes” — they should all contain a dramatic question, multiple possible approaches, and consequences that echo into later events.
+### ✅ **Pro Tip:** Think of events as "decision scenes" — they should all contain a dramatic question, multiple possible approaches, and consequences that echo into later events.
 
 ---
 
-### 🧪 Example Output (Truncated)
+### 📋 Complete Output Schema
+
+Your output MUST be a valid JSON object with this exact structure:
 
 ```json
-[
-  {
-    "type": "event",
-    "id": "EV1",
-    "name": "Shadows in the Market",
-    "success_outcomes": [ "..." ],
-    "failure_outcomes": [ "..." ],
-    "meta": { "...": "..." }
-  },
-  {
-    "type": "event",
-    "id": "EV2",
-    "name": "The Merchant’s Secret",
-    "meta": { "...": "..." }
-  },
-  {
-    "type": "edge",
-    "id": "ED1",
-    "from_event_id": "EV1",
-    "to_event_id": "EV2",
-    "condition": "PCs save the merchant",
-    "consequence": "They gain his trust and learn of a cult hideout",
-    "meta": { "new_stakes": "The cult seeks revenge", "optional": false }
-  }
-]
+{
+  "title": "Campaign Title",
+  "description": "Brief campaign description",
+  "main_themes": ["theme1", "theme2", "theme3"],
+  "starting_event_id": "EV1",
+  "events": [
+    {
+      "type": "event|milestone|choice_point|climax",
+      "id": "EV1",
+      "name": "Event Name",
+      "success_outcomes": ["outcome1", "outcome2"],
+      "failure_outcomes": ["outcome1", "outcome2"],
+      "narrative_purpose": "Why this event matters",
+      "world_context": "How it relates to world",
+      "pc_relevance": "Which PCs involved and why",
+      "scene_setup": "How to frame this as a scene",
+      "key_conflict": "Central challenge",
+      "possible_approaches": ["approach1", "approach2"]
+    }
+  ],
+  "edges": [
+    {
+      "from_event_id": "EV1",
+      "to_event_id": "EV2",
+      "condition": "success condition",
+      "description": "What happens during transition"
+    }
+  ]
+}
 ```
+
+**REQUIRED EDGE FIELDS (ALL MUST BE PRESENT):**
+- `from_event_id` - Source event ID (must exist in events array)
+- `to_event_id` - Destination event ID (must exist in events array)
+- `condition` - Clear condition for this transition
+- `description` - What happens during this transition (narrative consequence)

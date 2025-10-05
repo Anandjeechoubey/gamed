@@ -237,7 +237,7 @@ class RedisSessionManager:
                 "num_players": len(session.players),
                 "characters": characters_summary
             },
-            llm_request=f"World: {session.world.content[:500]}... | Characters: {json.dumps(characters_summary)}",
+            llm_request=f"World: {session.world.content} | Characters: {json.dumps(characters_summary)}",
             llm_response=campaign,
             llm_metadata={
                 "model": "gemini-2.0-flash-exp",

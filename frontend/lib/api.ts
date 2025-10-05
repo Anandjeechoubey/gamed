@@ -2,6 +2,9 @@ import { User, GameHistory } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+// Export function to get API URL for use in other components
+export const getApiUrl = () => API_URL;
+
 export interface CreateUserRequest {
   handle: string;
   display_name: string;

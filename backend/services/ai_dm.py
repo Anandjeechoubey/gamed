@@ -177,7 +177,7 @@ Return ONLY valid JSON."""
             )
         )
     
-    def generate_world(self, user_input: str) -> tuple[World, str, str]:
+    async def generate_world(self, user_input: str) -> tuple[World, str, str]:
         """Generate a world based on user input
         
         Returns:
@@ -193,7 +193,7 @@ Generate a complete world document following the instruction format above.
 """
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.model.generate_content_async(prompt)
             world_content = response.text
             return World(content=world_content), prompt, world_content
         except Exception as e:
@@ -201,7 +201,7 @@ Generate a complete world document following the instruction format above.
             fallback = "A mysterious world awaits to be explored..."
             return World(content=fallback), prompt, fallback
     
-    def generate_characters(self, num_players: int, world: World) -> List[Character]:
+    async def generate_characters(self, num_players: int, world: World) -> List[Character]:
         """Generate characters based on the number of players and the world"""
         prompt = f"""Based on the following world:
 
@@ -231,7 +231,7 @@ Return ONLY valid JSON in this exact format:
 """
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.model.generate_content_async(prompt)
             data = self._parse_json_response(response.text)
             
             characters = []
@@ -251,7 +251,7 @@ Return ONLY valid JSON in this exact format:
             # Fallback characters
             return self._get_fallback_characters(num_players)
     
-    def generate_character_narrative_web(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
+    async def generate_character_narrative_web(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
         """Generate character narrative web based on world and selected characters
         
         Returns:
@@ -276,7 +276,7 @@ Based on the world and characters above, generate a character narrative web foll
 """
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.model.generate_content_async(prompt)
             narrative_web_text = response.text
             return narrative_web_text, prompt, narrative_web_text
         except Exception as e:
@@ -284,7 +284,7 @@ Based on the world and characters above, generate a character narrative web foll
             fallback = "Character narrative web placeholder..."
             return fallback, prompt, fallback
     
-    def generate_campaign_narrative_web(self, world: World, characters: List[Character], character_narrative_web: str) -> tuple[NarrativeGraph, str, str]:
+    async def generate_campaign_narrative_web(self, world: World, characters: List[Character], character_narrative_web: str) -> tuple[NarrativeGraph, str, str]:
         """Generate campaign narrative web using thinking model for consistency
         
         Returns:
@@ -336,9 +336,15 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
 """
         
         try:
-            # Use thinking model (gemini-2.0-flash-thinking-exp) for better consistency
-            thinking_model = genai.GenerativeModel("gemini-2.0-flash-thinking-exp")
-            response = thinking_model.generate_content(prompt)
+            # Use thinking model with strict JSON generation config
+            thinking_model = genai.GenerativeModel(
+                "gemini-2.0-flash-thinking-exp",
+                generation_config={
+                    "temperature": 0.7,
+                    "response_mime_type": "application/json"
+                }
+            )
+            response = await thinking_model.generate_content_async(prompt)
             response_text = response.text
             
             # Parse and validate response
@@ -349,7 +355,7 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
             print(f"Error generating campaign narrative web: {e}")
             # Fallback to regular model if thinking model fails
             try:
-                response = self.model.generate_content(prompt)
+                response = await self.model.generate_content_async(prompt)
                 response_text = response.text
                 narrative_graph = self._parse_and_validate_narrative_graph(response_text)
                 return narrative_graph, prompt, response_text
@@ -397,7 +403,7 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
         # Parse JSON
         data = json.loads(text)
         
-        # Validate using Pydantic
+        # Validate using Pydantic (schema is now correct, no post-processing needed)
         narrative_graph = NarrativeGraph(**data)
         
         print(f"✅ Validated narrative graph: {narrative_graph.title}")
@@ -406,7 +412,7 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
         
         return narrative_graph
     
-    def generate_campaign(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
+    async def generate_campaign(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
         """Generate a campaign based on the world and selected characters
         
         Returns:
@@ -431,7 +437,7 @@ Based on the world and characters above, generate a complete campaign following 
 """
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.model.generate_content_async(prompt)
             campaign_text = response.text
             return campaign_text, prompt, campaign_text
         except Exception as e:
@@ -508,7 +514,7 @@ Based on the world and characters above, generate a complete campaign following 
         
         return characters
     
-    def generate_scene(self, world: World, campaign: str, players: List[Player], 
+    async def generate_scene(self, world: World, campaign: str, players: List[Player], 
                       scene_number: int, previous_scenes: List[Scene],
                       campaign_progress: int) -> Tuple[Scene, str, str]:
         """Generate a dynamic scene based on current game state"""
@@ -535,10 +541,10 @@ Based on the world and characters above, generate a complete campaign following 
         prompt = f"""You are the Dungeon Master for an epic D&D campaign. Generate the next scene for the party.
 
 **World Setting:**
-{world.content[:500]}...
+{world.content}
 
 **Campaign Story Guide (they are {campaign_progress}% through):**
-{campaign[:1000]}...
+{campaign}
 
 **Party Members:**
 {chr(10).join(player_summaries)}
@@ -568,7 +574,7 @@ Generate Scene #{scene_number} that:
 Make it dramatic, immersive, and consequential!"""
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.model.generate_content_async(prompt)
             response_text = response.text.strip()
             
             # Parse JSON from response (handle markdown code blocks)
@@ -620,7 +626,131 @@ Make it dramatic, immersive, and consequential!"""
             )
             return scene, prompt, "Fallback scene generated due to error"
     
-    def process_player_action(self, action: PlayerAction, scene: Scene, player: Player,
+    async def generate_scene_from_narrative_event(self, narrative_event: NarrativeEvent, 
+                                           world: World, character_narrative_web: str,
+                                           players: List[Player], scene_number: int,
+                                           previous_scenes: List[Scene]) -> Tuple[Scene, str, str]:
+        """Generate a scene from a narrative graph event node
+        
+        This ensures the scene is consistent with the narrative graph structure.
+        """
+        
+        # Build player context
+        player_summaries = []
+        for player in players:
+            char_info = f"**{player.character.name}** (Lvl {player.stats.level})"
+            if player.stats.inventory:
+                char_info += f" | Items: {', '.join(player.stats.inventory[:3])}"
+            char_info += f" | HP: {player.stats.health}/{player.stats.max_health}"
+            player_summaries.append(char_info)
+        
+        # Previous scene outcomes
+        scene_history = ""
+        if previous_scenes:
+            last_scenes = previous_scenes[-2:]
+            scene_history = "\n\n**Recent Events:**\n"
+            for scene in last_scenes:
+                scene_history += f"- Scene {scene.scene_number}: {scene.title}\n"
+                if scene.outcome_summary:
+                    scene_history += f"  Outcome: {scene.outcome_summary}\n"
+        
+        prompt = f"""You are the Dungeon Master. Generate a vivid, immersive scene based on the narrative event below.
+
+**World Context:**
+{world.content}
+
+**Character Arcs (PC Narrative Web):**
+{character_narrative_web}
+
+**Current Party Status:**
+{chr(10).join(player_summaries)}
+
+{scene_history}
+
+**Narrative Event to Adapt into Scene:**
+- Event ID: {narrative_event.id}
+- Event Name: {narrative_event.name}
+- Event Type: {narrative_event.type}
+- Narrative Purpose: {narrative_event.narrative_purpose}
+- World Context: {narrative_event.world_context}
+- PC Relevance: {narrative_event.pc_relevance}
+- Scene Setup: {narrative_event.scene_setup}
+- Key Conflict: {narrative_event.key_conflict}
+- Possible Approaches: {', '.join(narrative_event.possible_approaches)}
+- Success Outcomes: {', '.join(narrative_event.success_outcomes)}
+- Failure Outcomes: {', '.join(narrative_event.failure_outcomes)}
+
+**Your Task:**
+Transform this narrative event into an immersive, playable scene:
+1. Write a vivid 2-3 paragraph description that brings the scene to life
+2. Frame the key conflict in an engaging way
+3. Make players feel the stakes
+4. Respect the narrative event's purpose and PC relevance
+5. Honor the world lore and character arcs
+
+**Output Format (JSON):**
+{{
+  "title": "Scene Title (based on event name)",
+  "description": "2-3 immersive paragraphs bringing the scene to life",
+  "objective": {{
+    "description": "Clear objective derived from key conflict",
+    "success_conditions": ["condition 1", "condition 2"]
+  }},
+  "participating_players": ["all"]
+}}
+
+Make it dramatic and memorable!"""
+        
+        try:
+            response = await self.model.generate_content_async(prompt)
+            response_text = response.text.strip()
+            
+            # Parse JSON
+            json_text = response_text
+            if "```json" in response_text:
+                json_text = response_text.split("```json")[1].split("```")[0].strip()
+            elif "```" in response_text:
+                json_text = response_text.split("```")[1].split("```")[0].strip()
+            
+            scene_data = json.loads(json_text)
+            
+            # Determine participating players
+            participating_player_ids = [p.id for p in players]
+            
+            # Create scene
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                scene_number=scene_number,
+                title=scene_data.get("title", narrative_event.name),
+                description=scene_data.get("description", narrative_event.scene_setup),
+                objective=SceneObjective(
+                    description=scene_data["objective"]["description"],
+                    success_conditions=scene_data["objective"].get("success_conditions", [])
+                ),
+                participating_players=participating_player_ids,
+                current_turn_player=participating_player_ids[0] if participating_player_ids else None
+            )
+            
+            return scene, prompt, response_text
+            
+        except Exception as e:
+            print(f"Error generating scene from narrative event: {e}")
+            # Fallback: use narrative event data directly
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                scene_number=scene_number,
+                title=narrative_event.name,
+                description=f"{narrative_event.scene_setup}\n\n{narrative_event.world_context}",
+                objective=SceneObjective(
+                    description=narrative_event.key_conflict,
+                    success_conditions=narrative_event.possible_approaches
+                ),
+                participating_players=[p.id for p in players],
+                current_turn_player=players[0].id if players else None
+            )
+            return scene, prompt, "Fallback scene from narrative event"
+    
+    async def process_player_action(self, action: PlayerAction, scene: Scene, player: Player,
                              world: World, campaign: str, all_players: List[Player]) -> Tuple[str, Dict[str, Any], str, str]:
         """Process a player's action and generate DM response with consequences"""
         
@@ -638,19 +768,19 @@ Make it dramatic, immersive, and consequential!"""
             scene_context += f"**Inventory:** {', '.join(player.stats.inventory)}\n"
         
         # Recent actions in this scene
-        recent_actions = scene.actions[-3:] if len(scene.actions) > 0 else []
+        recent_actions = scene.actions[-5:] if len(scene.actions) > 0 else []
         action_history = ""
         if recent_actions:
             action_history = "\n**Recent Actions:**\n"
             for act in recent_actions:
                 action_history += f"- {act.player_name}: {act.action_text}\n"
                 if act.dm_response:
-                    action_history += f"  → {act.dm_response[:200]}...\n"
+                    action_history += f"  → {act.dm_response}\n"
         
         prompt = f"""You are the Dungeon Master. A player has taken an action. Narrate the outcome!
 
 **World Context:**
-{world.content[:300]}...
+{world.content}
 
 {scene_context}
 
@@ -682,7 +812,7 @@ Make it dramatic, immersive, and consequential!"""
 Be creative, fair, and make it exciting!"""
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.model.generate_content_async(prompt)
             response_text = response.text.strip()
             
             # Parse JSON
