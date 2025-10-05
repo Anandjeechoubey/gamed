@@ -1,16 +1,16 @@
 import os
 import json
 import uuid
-from typing import Dict, List
+from typing import Dict, List, Tuple, Any
+from datetime import datetime
 import google.generativeai as genai
-from models import GameTurn, Prompt, PromptType, World, Character, NarrativeGraph, NarrativeEvent, NarrativeEdge
+from models import GameTurn,Character, World, Prompt, PromptType, Scene, SceneObjective, Player, PlayerAction, NarrativeGraph, NarrativeEvent, NarrativeEdge
 from dotenv import load_dotenv
 
 load_dotenv()
 
-
 class AIDungeonMaster:
-    """AI Dungeon Master powered by Gemini-2.0-flash-exp"""
+    """AI Dungeon Master powered by Gemini-2.0-flash"""
     
     def __init__(self):
         api_key = os.getenv("GEMINI_API_KEY")
@@ -18,7 +18,7 @@ class AIDungeonMaster:
             raise ValueError("GEMINI_API_KEY not found in environment variables")
         
         genai.configure(api_key=api_key)
-        self.model = genai.GenerativeModel("gemini-2.0-flash-exp")
+        self.model = genai.GenerativeModel("gemini-2.0-flash")
         
         # Load instruction prompts
         self.world_instruction = self._load_instruction("generate_world.md")
@@ -507,6 +507,228 @@ Based on the world and characters above, generate a complete campaign following 
             ))
         
         return characters
+    
+    def generate_scene(self, world: World, campaign: str, players: List[Player], 
+                      scene_number: int, previous_scenes: List[Scene],
+                      campaign_progress: int) -> Tuple[Scene, str, str]:
+        """Generate a dynamic scene based on current game state"""
+        
+        # Build context from game state
+        player_summaries = []
+        for player in players:
+            char_info = f"**{player.character.name}** (Lvl {player.stats.level})"
+            if player.stats.inventory:
+                char_info += f" | Items: {', '.join(player.stats.inventory[:3])}"
+            char_info += f" | HP: {player.stats.health}/{player.stats.max_health}"
+            player_summaries.append(char_info)
+        
+        # Previous scene context
+        scene_history = ""
+        if previous_scenes:
+            last_scenes = previous_scenes[-2:]  # Last 2 scenes for context
+            scene_history = "\n\n**Recent Events:**\n"
+            for scene in last_scenes:
+                scene_history += f"- Scene {scene.scene_number}: {scene.title}\n"
+                if scene.outcome_summary:
+                    scene_history += f"  Outcome: {scene.outcome_summary}\n"
+        
+        prompt = f"""You are the Dungeon Master for an epic D&D campaign. Generate the next scene for the party.
+
+**World Setting:**
+{world.content[:500]}...
+
+**Campaign Story Guide (they are {campaign_progress}% through):**
+{campaign[:1000]}...
+
+**Party Members:**
+{chr(10).join(player_summaries)}
+
+{scene_history}
+
+**Your Task:**
+Generate Scene #{scene_number} that:
+1. Continues the campaign narrative naturally
+2. Presents an engaging challenge or situation
+3. Gives players meaningful choices
+4. Accounts for their current state (health, items, levels)
+5. Moves them closer to the campaign's conclusion
+
+**Output Format (JSON):**
+{{
+  "title": "Scene Title",
+  "description": "Vivid 2-3 paragraph scene setting that immerses players in the moment",
+  "objective": {{
+    "description": "What players need to accomplish",
+    "success_conditions": ["condition 1", "condition 2"]
+  }},
+  "participating_players": ["all" or specific player IDs if solo scene],
+  "dm_note": "Brief note on how this advances the campaign"
+}}
+
+Make it dramatic, immersive, and consequential!"""
+        
+        try:
+            response = self.model.generate_content(prompt)
+            response_text = response.text.strip()
+            
+            # Parse JSON from response (handle markdown code blocks)
+            json_text = response_text
+            if "```json" in response_text:
+                json_text = response_text.split("```json")[1].split("```")[0].strip()
+            elif "```" in response_text:
+                json_text = response_text.split("```")[1].split("```")[0].strip()
+            
+            scene_data = json.loads(json_text)
+            
+            # Determine participating players
+            participating_player_ids = []
+            if scene_data.get("participating_players") == ["all"]:
+                participating_player_ids = [p.id for p in players]
+            else:
+                participating_player_ids = [p.id for p in players]  # Default to all
+            
+            # Create scene object
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                scene_number=scene_number,
+                title=scene_data["title"],
+                description=scene_data["description"],
+                objective=SceneObjective(
+                    description=scene_data["objective"]["description"],
+                    success_conditions=scene_data["objective"].get("success_conditions", [])
+                ),
+                participating_players=participating_player_ids,
+                current_turn_player=participating_player_ids[0] if participating_player_ids else None
+            )
+            
+            return scene, prompt, response_text
+            
+        except Exception as e:
+            print(f"Error generating scene: {e}")
+            # Fallback scene
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                scene_number=scene_number,
+                title=f"Chapter {scene_number}: The Journey Continues",
+                description="The party finds themselves at a crossroads. The path ahead is unclear, but adventure awaits. What will you do?",
+                objective=SceneObjective(
+                    description="Explore the area and decide on your next move",
+                    success_conditions=["Make a decision"]
+                ),
+                participating_players=[p.id for p in players],
+                current_turn_player=players[0].id if players else None
+            )
+            return scene, prompt, "Fallback scene generated due to error"
+    
+    def process_player_action(self, action: PlayerAction, scene: Scene, player: Player,
+                             world: World, campaign: str, all_players: List[Player]) -> Tuple[str, Dict[str, Any], str, str]:
+        """Process a player's action and generate DM response with consequences"""
+        
+        # Build context
+        scene_context = f"""
+**Current Scene:** {scene.title}
+{scene.description}
+
+**Objective:** {scene.objective.description}
+
+**Player:** {player.character.name} (Level {player.stats.level}, HP: {player.stats.health}/{player.stats.max_health})
+"""
+        
+        if player.stats.inventory:
+            scene_context += f"**Inventory:** {', '.join(player.stats.inventory)}\n"
+        
+        # Recent actions in this scene
+        recent_actions = scene.actions[-3:] if len(scene.actions) > 0 else []
+        action_history = ""
+        if recent_actions:
+            action_history = "\n**Recent Actions:**\n"
+            for act in recent_actions:
+                action_history += f"- {act.player_name}: {act.action_text}\n"
+                if act.dm_response:
+                    action_history += f"  → {act.dm_response[:200]}...\n"
+        
+        prompt = f"""You are the Dungeon Master. A player has taken an action. Narrate the outcome!
+
+**World Context:**
+{world.content[:300]}...
+
+{scene_context}
+
+{action_history}
+
+**Player's Action:**
+"{action.action_text}"
+
+**Your Task:**
+1. Narrate what happens as a result of this action (2-3 vivid paragraphs)
+2. Determine consequences (HP changes, items gained/lost, etc.)
+3. Check if this action helps complete the scene objective
+4. Keep the story moving forward
+
+**Output Format (JSON):**
+{{
+  "narration": "Dramatic narration of what happens",
+  "stat_changes": {{
+    "health_change": 0,  // positive for healing, negative for damage
+    "items_gained": [],
+    "items_lost": [],
+    "experience_gained": 10,  // XP for meaningful actions
+    "status_effects": []  // buffs/debuffs
+  }},
+  "objective_progress": "Does this help complete the objective? yes/no/partial",
+  "scene_complete": false  // true if objective is now complete
+}}
+
+Be creative, fair, and make it exciting!"""
+        
+        try:
+            response = self.model.generate_content(prompt)
+            response_text = response.text.strip()
+            
+            # Parse JSON
+            json_text = response_text
+            if "```json" in response_text:
+                json_text = response_text.split("```json")[1].split("```")[0].strip()
+            elif "```" in response_text:
+                json_text = response_text.split("```")[1].split("```")[0].strip()
+            
+            result = json.loads(json_text)
+            
+            narration = result["narration"]
+            stat_changes = result.get("stat_changes", {})
+            
+            # Apply stat changes to player
+            if "health_change" in stat_changes and stat_changes["health_change"] != 0:
+                player.stats.health = max(0, min(player.stats.max_health, 
+                                                 player.stats.health + stat_changes["health_change"]))
+            
+            if "items_gained" in stat_changes:
+                player.stats.inventory.extend(stat_changes["items_gained"])
+            
+            if "items_lost" in stat_changes:
+                for item in stat_changes["items_lost"]:
+                    if item in player.stats.inventory:
+                        player.stats.inventory.remove(item)
+            
+            if "experience_gained" in stat_changes and stat_changes["experience_gained"] > 0:
+                player.stats.experience += stat_changes["experience_gained"]
+                # Simple level up check
+                if player.stats.experience >= player.stats.level * 100:
+                    player.stats.level += 1
+                    player.stats.max_health += 10
+                    player.stats.health = player.stats.max_health
+                    narration += f"\n\n🎉 **{player.character.name} has reached Level {player.stats.level}!**"
+            
+            # Check if objective completed
+            if result.get("scene_complete", False):
+                scene.objective.completed = True
+            
+            return narration, stat_changes, prompt, response_text
+            
+        except Exception as e:
+            print(f"Error processing action: {e}")
+            return (f"You attempt to {action.action_text}. The outcome is uncertain...", 
+                   {}, prompt, "Fallback response due to error")
 
 
 # Global AI DM instance
