@@ -4,8 +4,7 @@ import uuid
 from typing import Optional
 from datetime import datetime
 import redis
-from models import GameSession, Player, PlayerStatus
-from models.game import GameEvent
+from models import GameSession, Player, PlayerStatus, GameEvent 
 
 class RedisSessionManager:
     """Redis-backed session manager with full event tracking"""
