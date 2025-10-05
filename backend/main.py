@@ -582,19 +582,45 @@ async def start_campaign(session_id: str):
     if session.status != "ready":
         raise HTTPException(status_code=400, detail="Not all players are ready")
     
-    # Generate campaign story (kept hidden as story guide)
+    # Get selected characters
     selected_characters = [p.character for p in session.players if p.character]
     print(f"Generating campaign with world content length: {len(session.world.content) if session.world else 0}")
     print(f"Number of characters: {len(selected_characters)}")
     
-    campaign, prompt_used, campaign_response = ai_dm.generate_campaign(session.world, selected_characters)
-    session.campaign = campaign  # Stored but not shown to players
+    # Step 1: Generate character narrative web
+    print("Step 1: Generating character narrative web...")
+    character_narrative_web, char_web_prompt, char_web_response = ai_dm.generate_character_narrative_web(
+        session.world, selected_characters
+    )
+    session.character_narrative_web = character_narrative_web
+    
+    # Track character narrative web generation event
+    session.add_event(
+        event_type="character_narrative_web_generated",
+        actor_id=session.host_id,
+        data={
+            "narrative_web_length": len(character_narrative_web),
+            "num_characters": len(selected_characters)
+        },
+        llm_request=char_web_prompt[:1000],  # Truncate for storage
+        llm_response=char_web_response[:2000],  # Truncate for storage
+        llm_metadata={"model": "gemini-2.0-flash", "operation": "character_narrative_web_generation"}
+    )
+    
+    # Step 2: Generate campaign narrative web using thinking model
+    print("Step 2: Generating campaign narrative web with thinking model...")
+    narrative_graph, campaign_prompt, campaign_response = ai_dm.generate_campaign_narrative_web(
+        session.world, selected_characters, character_narrative_web
+    )
+    
+    # Store the narrative graph as JSON string (kept hidden as story guide)
+    session.campaign = narrative_graph.model_dump_json(indent=2)
     session.status = "active"
     session.campaign_progress = 0
     
-    # Track campaign generation event
+    # Track campaign narrative web generation event
     session.add_event(
-        event_type="campaign_generated",
+        event_type="campaign_narrative_web_generated",
         actor_id=session.host_id,
         data={
             "campaign_title": narrative_graph.title,
@@ -603,9 +629,9 @@ async def start_campaign(session_id: str):
             "num_players": len(session.players),
             "characters": [{"name": c.name, "player": p.name} for p in session.players if p.character for c in [p.character]]
         },
-        llm_request=prompt_used[:1000],
-        llm_response=campaign_response,
-        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "campaign_generation"}
+        llm_request=campaign_prompt[:1000],  # Truncate for storage
+        llm_response=campaign_response[:2000],  # Truncate for storage
+        llm_metadata={"model": "gemini-2.0-flash-thinking-exp", "operation": "campaign_narrative_web_generation"}
     )
     
     # Update all players to active
@@ -615,7 +641,7 @@ async def start_campaign(session_id: str):
     # Generate first scene
     scene, scene_prompt, scene_response = ai_dm.generate_scene(
         world=session.world,
-        campaign=campaign,
+        campaign=session.campaign,  # Pass the stored campaign JSON
         players=session.players,
         scene_number=1,
         previous_scenes=[],
