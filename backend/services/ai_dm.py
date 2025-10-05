@@ -3,7 +3,7 @@ import json
 import uuid
 from typing import Dict, List
 import google.generativeai as genai
-from models import GameTurn, Prompt, PromptType, World, Character
+from models import GameTurn, Prompt, PromptType, World, Character, NarrativeGraph, NarrativeEvent, NarrativeEdge
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -22,6 +22,8 @@ class AIDungeonMaster:
         
         # Load instruction prompts
         self.world_instruction = self._load_instruction("generate_world.md")
+        self.character_narrative_web_instruction = self._load_instruction("generate_character_narrative_web.md")
+        self.campaign_narrative_web_instruction = self._load_instruction("generate_campaign_narrative_web.md")
         self.campaign_instruction = self._load_instruction("campaign.md")
         
         self.system_prompt = """You are a Game Master for a multiplayer RPG. Your role is to:
@@ -248,6 +250,161 @@ Return ONLY valid JSON in this exact format:
             print(f"Error generating characters: {e}")
             # Fallback characters
             return self._get_fallback_characters(num_players)
+    
+    def generate_character_narrative_web(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
+        """Generate character narrative web based on world and selected characters
+        
+        Returns:
+            tuple: (narrative_web_text, prompt_used, response_text)
+        """
+        
+        # Build character information
+        char_info = "\n".join([
+            f"- {c.name}: {c.description} (Backstory: {c.backstory})"
+            for c in characters
+        ])
+        
+        prompt = f"""{self.character_narrative_web_instruction}
+
+=== WORLD DOCUMENT ===
+{world.content}
+
+=== CHARACTER INFORMATION ===
+{char_info}
+
+Based on the world and characters above, generate a character narrative web following the instruction format.
+"""
+        
+        try:
+            response = self.model.generate_content(prompt)
+            narrative_web_text = response.text
+            return narrative_web_text, prompt, narrative_web_text
+        except Exception as e:
+            print(f"Error generating character narrative web: {e}")
+            fallback = "Character narrative web placeholder..."
+            return fallback, prompt, fallback
+    
+    def generate_campaign_narrative_web(self, world: World, characters: List[Character], character_narrative_web: str) -> tuple[NarrativeGraph, str, str]:
+        """Generate campaign narrative web using thinking model for consistency
+        
+        Returns:
+            tuple: (NarrativeGraph, prompt_used, response_text)
+        """
+        
+        # Build character information
+        char_info = "\n".join([
+            f"- {c.name}: {c.description} (Backstory: {c.backstory})"
+            for c in characters
+        ])
+        
+        # Generate schema documentation from Pydantic models
+        schema_doc = f"""
+### 📋 REQUIRED OUTPUT SCHEMA
+
+You MUST output a valid JSON object matching this exact schema:
+
+**NarrativeGraph:**
+{json.dumps(NarrativeGraph.model_json_schema(), indent=2)}
+
+**NarrativeEvent:**
+{json.dumps(NarrativeEvent.model_json_schema(), indent=2)}
+
+**NarrativeEdge:**
+{json.dumps(NarrativeEdge.model_json_schema(), indent=2)}
+
+---
+"""
+        
+        prompt = f"""{schema_doc}
+
+{self.campaign_narrative_web_instruction}
+
+=== WORLD DOCUMENT ===
+{world.content}
+
+=== CHARACTER INFORMATION ===
+{char_info}
+
+=== CHARACTER NARRATIVE WEB ===
+{character_narrative_web}
+
+Based on the world, characters, and character narrative web above, generate a complete campaign narrative graph.
+Think carefully about maintaining consistency across the narrative graph.
+Consider how each event connects to character arcs and world lore.
+
+Output ONLY valid JSON matching the NarrativeGraph schema above.
+"""
+        
+        try:
+            # Use thinking model (gemini-2.0-flash-thinking-exp) for better consistency
+            thinking_model = genai.GenerativeModel("gemini-2.0-flash-thinking-exp")
+            response = thinking_model.generate_content(prompt)
+            response_text = response.text
+            
+            # Parse and validate response
+            narrative_graph = self._parse_and_validate_narrative_graph(response_text)
+            return narrative_graph, prompt, response_text
+            
+        except Exception as e:
+            print(f"Error generating campaign narrative web: {e}")
+            # Fallback to regular model if thinking model fails
+            try:
+                response = self.model.generate_content(prompt)
+                response_text = response.text
+                narrative_graph = self._parse_and_validate_narrative_graph(response_text)
+                return narrative_graph, prompt, response_text
+            except Exception as e2:
+                print(f"Error with fallback model: {e2}")
+                # Return minimal valid graph
+                fallback_graph = NarrativeGraph(
+                    title="Campaign Beginning",
+                    description="The adventure begins as the heroes gather...",
+                    main_themes=["adventure", "mystery"],
+                    starting_event_id="EV1",
+                    events=[
+                        NarrativeEvent(
+                            type="event",
+                            id="EV1",
+                            name="The Journey Begins",
+                            success_outcomes=["Heroes unite and set forth"],
+                            failure_outcomes=["Scattered and uncertain"],
+                            narrative_purpose="Introduce the party",
+                            world_context="The world awaits exploration",
+                            pc_relevance="All characters meet",
+                            scene_setup="The party gathers in a tavern",
+                            key_conflict="Will they accept the call to adventure?",
+                            possible_approaches=["Accept quest", "Decline and leave"]
+                        )
+                    ],
+                    edges=[]
+                )
+                return fallback_graph, prompt, str(fallback_graph.model_dump_json())
+    
+    def _parse_and_validate_narrative_graph(self, response_text: str) -> NarrativeGraph:
+        """Parse and validate narrative graph from AI response"""
+        # Clean response text
+        text = response_text.strip()
+        
+        # Remove markdown code blocks if present
+        if text.startswith("```json"):
+            text = text[7:]
+        if text.startswith("```"):
+            text = text[3:]
+        if text.endswith("```"):
+            text = text[:-3]
+        text = text.strip()
+        
+        # Parse JSON
+        data = json.loads(text)
+        
+        # Validate using Pydantic
+        narrative_graph = NarrativeGraph(**data)
+        
+        print(f"✅ Validated narrative graph: {narrative_graph.title}")
+        print(f"   - Events: {len(narrative_graph.events)}")
+        print(f"   - Edges: {len(narrative_graph.edges)}")
+        
+        return narrative_graph
     
     def generate_campaign(self, world: World, characters: List[Character]) -> tuple[str, str, str]:
         """Generate a campaign based on the world and selected characters

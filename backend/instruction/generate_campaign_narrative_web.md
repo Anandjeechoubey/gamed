@@ -35,16 +35,18 @@ Each object must follow one of the two schemas below.
       "Cult escapes with relic and grows stronger",
       "City watch blames the PCs for chaos"
     ],
-  "meta": {
-    "narrative_purpose": "Introduce the cult and pull PCs into conflict.",
-    "world_context": "Lethanar’s markets are under growing cult influence.",
-    "pc_relevance": "PC1’s vendetta and PC3’s prophetic vision intersect here.",
-    "scene_setup": "In the crowded night market, cloaked figures ambush a relic trader.",
-    "key_conflict": "Do the PCs intervene, investigate, or ignore the incident?",
-    "possible_approaches": ["Fight the cultists", "Negotiate", "Shadow them"],
-    "side_effects": ["Rumors spread about strange magic in the market"],
-    "improv_hooks": ["If PCs ally with the cult, redirect to EV4"]
-  }
+  "narrative_purpose": "Introduce the cult and pull PCs into conflict.",
+  "world_context": "Lethanar’s markets are under growing cult influence.",
+  "pc_relevance": "PC1’s vendetta and PC3’s prophetic vision intersect here.",
+  "scene_setup": "In the crowded night market, cloaked figures ambush a relic trader.",
+  "key_conflict": "Do the PCs intervene, investigate, or ignore the incident?",
+  "possible_approaches": ["Fight the cultists", "Negotiate", "Shadow them"],
+  "side_effects": ["Rumors spread about strange magic in the market"],
+  "improv_hooks": ["If PCs ally with the cult, redirect to EV4"],
+  "npc_roles": ["Merchant", "Cultist"],
+  "thematic_resonance": "The cult's influence spreads through the market.",
+  "time_pressure": "Urgent: 3 rounds",
+  "tactical_layer": "combat"
 }
 ```
 
@@ -60,10 +62,8 @@ Each object must follow one of the two schemas below.
   "to_event_id": "EV2",
   "condition": "PCs successfully protect the merchant",
   "consequence": "They gain a new ally and a lead on the cult’s plan",
-  "meta": {
-    "new_stakes": "Cult retaliates with greater force in the slums",
-    "optional": false
-  }
+  "new_stakes": "Cult retaliates with greater force in the slums",
+  "optional": false
 }
 ```
 
