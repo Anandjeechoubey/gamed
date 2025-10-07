@@ -13,6 +13,7 @@ import {
 import PlayerList from "@/components/PlayerList";
 import NarrationDisplay from "@/components/NarrationDisplay";
 import PromptInput from "@/components/PromptInput";
+import { NarrationPlayer } from "@/components/NarrationPlayer";
 import { Copy, Check, Loader2, Play } from "lucide-react";
 
 interface PageProps {
@@ -659,6 +660,14 @@ export default function GamePage({ params }: PageProps) {
 
                 {/* Scene Description */}
                 <div className="bg-gray-800 rounded-lg p-8 shadow-lg">
+                  {/* TTS Narration Player */}
+                  <div className="mb-4 flex justify-end">
+                    <NarrationPlayer 
+                      text={currentScene.description}
+                      autoPlay={true}
+                    />
+                  </div>
+                  
                   <div className="prose prose-invert max-w-none">
                     <div className="text-gray-200 leading-relaxed whitespace-pre-wrap text-lg">
                       {currentScene.description}
@@ -671,13 +680,25 @@ export default function GamePage({ params }: PageProps) {
                   <div className="bg-gray-800 rounded-lg p-6 shadow-lg space-y-4">
                     <h3 className="text-xl font-bold text-white mb-4">📜 Story So Far</h3>
                     {currentScene.actions.map((action: any) => (
-                      <div key={action.action_id} className="border-l-4 border-blue-500 pl-4 py-2">
-                        <p className="text-blue-400 font-semibold">
-                          {action.player_name}: "{action.action_text}"
-                        </p>
-                        <div className="text-gray-300 mt-2 italic">
+                      <div key={action.action_id} className="border-l-4 border-blue-500 pl-4 py-2 bg-gray-900/30 rounded-r-lg">
+                        <div className="flex items-start justify-between mb-2">
+                          <p className="text-blue-400 font-semibold">
+                            {action.player_name}: "{action.action_text}"
+                          </p>
+                        </div>
+                        
+                        <div className="text-gray-300 mt-2 italic bg-black/20 rounded p-3">
                           {action.narration}
                         </div>
+                        
+                        {/* TTS Player for action narration */}
+                        <div className="mt-2 flex justify-end">
+                          <NarrationPlayer 
+                            text={action.narration}
+                            autoPlay={false}
+                          />
+                        </div>
+                        
                         {action.stat_changes && (action.stat_changes.items_gained?.length > 0 || action.stat_changes.health_change !== 0) && (
                           <div className="text-sm text-yellow-400 mt-2">
                             {action.stat_changes.health_change !== 0 && (
