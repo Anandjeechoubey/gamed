@@ -38,11 +38,11 @@ export class TTSClient {
 
   constructor(apiKey?: string) {
     this.apiKey = apiKey || process.env.NEXT_PUBLIC_ELEVENLABS_API_KEY || "";
-    
+
     if (!this.apiKey) {
       console.warn("ElevenLabs API key not found. TTS will not work.");
     }
-    
+
     this.client = new ElevenLabsClient({
       apiKey: this.apiKey,
     });
@@ -64,9 +64,9 @@ export class TTSClient {
 
       // Get voice ID from preset
       const voiceId = VOICE_MAP[options.voicePreset || "narrator"];
-      
+
       // Generate audio using ElevenLabs
-      const audioStream = await this.client.textToSpeech.convert(voiceId, {
+      const audioStream = await this.client.textToSpeech.convert("GBv7mTt0atIp3Br8iCZE", {
         text: options.text,
         modelId: "eleven_turbo_v2_5", // Fast, high-quality model
         voiceSettings: {
@@ -80,13 +80,13 @@ export class TTSClient {
       // Convert stream to blob
       const chunks: Uint8Array[] = [];
       const reader = audioStream.getReader();
-      
+
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         chunks.push(value);
       }
-      
+
       const audioBlob = new Blob(chunks, { type: "audio/mpeg" });
       await this.playAudioBlob(audioBlob, options);
 
@@ -104,7 +104,7 @@ export class TTSClient {
     return new Promise((resolve, reject) => {
       const audioUrl = URL.createObjectURL(blob);
       this.currentAudio = new Audio(audioUrl);
-      
+
       this.currentAudio.onended = () => {
         URL.revokeObjectURL(audioUrl);
         this.isPlaying = false;
@@ -172,7 +172,7 @@ export class TTSClient {
       if (!this.apiKey) {
         return false;
       }
-      
+
       // Try to get user info to verify API key works
       await this.client.user.get();
       return true;
@@ -189,13 +189,13 @@ export class TTSClient {
     try {
       const voices = await this.client.voices.getAll();
       const voiceMap: Record<string, string> = {};
-      
+
       voices.voices?.forEach((voice) => {
         if (voice.voiceId && voice.name) {
           voiceMap[voice.voiceId] = voice.name;
         }
       });
-      
+
       return voiceMap;
     } catch (error) {
       console.error("Failed to fetch voices:", error);
