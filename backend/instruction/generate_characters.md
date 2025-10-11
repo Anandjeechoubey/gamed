@@ -71,7 +71,7 @@ The story unfolds like a braided rope: each PC has their own arc, and the DM wea
 ---
 
 **Instruction to AI/Writer:**
-Generate **3–5 detailed PC arcs** following this framework. Include:
+Generate **detailed PC arcs** following this framework. Include:
 
 * Flaws, ambitions, and bonds with other PCs.
 * Narrative hooks for each chapter.

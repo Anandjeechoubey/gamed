@@ -10,13 +10,29 @@ interface PageProps {
   params: Promise<{ sessionId: string }>;
 }
 
+interface GameHistoryData {
+  session_id: string;
+  host_handle: string;
+  status: string;
+  created_at: string;
+  completed_at: string | null;
+  participants: Participant[];
+  campaign_content: string | null;
+  events: GameEvent[];
+}
+
+interface Participant {
+  user_handle: string;
+  character_name: string | null;
+}
+
 export default function GameHistoryPage({ params }: PageProps) {
   const resolvedParams = use(params);
   const sessionId = resolvedParams.sessionId;
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
-  const [gameData, setGameData] = useState<any>(null);
+  const [gameData, setGameData] = useState<GameHistoryData | null>(null);
   const [events, setEvents] = useState<GameEvent[]>([]);
 
   useEffect(() => {
@@ -27,6 +43,7 @@ export default function GameHistoryPage({ params }: PageProps) {
     }
 
     loadGameHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, router]);
 
   const loadGameHistory = async () => {
@@ -151,7 +168,7 @@ export default function GameHistoryPage({ params }: PageProps) {
           <div className="mt-4">
             <p className="text-gray-400 text-sm mb-2">Participants</p>
             <div className="flex flex-wrap gap-2">
-              {gameData.participants.map((participant: any) => (
+              {gameData.participants.map((participant: Participant) => (
                 <div
                   key={participant.user_handle}
                   className="bg-gray-700 px-3 py-1 rounded-lg"
@@ -188,7 +205,7 @@ export default function GameHistoryPage({ params }: PageProps) {
             <p className="text-gray-400 text-center py-8">No events recorded</p>
           ) : (
             <div className="space-y-4">
-              {events.map((event, index) => (
+              {events.map((event) => (
                 <div
                   key={event.event_id}
                   className={`border-l-4 p-4 rounded-r-lg ${getEventColor(event.event_type)}`}

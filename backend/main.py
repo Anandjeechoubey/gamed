@@ -32,8 +32,21 @@ from models.game import Character
 load_dotenv()
 
 app = FastAPI(title="D&D AI Backend", version="1.0.0")
+
 # Configure CORS
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+# Read from environment variable, support multiple origins separated by commas
+cors_origins_str = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+environment = os.getenv("ENVIRONMENT", "development")
+
+if environment == "development":
+    # In development, allow all origins for easy local network multiplayer
+    origins = ["*"]
+    print(f"🌐 CORS enabled for ALL origins (development mode)")
+else:
+    # In production, use specific allowed origins
+    origins = [origin.strip() for origin in cors_origins_str.split(",")]
+    print(f"🌐 CORS enabled for origins: {origins}")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -411,7 +424,7 @@ async def generate_world(session_id: str, request: GenerateWorldRequest, backgro
         raise HTTPException(status_code=400, detail="World already generated")
     
     # Generate world with tracking
-    world, prompt_used, world_response = ai_dm.generate_world(request.host_input)
+    world, prompt_used, world_response = await ai_dm.generate_world(request.host_input)
     session.world = world
     session.status = "world_generated"
     
@@ -427,7 +440,7 @@ async def generate_world(session_id: str, request: GenerateWorldRequest, backgro
     
     # Generate 2x characters based on number of players
     num_players = len(session.players)
-    characters = ai_dm.generate_characters(num_players * 2, world)
+    characters = await ai_dm.generate_characters(num_players * 2, world)
     session.available_characters = characters
     session.status = "character_selection"
     
@@ -569,7 +582,7 @@ async def lock_character_selections(session_id: str):
 
 @app.post("/api/sessions/{session_id}/start")
 async def start_campaign(session_id: str):
-    """Generate campaign (hidden) and start first scene (host only)"""
+    """Generate campaign using 3-stage narrative process and start first scene (host only)"""
     session = session_manager.get_session(session_id)
     
     if not session:
@@ -578,42 +591,108 @@ async def start_campaign(session_id: str):
     if session.status != "ready":
         raise HTTPException(status_code=400, detail="Not all players are ready")
     
-    # Generate campaign story (kept hidden as story guide)
     selected_characters = [p.character for p in session.players if p.character]
-    print(f"Generating campaign with world content length: {len(session.world.content) if session.world else 0}")
-    print(f"Number of characters: {len(selected_characters)}")
+    print(f"\n🎭 Starting 3-stage campaign generation")
+    print(f"   World content length: {len(session.world.content) if session.world else 0}")
+    print(f"   Number of characters: {len(selected_characters)}")
     
-    campaign, prompt_used, campaign_response = ai_dm.generate_campaign(session.world, selected_characters)
-    session.campaign = campaign  # Stored but not shown to players
-    session.status = "active"
-    session.campaign_progress = 0
+    # ========================================
+    # STAGE 1: Generate Character Narrative Web (Interweaved PC Arcs)
+    # ========================================
+    print("\n📖 STAGE 1: Generating Character Narrative Web...")
+    char_web, char_web_prompt, char_web_response = await ai_dm.generate_character_narrative_web(
+        session.world, selected_characters
+    )
+    session.character_narrative_web = char_web
     
-    # Track campaign generation event
     session.add_event(
-        event_type="campaign_generated",
+        event_type="character_narrative_web_generated",
+        actor_id=session.host_id,
+        data={"char_web_length": len(char_web)},
+        llm_request=char_web_prompt[:10000],
+        llm_response=char_web_response[:20000],
+        llm_metadata={"model": "gemini-2.0-flash", "operation": "character_narrative_web"}
+    )
+    print(f"✅ Character Narrative Web generated ({len(char_web)} chars)")
+    
+    # ========================================
+    # STAGE 2: Generate Campaign Narrative
+    # ========================================
+    print("\n📜 STAGE 2: Generating Campaign Narrative...")
+    campaign, campaign_prompt, campaign_response = await ai_dm.generate_campaign(
+        session.world, selected_characters
+    )
+    session.campaign = campaign  # Stored but not shown to players
+    
+    session.add_event(
+        event_type="campaign_narrative_generated",
         actor_id=session.host_id,
         data={
             "campaign_length": len(campaign),
             "num_players": len(session.players),
             "characters": [{"name": c.name, "player": p.name} for p in session.players if p.character for c in [p.character]]
         },
-        llm_request=prompt_used[:1000],
-        llm_response=campaign_response,
-        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "campaign_generation"}
+        llm_request=campaign_prompt[:10000],
+        llm_response=campaign_response[:20000],
+        llm_metadata={"model": "gemini-2.0-flash", "operation": "campaign_narrative"}
     )
+    print(f"✅ Campaign Narrative generated ({len(campaign)} chars)")
+    
+    # ========================================
+    # STAGE 3: Generate Narrative Graph
+    # ========================================
+    print("\n🕸️  STAGE 3: Generating Campaign Narrative Graph...")
+    narrative_graph, graph_prompt, graph_response = await ai_dm.generate_campaign_narrative_web(
+        session.world, selected_characters, char_web
+    )
+    session.narrative_graph = narrative_graph
+    session.current_narrative_event_id = narrative_graph.starting_event_id
+    
+    session.add_event(
+        event_type="narrative_graph_generated",
+        actor_id=session.host_id,
+        data={
+            "graph_title": narrative_graph.title,
+            "num_events": len(narrative_graph.events),
+            "num_edges": len(narrative_graph.edges),
+            "starting_event": narrative_graph.starting_event_id
+        },
+        llm_request=graph_prompt[:10000],
+        llm_response=graph_response[:20000],
+        llm_metadata={"model": "gemini-2.0-flash-thinking-exp", "operation": "narrative_graph"}
+    )
+    print(f"✅ Narrative Graph generated:")
+    print(f"   - Title: {narrative_graph.title}")
+    print(f"   - Events: {len(narrative_graph.events)}")
+    print(f"   - Edges: {len(narrative_graph.edges)}")
+    print(f"   - Starting at: {narrative_graph.starting_event_id}")
+    
+    # ========================================
+    # STAGE 4: Generate First Scene from Narrative Graph
+    # ========================================
+    session.status = "active"
+    session.campaign_progress = 0
     
     # Update all players to active
     for player in session.players:
         player.status = PlayerStatus.ACTIVE
     
-    # Generate first scene
-    scene, scene_prompt, scene_response = ai_dm.generate_scene(
+    # Get the starting narrative event
+    starting_event = next((e for e in narrative_graph.events if e.id == narrative_graph.starting_event_id), None)
+    
+    if not starting_event:
+        raise HTTPException(status_code=500, detail="Starting event not found in narrative graph")
+    
+    print(f"\n🎬 Generating first scene from narrative event: {starting_event.name}")
+    
+    # Generate first scene using narrative event
+    scene, scene_prompt, scene_response = await ai_dm.generate_scene_from_narrative_event(
+        narrative_event=starting_event,
         world=session.world,
-        campaign=campaign,
+        character_narrative_web=char_web,
         players=session.players,
         scene_number=1,
-        previous_scenes=[],
-        campaign_progress=0
+        previous_scenes=[]
     )
     
     session.current_scene = scene
@@ -626,12 +705,14 @@ async def start_campaign(session_id: str):
         data={
             "scene_number": scene.scene_number,
             "scene_title": scene.title,
+            "narrative_event_id": starting_event.id,
             "participating_players": scene.participating_players
         },
-        llm_request=scene_prompt[:1000],
-        llm_response=scene_response,
-        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "scene_generation"}
+        llm_request=scene_prompt[:10000],
+        llm_response=scene_response[:20000],
+        llm_metadata={"model": "gemini-2.0-flash", "operation": "scene_generation"}
     )
+    print(f"✅ First scene generated: {scene.title}")
     
     session_manager.update_session(session)
     
@@ -710,7 +791,7 @@ async def take_action(session_id: str, request: PlayerActionRequest):
     )
     
     # Process action with AI DM
-    narration, stat_changes, prompt_used, dm_response = ai_dm.process_player_action(
+    narration, stat_changes, prompt_used, dm_response = await ai_dm.process_player_action(
         action=action,
         scene=session.current_scene,
         player=player,
@@ -735,8 +816,8 @@ async def take_action(session_id: str, request: PlayerActionRequest):
             "scene_id": session.current_scene.scene_id,
             "stat_changes": stat_changes
         },
-        llm_request=prompt_used[:1000],
-        llm_response=dm_response,
+        llm_request=prompt_used[:10000],
+        llm_response=dm_response[:20000],
         llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "action_processing"}
     )
     
@@ -787,7 +868,7 @@ async def take_action(session_id: str, request: PlayerActionRequest):
 
 @app.post("/api/sessions/{session_id}/next_scene")
 async def next_scene(session_id: str):
-    """Generate the next scene (host only, after current scene completes)"""
+    """Generate the next scene using narrative graph (host only, after current scene completes)"""
     session = session_manager.get_session(session_id)
     
     if not session:
@@ -799,22 +880,62 @@ async def next_scene(session_id: str):
     if not session.current_scene.objective.completed:
         raise HTTPException(status_code=400, detail="Current scene not completed yet")
     
+    if not session.narrative_graph:
+        raise HTTPException(status_code=400, detail="No narrative graph available")
+    
     # Mark current scene as completed
     session.current_scene.status = "completed"
     session.current_scene.completed_at = datetime.now()
     
-    # Calculate campaign progress (simple estimation)
-    scene_count = len(session.scenes)
-    session.campaign_progress = min(100, (scene_count * 10))  # ~10 scenes = 100%
+    # Find next narrative event based on current event and outcome
+    current_event_id = session.current_narrative_event_id
     
-    # Generate next scene
-    scene, scene_prompt, scene_response = ai_dm.generate_scene(
+    # Find outgoing edges from current event
+    outgoing_edges = [e for e in session.narrative_graph.edges if e.from_event_id == current_event_id]
+    
+    if not outgoing_edges:
+        # Campaign complete!
+        session.status = "completed"
+        session_manager.update_session(session)
+        await manager.broadcast_to_session(
+            {
+                "type": "campaign_completed",
+                "message": "The campaign has reached its conclusion!"
+            },
+            session_id
+        )
+        return {"status": "campaign_completed"}
+    
+    # Choose next event (for now, take first success edge, later we can make this smarter)
+    # TODO: Add logic to choose edge based on player choices/outcome
+    next_edge = outgoing_edges[0]
+    next_event_id = next_edge.to_event_id
+    next_event = next((e for e in session.narrative_graph.events if e.id == next_event_id), None)
+    
+    if not next_event:
+        raise HTTPException(status_code=500, detail="Next narrative event not found in graph")
+    
+    print(f"\n🎬 Transitioning to next narrative event:")
+    print(f"   From: {current_event_id}")
+    print(f"   To: {next_event.id} - {next_event.name}")
+    print(f"   Condition: {next_edge.condition}")
+    
+    # Update current narrative event
+    session.current_narrative_event_id = next_event_id
+    
+    # Calculate progress
+    scene_count = len(session.scenes)
+    total_events = len(session.narrative_graph.events)
+    session.campaign_progress = min(100, int((scene_count / total_events) * 100))
+    
+    # Generate scene from narrative event
+    scene, scene_prompt, scene_response = await ai_dm.generate_scene_from_narrative_event(
+        narrative_event=next_event,
         world=session.world,
-        campaign=session.campaign,
+        character_narrative_web=session.character_narrative_web,
         players=session.players,
         scene_number=scene_count + 1,
-        previous_scenes=session.scenes,
-        campaign_progress=session.campaign_progress
+        previous_scenes=session.scenes
     )
     
     session.current_scene = scene
@@ -827,12 +948,16 @@ async def next_scene(session_id: str):
         data={
             "scene_number": scene.scene_number,
             "scene_title": scene.title,
+            "narrative_event_id": next_event.id,
+            "narrative_event_name": next_event.name,
+            "transition_condition": next_edge.condition,
             "campaign_progress": session.campaign_progress
         },
-        llm_request=scene_prompt[:1000],
-        llm_response=scene_response,
-        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "scene_generation"}
+        llm_request=scene_prompt[:10000],
+        llm_response=scene_response[:20000],
+        llm_metadata={"model": "gemini-2.0-flash", "operation": "scene_from_narrative_event"}
     )
+    print(f"✅ Scene {scene_count + 1} generated: {scene.title}")
     
     session_manager.update_session(session)
     
@@ -893,6 +1018,145 @@ async def get_current_scene(session_id: str):
             } for a in scene.actions]
         }
     }
+
+
+@app.get("/api/sessions/{session_id}/debug")
+async def get_debug_info(session_id: str):
+    """Get complete game state and event log for debugging"""
+    session = session_manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    # Serialize complete game state
+    debug_info = {
+        "session_id": session.id,
+        "host_id": session.host_id,
+        "status": session.status,
+        "created_at": session.created_at.isoformat(),
+        "last_updated": session.last_updated.isoformat(),
+        "campaign_progress": session.campaign_progress,
+        
+        # Players
+        "players": [{
+            "id": p.id,
+            "name": p.name,
+            "status": p.status,
+            "joined_at": p.joined_at.isoformat(),
+            "character": {
+                "id": p.character.id,
+                "name": p.character.name,
+                "description": p.character.description,
+                "backstory": p.character.backstory,
+                "attributes": p.character.attributes
+            } if p.character else None,
+            "stats": {
+                "health": p.stats.health,
+                "max_health": p.stats.max_health,
+                "level": p.stats.level,
+                "experience": p.stats.experience,
+                "inventory": p.stats.inventory,
+                "status_effects": p.stats.status_effects
+            }
+        } for p in session.players],
+        
+        # World
+        "world": {
+            "content": session.world.content,
+            "content_length": len(session.world.content)
+        } if session.world else None,
+        
+        # Characters
+        "available_characters": [{
+            "id": c.id,
+            "name": c.name,
+            "description": c.description,
+            "backstory": c.backstory,
+            "attributes": c.attributes
+        } for c in session.available_characters],
+        
+        # Narrative System
+        "character_narrative_web": session.character_narrative_web,
+        "character_narrative_web_length": len(session.character_narrative_web) if session.character_narrative_web else 0,
+        
+        "campaign": session.campaign,
+        "campaign_length": len(session.campaign) if session.campaign else 0,
+        
+        "narrative_graph": {
+            "title": session.narrative_graph.title,
+            "description": session.narrative_graph.description,
+            "main_themes": session.narrative_graph.main_themes,
+            "starting_event_id": session.narrative_graph.starting_event_id,
+            "current_event_id": session.current_narrative_event_id,
+            "events": [{
+                "id": e.id,
+                "type": e.type,
+                "name": e.name,
+                "narrative_purpose": e.narrative_purpose,
+                "world_context": e.world_context,
+                "pc_relevance": e.pc_relevance,
+                "scene_setup": e.scene_setup,
+                "key_conflict": e.key_conflict,
+                "possible_approaches": e.possible_approaches,
+                "success_outcomes": e.success_outcomes,
+                "failure_outcomes": e.failure_outcomes
+            } for e in session.narrative_graph.events],
+            "edges": [{
+                "from_event_id": e.from_event_id,
+                "to_event_id": e.to_event_id,
+                "condition": e.condition,
+                "description": e.description
+            } for e in session.narrative_graph.edges]
+        } if session.narrative_graph else None,
+        
+        # Scenes
+        "scenes": [{
+            "scene_id": s.scene_id,
+            "scene_number": s.scene_number,
+            "title": s.title,
+            "description": s.description,
+            "objective": {
+                "description": s.objective.description,
+                "success_conditions": s.objective.success_conditions,
+                "completed": s.objective.completed
+            },
+            "status": s.status,
+            "participating_players": s.participating_players,
+            "current_turn_player": s.current_turn_player,
+            "created_at": s.created_at.isoformat(),
+            "completed_at": s.completed_at.isoformat() if s.completed_at else None,
+            "outcome_summary": s.outcome_summary,
+            "actions": [{
+                "action_id": a.action_id,
+                "player_id": a.player_id,
+                "player_name": a.player_name,
+                "action_text": a.action_text,
+                "dm_response": a.dm_response,
+                "stat_changes": a.stat_changes,
+                "timestamp": a.timestamp.isoformat()
+            } for a in s.actions]
+        } for s in session.scenes],
+        
+        "current_scene": {
+            "scene_id": session.current_scene.scene_id,
+            "scene_number": session.current_scene.scene_number,
+            "title": session.current_scene.title
+        } if session.current_scene else None,
+        
+        # Complete Event Log
+        "events": [{
+            "event_id": e.event_id,
+            "timestamp": e.timestamp.isoformat(),
+            "event_type": e.event_type,
+            "actor_id": e.actor_id,
+            "data": e.data,
+            "llm_request": e.llm_request,
+            "llm_response": e.llm_response,
+            "llm_metadata": e.llm_metadata
+        } for e in session.events]
+    }
+    
+    return debug_info
 
 
 # Remove turn-based gameplay for now
@@ -986,6 +1250,9 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
         await websocket.close(code=4004, reason="Player not found")
         return
     
+    # Check if this is a reconnection
+    is_reconnection = session_id in manager.active_connections and player_id in manager.active_connections[session_id]
+    
     # Register the connection (don't accept again since we already did)
     if session_id not in manager.active_connections:
         manager.active_connections[session_id] = {}
@@ -1000,7 +1267,19 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
             "message": "Connected to game session"
         }))
         
-        print(f"WebSocket connected: session={session_id}, player={player_id}")
+        print(f"WebSocket {'reconnected' if is_reconnection else 'connected'}: session={session_id}, player={player_id}")
+        
+        # Notify other players about the reconnection
+        if is_reconnection:
+            await manager.broadcast_to_session(
+                {
+                    "type": "player_reconnected",
+                    "player_id": player_id,
+                    "player_name": player.name,
+                    "message": f"{player.name} reconnected"
+                },
+                session_id
+            )
         
         # Keep connection alive and handle messages
         while True:

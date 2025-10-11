@@ -32,8 +32,8 @@ export default function AuthPage() {
 
       // Navigate to dashboard
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Failed to register. Handle might be taken.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to register. Handle might be taken.");
       setLoading(false);
     }
   };
@@ -52,8 +52,8 @@ export default function AuthPage() {
 
       // Navigate to dashboard
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Failed to login. User not found.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to login. User not found.");
       setLoading(false);
     }
   };

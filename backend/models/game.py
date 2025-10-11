@@ -102,6 +102,10 @@ class Scene(BaseModel):
     outcome_summary: Optional[str] = None  # Summary when scene completes
 
 
+# Note: NarrativeEvent, NarrativeEdge, and NarrativeGraph are defined later in the file
+# with detailed Field descriptions for better LLM schema generation
+
+
 class GameEvent(BaseModel):
     """Tracks every action/event in the game for full replay capability"""
     event_id: str
@@ -127,12 +131,16 @@ class GameSession(BaseModel):
     max_players: int = 6
     world: Optional[World] = None  # Generated world
     available_characters: List[Character] = []  # Characters generated for players
-    character_narrative_web: Optional[str] = None  # Generated character narrative web
-    campaign: Optional[str] = None  # Generated campaign (now serves as story guide)
+    
+    # Multi-stage narrative generation
+    character_narrative_web: Optional[str] = None  # Step 1: Interweaved PC arcs
+    campaign: Optional[str] = None  # Step 2: Campaign narrative (story guide)
+    narrative_graph: Optional["NarrativeGraph"] = None  # Step 3: Complete narrative graph (forward reference)
     
     # Scene-based gameplay
     scenes: List[Scene] = []  # All scenes in the game
     current_scene: Optional[Scene] = None  # Active scene
+    current_narrative_event_id: Optional[str] = None  # Current node in narrative graph
     campaign_progress: int = 0  # % of campaign completed
     
     # Event tracking for full game replay
@@ -257,23 +265,18 @@ class StartSceneRequest(BaseModel):
     pass  # System will use current game state
 
 
-# Narrative Graph Models
+# Narrative Graph Models (Detailed Version - Used for LLM generation)
 class NarrativeEdge(BaseModel):
     """Edge connecting narrative events in the campaign graph"""
-    type: Literal["edge"] = "edge"
-    id: str = Field(..., description="Unique edge ID, e.g. 'ED1'. Must be referenced in events' incoming/outgoing_edge_ids.")
     from_event_id: str = Field(..., description="ID of the source event node (e.g., 'EV1').")
     to_event_id: str = Field(..., description="ID of the target event node (e.g., 'EV2').")
     condition: str = Field(..., description="Short condition that causes this edge (player action, outcome, or choice).")
-    consequence: str = Field(..., description="Concise summary of narrative/world change from taking this edge.")
-    new_stakes: Optional[str] = Field(None, description="How stakes are raised/changed by this edge.")
-    optional: bool = Field(False, description="True if this edge is a side-branch (optional path).")
-    meta: Optional[Dict[str, Any]] = Field(None, description="Additional metadata for the edge; Feel free to add any additional fields as needed.")
+    description: str = Field(..., description="What happens during this transition - narrative consequences, world changes, and new stakes.")
 
 
 class NarrativeEvent(BaseModel):
     """Event node in the campaign narrative graph"""
-    type: Literal["event"] = "event"
+    type: Literal["event", "milestone", "choice_point", "climax"] = "event"
     id: str = Field(..., description="Unique event ID, format 'EV<number>' (e.g., 'EV1').")
     name: str = Field(..., description="Short evocative title for the event (3–6 words).")
     success_outcomes: List[str] = Field(..., description="1–3 distinct success outcomes and their immediate narrative effect.")
@@ -291,6 +294,7 @@ class NarrativeEvent(BaseModel):
     time_pressure: Optional[str] = Field(None, description="If present, the time constraint in play (e.g., 'urgent: 3 rounds').")
     tactical_layer: Optional[str] = Field(None, description="Primary gameplay mode: 'combat', 'social', 'exploration', 'puzzle', 'resource farming'.")
     meta: Optional[Dict[str, Any]] = Field(None, description="Additional metadata for the event; Feel free to add any additional fields as needed.")
+
 
 class NarrativeGraph(BaseModel):
     """Complete campaign narrative graph"""

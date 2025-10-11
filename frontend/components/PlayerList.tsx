@@ -3,12 +3,13 @@
 import { Player, PlayerStatus } from "@/lib/types";
 import { Users, Check, Clock, Loader2, User } from "lucide-react";
 import { useState } from "react";
+import Image from "next/image";
 
 interface Character {
   id: string;
   name: string;
   description: string;
-  attributes?: any;
+  attributes?: Record<string, unknown>;
   backstory?: string;
 }
 
@@ -19,7 +20,6 @@ interface PlayerListProps {
   availableCharacters?: Character[];
   characterSelections?: Record<string, string>;
   characterAvatars?: Record<string, string>;  // characterId -> avatar URL
-  onPlayerClick?: (playerId: string) => void;
 }
 
 export default function PlayerList({
@@ -29,7 +29,6 @@ export default function PlayerList({
   availableCharacters = [],
   characterSelections = {},
   characterAvatars = {},
-  onPlayerClick,
 }: PlayerListProps) {
   const [viewingPlayerId, setViewingPlayerId] = useState<string | null>(null);
 
@@ -85,9 +84,11 @@ export default function PlayerList({
                 <div className="flex items-center gap-3 flex-1">
                   {/* Character Avatar */}
                   {character && characterAvatars[character.id] && (
-                    <img 
+                    <Image 
                       src={characterAvatars[character.id]} 
                       alt={character.name}
+                      width={40}
+                      height={40}
                       className="w-10 h-10 rounded-full object-cover border-2 border-purple-500"
                     />
                   )}
@@ -126,9 +127,11 @@ export default function PlayerList({
                 <div className="mt-2 p-4 bg-gray-900 rounded-lg border border-purple-500">
                   <div className="flex items-start gap-4 mb-3">
                     {characterAvatars[character.id] && (
-                      <img 
+                      <Image 
                         src={characterAvatars[character.id]} 
                         alt={character.name}
+                        width={80}
+                        height={80}
                         className="w-20 h-20 rounded-lg object-cover border-2 border-purple-500"
                       />
                     )}
@@ -139,10 +142,10 @@ export default function PlayerList({
                   </div>
                   <div className="space-y-1 text-xs">
                     <p className="text-purple-400">
-                      <strong>Class:</strong> {character.attributes?.class || "Unknown"}
+                      <strong>Class:</strong> {(character.attributes?.class as string) || "Unknown"}
                     </p>
                     <p className="text-blue-400">
-                      <strong>Specialty:</strong> {character.attributes?.specialty || "Unknown"}
+                      <strong>Specialty:</strong> {(character.attributes?.specialty as string) || "Unknown"}
                     </p>
                     {character.backstory && (
                       <p className="text-gray-400 italic mt-2">{character.backstory}</p>
