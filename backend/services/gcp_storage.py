@@ -35,7 +35,7 @@ class GCPStorageService:
         self.bucket = self.client.bucket(self.bucket_name)
         print(f"GCP Storage initialized with bucket: {self.bucket_name}")
     
-    def upload_avatar(
+    async def upload_avatar(
         self, 
         image_bytes: bytes, 
         session_id: str, 
@@ -74,7 +74,7 @@ class GCPStorageService:
             print(f"Error uploading avatar to GCP: {e}")
             return None
     
-    def upload_scene_background(
+    async def upload_scene_background(
         self, 
         image_bytes: bytes, 
         session_id: str,
@@ -111,7 +111,7 @@ class GCPStorageService:
             print(f"Error uploading background to GCP: {e}")
             return None
     
-    def delete_session_assets(self, session_id: str) -> bool:
+    async def delete_session_assets(self, session_id: str) -> bool:
         """
         Delete all assets for a session
         

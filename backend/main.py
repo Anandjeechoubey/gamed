@@ -357,7 +357,7 @@ async def generate_character_avatars(session_id: str, characters: List[Character
             
             if avatar_bytes:
                 # Upload to GCP Storage
-                avatar_url = storage_service.upload_avatar(
+                avatar_url = await storage_service.upload_avatar(
                     image_bytes=avatar_bytes,
                     session_id=session_id,
                     character_id=character.id
@@ -365,7 +365,7 @@ async def generate_character_avatars(session_id: str, characters: List[Character
                 
                 if avatar_url:
                     # Store URL in MongoDB
-                    db.add_character_avatar(
+                    await db.add_character_avatar(
                         session_id=session_id,
                         character_id=character.id,
                         avatar_url=avatar_url
@@ -413,14 +413,14 @@ async def generate_scene_background_task(session_id: str, world_description: str
         
         if background_bytes:
             # Upload to GCP Storage
-            background_url = storage_service.upload_scene_background(
+            background_url = await storage_service.upload_scene_background(
                 image_bytes=background_bytes,
                 session_id=session_id
             )
             
             if background_url:
                 # Store URL in MongoDB
-                db.update_scene_background(
+                await db.update_scene_background(
                     session_id=session_id,
                     background_url=background_url
                 )
