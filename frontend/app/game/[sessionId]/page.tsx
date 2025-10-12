@@ -77,7 +77,7 @@ export default function GamePage({ params }: PageProps) {
   const [userHandle, setUserHandle] = useState<string>("");
   const [players, setPlayers] = useState<ExtendedPlayer[]>([]);
   const [hostId, setHostId] = useState<string>("");
-  const [gameStatus, setGameStatus] = useState<"waiting" | "world_generated" | "character_selection" | "ready" | "active" | "completed">("waiting");
+  const [gameStatus, setGameStatus] = useState<"waiting" | "world_generated" | "character_selection" | "ready" | "active" | "completed" | "campaign_completed">("waiting");
   const [, setCurrentTurn] = useState<GameTurn | null>(null);
   const [connected, setConnected] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -331,6 +331,11 @@ export default function GamePage({ params }: PageProps) {
         alert(message.message || "Game has been completed by the host");
         router.push("/dashboard");
         break;
+
+      case "campaign_completed":
+        console.log("Campaign completed", message);
+        setGameStatus("campaign_completed");
+        break;
     }
   };
 
@@ -398,6 +403,7 @@ export default function GamePage({ params }: PageProps) {
     } catch (error) {
       console.error("Failed to start campaign:", error);
       alert("Failed to start campaign. Please try again.");
+    } finally {
       setIsStartingCampaign(false);
     }
   };
@@ -673,7 +679,7 @@ export default function GamePage({ params }: PageProps) {
                   <button
                     onClick={handleStartCampaign}
                     disabled={isStartingCampaign}
-                    className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-800 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto"
                   >
                     {isStartingCampaign ? (
                       <>
@@ -838,6 +844,92 @@ export default function GamePage({ params }: PageProps) {
                 )}
               </div>
             )}
+
+            {/* Campaign Completed View */}
+            {gameStatus === "campaign_completed" && (
+              <div className="bg-gradient-to-br from-purple-900 via-blue-900 to-purple-800 rounded-lg p-8 shadow-2xl text-center">
+                <div className="mb-6">
+                  <div className="inline-block p-4 bg-yellow-500/20 rounded-full mb-4">
+                    <svg className="w-16 h-16 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-4xl font-bold text-white mb-4">
+                    🎉 Campaign Complete! 🎉
+                  </h2>
+                  <p className="text-xl text-gray-200 mb-6">
+                    Congratulations! Your epic adventure has reached its conclusion.
+                  </p>
+                </div>
+
+                {/* Scene Background */}
+                {sceneBackground && (
+                  <div className="mb-6 rounded-lg overflow-hidden border-4 border-purple-500">
+                    <img 
+                      src={sceneBackground} 
+                      alt="Final Scene" 
+                      className="w-full h-64 object-cover"
+                    />
+                  </div>
+                )}
+
+                {/* Final Scene Info */}
+                {currentScene && (
+                  <div className="bg-black/30 rounded-lg p-6 mb-6 text-left">
+                    <h3 className="text-2xl font-bold text-purple-300 mb-3">
+                      Final Scene: {currentScene.title}
+                    </h3>
+                    <p className="text-gray-300 leading-relaxed">
+                      {currentScene.description}
+                    </p>
+                  </div>
+                )}
+
+                {/* Party Members */}
+                <div className="bg-black/30 rounded-lg p-6 mb-6">
+                  <h3 className="text-xl font-bold text-white mb-4">Party Members</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {players.map((player) => {
+                      const character = player.character;
+                      return (
+                        <div key={player.id} className="bg-gray-800/50 rounded-lg p-4 text-center">
+                          {character && characterAvatars[character.id] && (
+                            <img 
+                              src={characterAvatars[character.id]} 
+                              alt={character.name}
+                              className="w-16 h-16 rounded-full mx-auto mb-2 border-2 border-purple-500"
+                            />
+                          )}
+                          <p className="text-white font-bold">{player.name}</p>
+                          {character && (
+                            <p className="text-purple-300 text-sm">{character.name}</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-4 justify-center">
+                  <button
+                    onClick={() => router.push("/dashboard")}
+                    className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center gap-2"
+                  >
+                    Return to Dashboard
+                  </button>
+                  {isHost && (
+                    <button
+                      onClick={handleEndGame}
+                      disabled={isEndingGame}
+                      className="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-800 text-white font-bold py-3 px-8 rounded-lg transition-colors"
+                    >
+                      {isEndingGame ? "Ending..." : "End Game Session"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sidebar */}
@@ -953,7 +1045,7 @@ export default function GamePage({ params }: PageProps) {
             )}
 
             {/* Player List (Non-Active Game) */}
-            {gameStatus !== "active" && (
+            {gameStatus !== "active" && gameStatus !== "campaign_completed" && (
               <PlayerList
                 players={players}
                 hostId={hostId}

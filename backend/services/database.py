@@ -120,6 +120,21 @@ class DatabaseManager:
             {"$set": {"character_name": character_name}}
         )
     
+    async def add_character_avatar(self, session_id: str, character_id: str, avatar_url: str):
+        """Add or update a character avatar URL in the game"""
+        # Initialize character_avatars if it doesn't exist, then add/update the avatar
+        self.games.update_one(
+            {"session_id": session_id},
+            {"$set": {f"character_avatars.{character_id}": avatar_url}}
+        )
+    
+    async def update_scene_background(self, session_id: str, background_url: str):
+        """Update the scene background URL for a game"""
+        self.games.update_one(
+            {"session_id": session_id},
+            {"$set": {"scene_background_url": background_url}}
+        )
+    
     async def get_user_games(self, user_handle: str) -> List[DBGameWithParticipants]:
         """Get all games for a user (as host or participant)"""
         games = []
