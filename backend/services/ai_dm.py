@@ -205,7 +205,7 @@ Generate a complete world document following the instruction format above.
         """Generate characters based on the number of players and the world"""
         prompt = f"""Based on the following world:
 
-{world.content[:2000]}...
+{world.content}...
 
 Generate {num_players} unique and diverse characters suitable for this world. Each character should have:
 - A unique name

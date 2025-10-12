@@ -90,10 +90,10 @@ class Scene(BaseModel):
     """A dynamic scene within the campaign"""
     scene_id: str
     scene_number: int
+    event_id: str
     title: str
     description: str  # Initial scene setting
     objective: SceneObjective
-    participating_players: List[str] = []  # Player IDs involved in this scene
     actions: List[PlayerAction] = []  # All actions taken in this scene
     current_turn_player: Optional[str] = None  # Which player's turn it is
     status: Literal["active", "completed"] = "active"
@@ -113,6 +113,8 @@ class GameEvent(BaseModel):
     event_type: str  # e.g., "session_created", "player_joined", "world_generated", "character_selected", etc.
     actor_id: Optional[str] = None  # Player or system that triggered the event
     data: Dict[str, Any] = {}  # Event-specific data
+    participating_players: List[str] = []  # Player IDs involved in this scene
+    event_type: Literal["intro_scene", "transition_scene", "main_event"] = "main_event"
     
     # For LLM interactions
     llm_request: Optional[str] = None  # User input or prompt sent to LLM
