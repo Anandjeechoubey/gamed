@@ -15,6 +15,7 @@ import NarrationDisplay from "@/components/NarrationDisplay";
 import PromptInput from "@/components/PromptInput";
 import { NarrationPlayer } from "@/components/NarrationPlayer";
 import DebugPanel from "@/components/DebugPanel";
+import Toast from "@/components/Toast";
 import { Copy, Check, Loader2, Play } from "lucide-react";
 
 interface PageProps {
@@ -80,6 +81,7 @@ export default function GamePage({ params }: PageProps) {
   const [, setCurrentTurn] = useState<GameTurn | null>(null);
   const [connected, setConnected] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showToast, setShowToast] = useState(false);
   const [, setSubmittedCount] = useState(0);
   const [, setHasSubmitted] = useState(false);
   const [, setWs] = useState<WebSocketClient | null>(null);
@@ -93,6 +95,7 @@ export default function GamePage({ params }: PageProps) {
   const [characterAvatars, setCharacterAvatars] = useState<Record<string, string>>({});  // characterId -> avatar URL
   const [sceneBackground, setSceneBackground] = useState<string | null>(null);  // Scene background image URL
   const [isEndingGame, setIsEndingGame] = useState(false);
+  const [isStartingCampaign, setIsStartingCampaign] = useState(false);
   
   // Scene-based gameplay
   const [currentScene, setCurrentScene] = useState<Scene | null>(null);
@@ -388,12 +391,14 @@ export default function GamePage({ params }: PageProps) {
   };
 
   const handleStartCampaign = async () => {
+    setIsStartingCampaign(true);
     try {
       await api.startGame(sessionId);
       console.log("Campaign generation started");
     } catch (error) {
       console.error("Failed to start campaign:", error);
       alert("Failed to start campaign. Please try again.");
+      setIsStartingCampaign(false);
     }
   };
 
@@ -452,10 +457,17 @@ export default function GamePage({ params }: PageProps) {
     }
   };
 
-  const copySessionCode = () => {
-    navigator.clipboard.writeText(sessionId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copySessionCode = async () => {
+    try {
+      await navigator.clipboard.writeText(sessionId);
+      setCopied(true);
+      setShowToast(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy session code:", error);
+      // Still show toast but with error type
+      setShowToast(true);
+    }
   };
 
   const isHost = playerId === hostId;
@@ -660,10 +672,20 @@ export default function GamePage({ params }: PageProps) {
                 {isHost && (
                   <button
                     onClick={handleStartCampaign}
-                    className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto"
+                    disabled={isStartingCampaign}
+                    className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Play className="w-5 h-5" />
-                    Start Campaign
+                    {isStartingCampaign ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Starting Campaign...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-5 h-5" />
+                        Start Campaign
+                      </>
+                    )}
                   </button>
                 )}
                 {!isHost && (
@@ -947,6 +969,16 @@ export default function GamePage({ params }: PageProps) {
 
       {/* Debug Panel - Always Available */}
       <DebugPanel sessionId={sessionId} />
+
+      {/* Toast Notification */}
+      {showToast && (
+        <Toast
+          message="Session code copied to clipboard!"
+          type="success"
+          duration={3000}
+          onClose={() => setShowToast(false)}
+        />
+      )}
     </div>
   );
 }

@@ -245,7 +245,6 @@ class UserResponse(BaseModel):
 
 
 class GameHistoryResponse(BaseModel):
-    id: int
     session_id: str
     host_handle: str
     status: str
