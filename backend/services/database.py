@@ -1,13 +1,17 @@
 import os
 from typing import Optional, List
 from datetime import datetime
-from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorCollection
 from pymongo.errors import DuplicateKeyError
 from pymongo import ASCENDING
 from models.database import DBUser, DBGame, DBGameParticipant, DBGameWithParticipants
 
 class DatabaseManager:
     """Async MongoDB database manager for users and game history"""
+    
+    users: AsyncIOMotorCollection
+    games: AsyncIOMotorCollection
+    game_participants: AsyncIOMotorCollection
     
     def __init__(self, mongo_uri: Optional[str] = None):
         if mongo_uri is None:
