@@ -18,7 +18,8 @@ uv pip install -r requirements.txt
 3. Configure environment:
 ```bash
 cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY
+# Edit .env and add your Google Cloud project details
+# See VERTEX_AI_SETUP.md for complete setup instructions
 ```
 
 4. Run the server:

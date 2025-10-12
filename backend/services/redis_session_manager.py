@@ -4,7 +4,7 @@ import uuid
 from typing import Optional
 from datetime import datetime
 import redis
-from models import GameSession, Player, PlayerStatus, GameEvent 
+from models import GameSession, Player, PlayerStatus
 
 class RedisSessionManager:
     """Redis-backed session manager with full event tracking"""
@@ -12,7 +12,12 @@ class RedisSessionManager:
     def __init__(self):
         redis_url = os.getenv("REDIS_URL", "redis://localhost:6379")
         self.redis_client = redis.from_url(redis_url, decode_responses=True)
-        print(f"Connected to Redis at {redis_url}")
+        try:
+            self.redis_client.ping()
+            print(f"Successfully connected to Redis at {redis_url}")
+        except redis.ConnectionError as e:
+            print(f"Failed to connect to Redis at {redis_url}: {e}")
+            raise RuntimeError(f"Cannot connect to Redis at {redis_url}. Please ensure Redis is running.")
     
     def _get_session_key(self, session_id: str) -> str:
         """Get Redis key for a session"""
@@ -186,7 +191,7 @@ class RedisSessionManager:
             llm_request=host_input,
             llm_response=world_content,
             llm_metadata={
-                "model": "gemini-2.0-flash-exp",
+                "model": "gemini-2.5-flash",
                 "operation": "world_generation"
             }
         )
@@ -240,7 +245,7 @@ class RedisSessionManager:
             llm_request=f"World: {session.world.content} | Characters: {json.dumps(characters_summary)}",
             llm_response=campaign,
             llm_metadata={
-                "model": "gemini-2.0-flash-exp",
+                "model": "gemini-2.5-flash",
                 "operation": "campaign_generation",
                 "world_length": len(session.world.content) if session.world else 0
             }
