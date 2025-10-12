@@ -149,7 +149,7 @@ class DatabaseManager:
             # Get participants for this game
             participants = await self.game_participants.find(
                 {"session_id": session_id},
-                {"_id": 0, "user_handle": 1, "character_name": 1, "joined_at": 1}
+                {"_id": 0, "session_id": 1, "user_handle": 1, "character_name": 1, "joined_at": 1}
             ).to_list(length=None)
             
             game = DBGameWithParticipants.from_game_and_participants(game_dict, participants)
@@ -165,7 +165,7 @@ class DatabaseManager:
             # Get participants
             participants = await self.game_participants.find(
                 {"session_id": session_id},
-                {"_id": 0, "user_handle": 1, "character_name": 1, "joined_at": 1}
+                {"_id": 0, "session_id": 1, "user_handle": 1, "character_name": 1, "joined_at": 1}
             ).to_list(length=None)
             
             return DBGameWithParticipants.from_game_and_participants(game_dict, participants)
