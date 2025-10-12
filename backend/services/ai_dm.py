@@ -3,22 +3,30 @@ import json
 import uuid
 from typing import Dict, List, Tuple, Any
 from datetime import datetime
-import google.generativeai as genai
+from google import genai
+from google.genai.types import GenerateContentConfig
 from models import GameTurn,Character, World, Prompt, PromptType, Scene, SceneObjective, Player, PlayerAction, NarrativeGraph, NarrativeEvent, NarrativeEdge
 from dotenv import load_dotenv
 
 load_dotenv()
 
 class AIDungeonMaster:
-    """AI Dungeon Master powered by Gemini-2.0-flash"""
+    """AI Dungeon Master powered by Gemini on Vertex AI"""
     
     def __init__(self):
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ValueError("GEMINI_API_KEY not found in environment variables")
+        project = os.getenv("GOOGLE_CLOUD_PROJECT")
+        location = os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
         
-        genai.configure(api_key=api_key)
-        self.model = genai.GenerativeModel("gemini-2.0-flash")
+        if not project:
+            raise ValueError("GOOGLE_CLOUD_PROJECT not found in environment variables")
+        
+        # Initialize Vertex AI client
+        self.client = genai.Client(
+            vertexai=True,
+            project=project,
+            location=location
+        )
+        self.model_name = "gemini-2.5-flash"
         
         # Load instruction prompts
         self.world_instruction = self._load_instruction("generate_world.md")
@@ -38,13 +46,13 @@ Keep descriptions vivid and concise. Make the world feel alive and mysterious.
         """Load instruction file content"""
         instruction_path = os.path.join(os.path.dirname(__file__), "..", "instruction", filename)
         try:
-            with open(instruction_path, 'r') as f:
+            with open(instruction_path, 'r', encoding='utf-8') as f:
                 return f.read()
         except FileNotFoundError:
             print(f"Warning: Instruction file {filename} not found")
             return ""
     
-    def start_game(self) -> GameTurn:
+    async def start_game(self) -> GameTurn:
         """Generate the initial game introduction"""
         prompt = f"""{self.system_prompt}
 
@@ -52,13 +60,16 @@ Generate the opening scene for a new D&D adventure. Set the scene, introduce the
 and give players their first choice. Return ONLY valid JSON."""
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             return self._parse_response(response.text, turn_number=1)
         except Exception as e:
             print(f"Error starting game: {e}")
             return self._get_fallback_start()
     
-    def process_turn(
+    async def process_turn(
         self, 
         game_history: List[GameTurn], 
         player_responses: Dict[str, str]
@@ -77,7 +88,10 @@ Based on the players' responses, continue the story. Generate the next scene and
 Return ONLY valid JSON."""
         
         try:
-            response = self.model.generate_content(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             turn_number = len(game_history) + 1
             return self._parse_response(response.text, turn_number)
         except Exception as e:
@@ -193,7 +207,10 @@ Generate a complete world document following the instruction format above.
 """
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             world_content = response.text
             return World(content=world_content), prompt, world_content
         except Exception as e:
@@ -231,7 +248,10 @@ Return ONLY valid JSON in this exact format:
 """
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             data = self._parse_json_response(response.text)
             
             characters = []
@@ -276,7 +296,10 @@ Based on the world and characters above, generate a character narrative web foll
 """
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             narrative_web_text = response.text
             return narrative_web_text, prompt, narrative_web_text
         except Exception as e:
@@ -337,14 +360,15 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
         
         try:
             # Use thinking model with strict JSON generation config
-            thinking_model = genai.GenerativeModel(
-                "gemini-2.0-flash-thinking-exp",
-                generation_config={
-                    "temperature": 0.7,
-                    "response_mime_type": "application/json"
-                }
+            config = GenerateContentConfig(
+                temperature=0.7,
+                response_mime_type="application/json"
             )
-            response = await thinking_model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+                config=config
+            )
             response_text = response.text
             
             # Parse and validate response
@@ -355,7 +379,10 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
             print(f"Error generating campaign narrative web: {e}")
             # Fallback to regular model if thinking model fails
             try:
-                response = await self.model.generate_content_async(prompt)
+                response = await self.client.aio.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt
+                )
                 response_text = response.text
                 narrative_graph = self._parse_and_validate_narrative_graph(response_text)
                 return narrative_graph, prompt, response_text
@@ -437,7 +464,10 @@ Based on the world and characters above, generate a complete campaign following 
 """
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             campaign_text = response.text
             return campaign_text, prompt, campaign_text
         except Exception as e:
@@ -574,7 +604,10 @@ Generate Scene #{scene_number} that:
 Make it dramatic, immersive, and consequential!"""
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             response_text = response.text.strip()
             
             # Parse JSON from response (handle markdown code blocks)
@@ -702,7 +735,10 @@ Transform this narrative event into an immersive, playable scene:
 Make it dramatic and memorable!"""
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             response_text = response.text.strip()
             
             # Parse JSON
@@ -812,7 +848,10 @@ Make it dramatic and memorable!"""
 Be creative, fair, and make it exciting!"""
         
         try:
-            response = await self.model.generate_content_async(prompt)
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             response_text = response.text.strip()
             
             # Parse JSON

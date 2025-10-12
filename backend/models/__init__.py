@@ -29,6 +29,13 @@ from .game import (
     NarrativeGraph,
 )
 
+from .database import (
+    DBUser,
+    DBGame,
+    DBGameParticipant,
+    DBGameWithParticipants,
+)
+
 __all__ = [
     "Player",
     "PlayerStatus",
@@ -59,4 +66,8 @@ __all__ = [
     "NarrativeEvent",
     "NarrativeEdge",
     "NarrativeGraph",
+    "DBUser",
+    "DBGame",
+    "DBGameParticipant",
+    "DBGameWithParticipants",
 ]

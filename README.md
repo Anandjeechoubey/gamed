@@ -51,7 +51,7 @@ dndai/
 - **Python 3.13+** (backend)
 - **Node.js 18+** (frontend)
 - **uv** (Python package manager)
-- **Gemini API Key** ([Get one here](https://makersuite.google.com/app/apikey))
+- **Google Cloud Project** with Vertex AI enabled ([Setup Guide](backend/VERTEX_AI_SETUP.md))
 
 ### Backend Setup
 
@@ -76,12 +76,15 @@ uv pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `.env` and add your **Gemini API key**:
+Edit `.env` and add your **Google Cloud Project details**:
 ```
-GEMINI_API_KEY=your_actual_api_key_here
+GOOGLE_CLOUD_PROJECT=your-google-cloud-project-id
+GOOGLE_CLOUD_LOCATION=us-central1
 REDIS_URL=redis://localhost:6379
 CORS_ORIGINS=http://localhost:3000
 ```
+
+**📖 Important**: Follow the complete setup guide in [`backend/VERTEX_AI_SETUP.md`](backend/VERTEX_AI_SETUP.md) to configure Google Cloud authentication.
 
 5. Start the backend server:
 ```bash
@@ -193,7 +196,8 @@ npm start
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GEMINI_API_KEY` | Google Gemini API key | Required |
+| `GOOGLE_CLOUD_PROJECT` | Google Cloud project ID | Required |
+| `GOOGLE_CLOUD_LOCATION` | Vertex AI region | `us-central1` |
 | `REDIS_URL` | Redis connection URL | `redis://localhost:6379` |
 | `CORS_ORIGINS` | Allowed CORS origins | `http://localhost:3000` |
 
@@ -211,8 +215,8 @@ npm start
 **Problem**: `ModuleNotFoundError: No module named 'fastapi'`
 - **Solution**: Make sure you activated the virtual environment: `source .venv/bin/activate`
 
-**Problem**: `ValueError: GEMINI_API_KEY not found`
-- **Solution**: Add your Gemini API key to the `.env` file
+**Problem**: `ValueError: GOOGLE_CLOUD_PROJECT not found`
+- **Solution**: Add your Google Cloud project ID to the `.env` file and follow the setup guide in `backend/VERTEX_AI_SETUP.md`
 
 **Problem**: Connection refused on port 8000
 - **Solution**: Make sure the backend server is running: `uvicorn main:app --reload`

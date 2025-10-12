@@ -8,13 +8,24 @@ dependencies = [
     "fastapi>=0.118.0",
     "google-cloud-storage>=2.18.0",
     "google-generativeai>=0.8.5",
+    "google-genai>=0.7.0",
     "openai>=1.12.0",
     "httpx>=0.24.0",
     "pydantic-settings>=2.11.0",
     "pydantic>=2.11.10",
     "python-dotenv>=1.1.1",
-    "pymongo>=4.10.0",
+    "motor>=3.3.0",
     "redis>=6.4.0",
     "uvicorn>=0.37.0",
     "websockets>=15.0.1",
 ]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"
+pythonPlatform = "Windows"
+typeCheckingMode = "basic"
+useLibraryCodeForTypes = true
+reportMissingImports = true
+reportMissingTypeStubs = false
