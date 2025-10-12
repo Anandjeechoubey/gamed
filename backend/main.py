@@ -4,6 +4,7 @@ from services.redis_session_manager import session_manager
 from services.ai_dm import ai_dm
 from services.asset_generator import asset_generator
 from services.database import db
+from services.gcp_storage import storage_service
 from websocket.connection_manager import manager
 from models import (
     CreateSessionRequest,
@@ -57,8 +58,9 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup_event():
-    """Initialize database on startup"""
+    """Initialize database and Redis on startup"""
     await db.init_database()
+    await session_manager.initialize()
 
 
 @app.get("/")
@@ -116,7 +118,7 @@ async def get_active_games(handle: str):
     for game in games:
         if game.status == "active":
             # Check if session still exists in Redis
-            session = session_manager.get_session(game.session_id)
+            session = await session_manager.get_session(game.session_id)
             if session:
                 active_games.append(game.model_dump())
     
@@ -141,7 +143,7 @@ async def get_game_history(session_id: str):
 @app.post("/api/sessions/{session_id}/complete")
 async def complete_game(session_id: str):
     """Mark a game as completed (host only)"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -167,7 +169,7 @@ async def complete_game(session_id: str):
         status="completed"
     )
     
-    session_manager.update_session(session)
+    await session_manager.update_session(session)
     
     # Notify all players
     await manager.broadcast_to_session(
@@ -193,7 +195,7 @@ async def resume_game(session_id: str, request: JoinSessionRequest):
         raise HTTPException(status_code=400, detail="Game is not active or resumable")
     
     # Check if session exists in Redis
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session has expired")
     
@@ -229,7 +231,7 @@ async def create_session(request: CreateSessionRequest):
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
         
-        session = session_manager.create_session(
+        session = await session_manager.create_session(
             host_name=request.host_name,
             max_players=request.max_players
         )
@@ -264,7 +266,7 @@ async def join_session(request: JoinSessionRequest):
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    session, player = session_manager.join_session(
+    session, player = await session_manager.join_session(
         session_id=request.session_id,
         player_name=request.player_name
     )
@@ -302,7 +304,7 @@ async def join_session(request: JoinSessionRequest):
 @app.get("/api/sessions/{session_id}")
 async def get_session(session_id: str):
     """Get session details"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -354,21 +356,35 @@ async def generate_character_avatars(session_id: str, characters: List[Character
             )
             
             if avatar_bytes:
-                # Convert to base64 for transmission
-                avatar_base64 = base64.b64encode(avatar_bytes).decode('utf-8')
-                
-                # Send via WebSocket to all connected players in the session
-                await manager.broadcast_to_session(
-                    {
-                        "type": "character_avatar_generated",
-                        "character_id": character.id,
-                        "character_name": character.name,
-                        "avatar": f"data:image/png;base64,{avatar_base64}"
-                    },
-                    session_id
+                # Upload to GCP Storage
+                avatar_url = await storage_service.upload_avatar(
+                    image_bytes=avatar_bytes,
+                    session_id=session_id,
+                    character_id=character.id
                 )
                 
-                print(f"Generated and sent avatar for {character.name}")
+                if avatar_url:
+                    # Store URL in MongoDB
+                    await db.add_character_avatar(
+                        session_id=session_id,
+                        character_id=character.id,
+                        avatar_url=avatar_url
+                    )
+                    
+                    # Send via WebSocket to all connected players in the session
+                    await manager.broadcast_to_session(
+                        {
+                            "type": "character_avatar_generated",
+                            "character_id": character.id,
+                            "character_name": character.name,
+                            "avatar": avatar_url
+                        },
+                        session_id
+                    )
+                    
+                    print(f"Generated, uploaded, and sent avatar for {character.name}: {avatar_url}")
+                else:
+                    print(f"Failed to upload avatar for {character.name}")
             else:
                 print(f"Failed to generate avatar for {character.name}")
                 
@@ -396,19 +412,31 @@ async def generate_scene_background_task(session_id: str, world_description: str
         )
         
         if background_bytes:
-            # Convert to base64 for transmission
-            background_base64 = base64.b64encode(background_bytes).decode('utf-8')
-            
-            # Send via WebSocket to all connected players in the session
-            await manager.broadcast_to_session(
-                {
-                    "type": "scene_background_generated",
-                    "background": f"data:image/png;base64,{background_base64}"
-                },
-                session_id
+            # Upload to GCP Storage
+            background_url = await storage_service.upload_scene_background(
+                image_bytes=background_bytes,
+                session_id=session_id
             )
             
-            print(f"Generated and sent scene background for session {session_id}")
+            if background_url:
+                # Store URL in MongoDB
+                await db.update_scene_background(
+                    session_id=session_id,
+                    background_url=background_url
+                )
+                
+                # Send via WebSocket to all connected players in the session
+                await manager.broadcast_to_session(
+                    {
+                        "type": "scene_background_generated",
+                        "background": background_url
+                    },
+                    session_id
+                )
+                
+                print(f"Generated, uploaded, and sent scene background for session {session_id}: {background_url}")
+            else:
+                print(f"Failed to upload scene background for session {session_id}")
         else:
             print(f"Failed to generate scene background for session {session_id}")
             
@@ -421,7 +449,7 @@ async def generate_scene_background_task(session_id: str, world_description: str
 @app.post("/api/sessions/{session_id}/world")
 async def generate_world(session_id: str, request: GenerateWorldRequest, background_tasks: BackgroundTasks):
     """Generate world for the game (host only)"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -464,7 +492,7 @@ async def generate_world(session_id: str, request: GenerateWorldRequest, backgro
     for player in session.players:
         player.status = PlayerStatus.CHARACTER_SELECTION
     
-    session_manager.update_session(session)
+    await session_manager.update_session(session)
     
     # Update world in database
     await db.update_game(session_id, world_content=world.content)
@@ -496,7 +524,7 @@ async def generate_world(session_id: str, request: GenerateWorldRequest, backgro
 @app.post("/api/sessions/{session_id}/select_character")
 async def select_character(session_id: str, request: SelectCharacterRequest):
     """Player selects/changes their character (before host confirms)"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -525,7 +553,7 @@ async def select_character(session_id: str, request: SelectCharacterRequest):
     player.status = PlayerStatus.CHARACTER_SELECTION  # Keep in selection state until host confirms
     
     # Track character selection event
-    session_manager.add_character_selection_event(
+    await session_manager.add_character_selection_event(
         session, request.player_id, request.character_id, character.name
     )
     
@@ -554,7 +582,7 @@ async def select_character(session_id: str, request: SelectCharacterRequest):
 @app.post("/api/sessions/{session_id}/lock_selections")
 async def lock_character_selections(session_id: str):
     """Lock character selections and transition to ready state (host only)"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -572,7 +600,7 @@ async def lock_character_selections(session_id: str):
         player.status = PlayerStatus.READY
     
     # Track selections locked event
-    session_manager.add_selections_locked_event(session)
+    await session_manager.add_selections_locked_event(session)
     
     # Notify all players
     await manager.broadcast_to_session(
@@ -589,7 +617,7 @@ async def lock_character_selections(session_id: str):
 @app.post("/api/sessions/{session_id}/start")
 async def start_campaign(session_id: str):
     """Generate campaign using 3-stage narrative process and start first scene (host only)"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -720,7 +748,7 @@ async def start_campaign(session_id: str):
     )
     print(f"✅ First scene generated: {scene.title}")
     
-    session_manager.update_session(session)
+    await session_manager.update_session(session)
     
     # Update database
     events_json = json.dumps([{
@@ -767,7 +795,7 @@ async def start_campaign(session_id: str):
 @app.post("/api/sessions/{session_id}/action")
 async def take_action(session_id: str, request: PlayerActionRequest):
     """Player takes an action in the current scene"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -836,7 +864,7 @@ async def take_action(session_id: str, request: PlayerActionRequest):
     # Check if scene is complete
     scene_complete = session.current_scene.objective.completed
     
-    session_manager.update_session(session)
+    await session_manager.update_session(session)
     
     # Broadcast action result to all players
     await manager.broadcast_to_session(
@@ -875,7 +903,7 @@ async def take_action(session_id: str, request: PlayerActionRequest):
 @app.post("/api/sessions/{session_id}/next_scene")
 async def next_scene(session_id: str):
     """Generate the next scene using narrative graph (host only, after current scene completes)"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -902,7 +930,7 @@ async def next_scene(session_id: str):
     if not outgoing_edges:
         # Campaign complete!
         session.status = "completed"
-        session_manager.update_session(session)
+        await session_manager.update_session(session)
         await manager.broadcast_to_session(
             {
                 "type": "campaign_completed",
@@ -965,7 +993,7 @@ async def next_scene(session_id: str):
     )
     print(f"✅ Scene {scene_count + 1} generated: {scene.title}")
     
-    session_manager.update_session(session)
+    await session_manager.update_session(session)
     
     # Broadcast new scene
     await manager.broadcast_to_session(
@@ -994,7 +1022,7 @@ async def next_scene(session_id: str):
 @app.get("/api/sessions/{session_id}/scene")
 async def get_current_scene(session_id: str):
     """Get the current active scene"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -1029,7 +1057,7 @@ async def get_current_scene(session_id: str):
 @app.get("/api/sessions/{session_id}/debug")
 async def get_debug_info(session_id: str):
     """Get complete game state and event log for debugging"""
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -1245,7 +1273,7 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
     await websocket.accept()
     
     # Validate session and player after accepting
-    session = session_manager.get_session(session_id)
+    session = await session_manager.get_session(session_id)
     
     if not session:
         await websocket.close(code=4004, reason="Session not found")
@@ -1301,10 +1329,10 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
         await manager.disconnect(session_id, player_id)
         
         # Remove player from session if still in waiting phase
-        session = session_manager.get_session(session_id)
+        session = await session_manager.get_session(session_id)
         if session and session.status == "waiting":
             session.players = [p for p in session.players if p.id != player_id]
-            session_manager.update_session(session)
+            await session_manager.update_session(session)
         
         # Notify other players
         if session:

@@ -49,7 +49,9 @@ class DBGame(BaseModel):
             completed_at=None,
             world_content=None,
             campaign_content=None,
-            events_json=None
+            events_json=None,
+            character_avatars={},
+            scene_background_url=None
         )
     
     def to_dict(self) -> dict:

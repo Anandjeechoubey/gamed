@@ -1,13 +1,17 @@
 import os
 from typing import Optional, List
 from datetime import datetime
-from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorCollection
 from pymongo.errors import DuplicateKeyError
 from pymongo import ASCENDING
 from models.database import DBUser, DBGame, DBGameParticipant, DBGameWithParticipants
 
 class DatabaseManager:
     """Async MongoDB database manager for users and game history"""
+    
+    users: AsyncIOMotorCollection
+    games: AsyncIOMotorCollection
+    game_participants: AsyncIOMotorCollection
     
     def __init__(self, mongo_uri: Optional[str] = None):
         if mongo_uri is None:
@@ -114,6 +118,21 @@ class DatabaseManager:
         await self.game_participants.update_one(
             {"session_id": session_id, "user_handle": user_handle},
             {"$set": {"character_name": character_name}}
+        )
+    
+    async def add_character_avatar(self, session_id: str, character_id: str, avatar_url: str):
+        """Add or update a character avatar URL in the game"""
+        # Initialize character_avatars if it doesn't exist, then add/update the avatar
+        self.games.update_one(
+            {"session_id": session_id},
+            {"$set": {f"character_avatars.{character_id}": avatar_url}}
+        )
+    
+    async def update_scene_background(self, session_id: str, background_url: str):
+        """Update the scene background URL for a game"""
+        self.games.update_one(
+            {"session_id": session_id},
+            {"$set": {"scene_background_url": background_url}}
         )
     
     async def get_user_games(self, user_handle: str) -> List[DBGameWithParticipants]:
