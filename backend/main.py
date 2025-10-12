@@ -435,7 +435,7 @@ async def generate_world(session_id: str, request: GenerateWorldRequest, backgro
         data={"host_input": request.host_input},
         llm_request=prompt_used,
         llm_response=world_response,
-        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "world_generation"}
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "world_generation"}
     )
     
     # Generate 2x characters based on number of players
@@ -611,7 +611,7 @@ async def start_campaign(session_id: str):
         data={"char_web_length": len(char_web)},
         llm_request=char_web_prompt[:10000],
         llm_response=char_web_response[:20000],
-        llm_metadata={"model": "gemini-2.0-flash", "operation": "character_narrative_web"}
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "character_narrative_web"}
     )
     print(f"✅ Character Narrative Web generated ({len(char_web)} chars)")
     
@@ -634,7 +634,7 @@ async def start_campaign(session_id: str):
         },
         llm_request=campaign_prompt[:10000],
         llm_response=campaign_response[:20000],
-        llm_metadata={"model": "gemini-2.0-flash", "operation": "campaign_narrative"}
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "campaign_narrative"}
     )
     print(f"✅ Campaign Narrative generated ({len(campaign)} chars)")
     
@@ -659,7 +659,7 @@ async def start_campaign(session_id: str):
         },
         llm_request=graph_prompt[:10000],
         llm_response=graph_response[:20000],
-        llm_metadata={"model": "gemini-2.0-flash-thinking-exp", "operation": "narrative_graph"}
+        llm_metadata={"model": "gemini-2.5-flash-thinking-exp", "operation": "narrative_graph"}
     )
     print(f"✅ Narrative Graph generated:")
     print(f"   - Title: {narrative_graph.title}")
@@ -710,7 +710,7 @@ async def start_campaign(session_id: str):
         },
         llm_request=scene_prompt[:10000],
         llm_response=scene_response[:20000],
-        llm_metadata={"model": "gemini-2.0-flash", "operation": "scene_generation"}
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "scene_generation"}
     )
     print(f"✅ First scene generated: {scene.title}")
     
@@ -818,7 +818,7 @@ async def take_action(session_id: str, request: PlayerActionRequest):
         },
         llm_request=prompt_used[:10000],
         llm_response=dm_response[:20000],
-        llm_metadata={"model": "gemini-2.0-flash-exp", "operation": "action_processing"}
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "action_processing"}
     )
     
     # Advance turn to next player
@@ -955,7 +955,7 @@ async def next_scene(session_id: str):
         },
         llm_request=scene_prompt[:10000],
         llm_response=scene_response[:20000],
-        llm_metadata={"model": "gemini-2.0-flash", "operation": "scene_from_narrative_event"}
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "scene_from_narrative_event"}
     )
     print(f"✅ Scene {scene_count + 1} generated: {scene.title}")
     

@@ -191,7 +191,7 @@ class RedisSessionManager:
             llm_request=host_input,
             llm_response=world_content,
             llm_metadata={
-                "model": "gemini-2.0-flash-exp",
+                "model": "gemini-2.5-flash",
                 "operation": "world_generation"
             }
         )
@@ -245,7 +245,7 @@ class RedisSessionManager:
             llm_request=f"World: {session.world.content} | Characters: {json.dumps(characters_summary)}",
             llm_response=campaign,
             llm_metadata={
-                "model": "gemini-2.0-flash-exp",
+                "model": "gemini-2.5-flash",
                 "operation": "campaign_generation",
                 "world_length": len(session.world.content) if session.world else 0
             }

@@ -95,6 +95,7 @@ export default function GamePage({ params }: PageProps) {
   const [characterAvatars, setCharacterAvatars] = useState<Record<string, string>>({});  // characterId -> avatar URL
   const [sceneBackground, setSceneBackground] = useState<string | null>(null);  // Scene background image URL
   const [isEndingGame, setIsEndingGame] = useState(false);
+  const [isStartingCampaign, setIsStartingCampaign] = useState(false);
   
   // Scene-based gameplay
   const [currentScene, setCurrentScene] = useState<Scene | null>(null);
@@ -390,12 +391,14 @@ export default function GamePage({ params }: PageProps) {
   };
 
   const handleStartCampaign = async () => {
+    setIsStartingCampaign(true);
     try {
       await api.startGame(sessionId);
       console.log("Campaign generation started");
     } catch (error) {
       console.error("Failed to start campaign:", error);
       alert("Failed to start campaign. Please try again.");
+      setIsStartingCampaign(false);
     }
   };
 
@@ -669,10 +672,20 @@ export default function GamePage({ params }: PageProps) {
                 {isHost && (
                   <button
                     onClick={handleStartCampaign}
-                    className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto"
+                    disabled={isStartingCampaign}
+                    className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Play className="w-5 h-5" />
-                    Start Campaign
+                    {isStartingCampaign ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Starting Campaign...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-5 h-5" />
+                        Start Campaign
+                      </>
+                    )}
                   </button>
                 )}
                 {!isHost && (
