@@ -66,7 +66,7 @@ class Scene(BaseModel):
 class Player(BaseModel):
     # ... existing fields ...
     current_event_id: Optional[str] = None  # NEW: Current event in narrative graph
-    scene_progression: [str]  # NEW: list of events completed (intro, transition, main_event)
+    event_progression: List[str] = []  # NEW: list of event IDs completed (intro, transition, main_event)
 ```
 
 ### NarrativeEvent Model Changes (Narrative Graph)
@@ -221,7 +221,7 @@ class GameEvent(BaseModel):
 - Check if current player is in the participating_players list
 
 **Step 5A: If Sync Required**
-- Check which players have reached this point (compare scene_progression)
+- Check which players have reached this point (compare event_progression)
 - If not all ready:
   - Send waiting room message to this player
   - Return status "waiting"
@@ -233,7 +233,7 @@ class GameEvent(BaseModel):
 **Step 5B: If Async OK**
 - Generate scene for this player only
 - Update player.current_event_id and player.current_scene_id
-- Add event_id to player.scene_progression list
+- Add event_id to player.event_progression list
 - Send personal scene update message
 
 ---
@@ -243,10 +243,10 @@ class GameEvent(BaseModel):
 **Data Models:**
 - [x] Add event_id to Scene
 - [x] Move participating_players to GameEvent  
-- [ ] Fix duplicate event_type in GameEvent (remove string type, keep Literal)
-- [ ] Add current_event_id to Player
-- [ ] Change scene_progression to List[str] in Player
-- [ ] Add participating_players to NarrativeEvent (in narrative graph)
+- [x] Fix duplicate event_type in GameEvent (remove string type, keep Literal)
+- [x] Add current_event_id to Player
+- [x] Add event_progression to Player (renamed from scene_progression)
+- [x] Add participating_players to NarrativeEvent (in narrative graph)
 
 **Narrative Graph:**
 - [ ] Modify generate_campaign_narrative_web to add intro events after generation

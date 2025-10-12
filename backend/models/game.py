@@ -40,6 +40,8 @@ class Player(BaseModel):
     character: Optional[Character] = None  # Selected character
     stats: PlayerStats = Field(default_factory=PlayerStats)  # Player's gameplay stats
     joined_at: datetime = Field(default_factory=datetime.now)
+    current_event_id: Optional[str] = None  # Current event in narrative graph
+    event_progression: List[str] = []  # List of event IDs completed
 
 
 class PromptType(str, Enum):
