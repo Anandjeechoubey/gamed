@@ -110,10 +110,9 @@ class GameEvent(BaseModel):
     """Tracks every action/event in the game for full replay capability"""
     event_id: str
     timestamp: datetime = Field(default_factory=datetime.now)
-    event_type: str  # e.g., "session_created", "player_joined", "world_generated", "character_selected", etc.
     actor_id: Optional[str] = None  # Player or system that triggered the event
     data: Dict[str, Any] = {}  # Event-specific data
-    participating_players: List[str] = []  # Player IDs involved in this scene
+    participating_players: List[str] = Field(min_length=1)  # At least one player required
     event_type: Literal["intro_scene", "transition_scene", "main_event"] = "main_event"
     
     # For LLM interactions
@@ -295,7 +294,7 @@ class NarrativeEvent(BaseModel):
     time_pressure: Optional[str] = Field(None, description="If present, the time constraint in play (e.g., 'urgent: 3 rounds').")
     tactical_layer: Optional[str] = Field(None, description="Primary gameplay mode: 'combat', 'social', 'exploration', 'puzzle', 'resource farming'.")
     meta: Optional[Dict[str, Any]] = Field(None, description="Additional metadata for the event; Feel free to add any additional fields as needed.")
-
+    participating_players: List[str] = Field(min_length=1, description="List of player IDs required for this event")
 
 class NarrativeGraph(BaseModel):
     """Complete campaign narrative graph"""

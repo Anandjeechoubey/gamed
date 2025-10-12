@@ -24,11 +24,12 @@
   
 * **Character Introduction events** are added as event nodes to the narrative graph AFTER generation
   
-* **WAITING ROOM state** when all required players have not yet reached a sync point event (check participating_players in GameEvent)
+* **WAITING ROOM state** when all required players have not yet reached a sync point event (check participating_players in NarrativeEvent)
 
-* **Data model changes** already made to `Scene` and `GameEvent`:
+* **Data model changes** needed:
   * `Scene.event_id` links to narrative event
-  * `GameEvent.participating_players` moved from Scene
+  * `NarrativeEvent.participating_players` determines which players required (sync detection)
+  * `GameEvent.participating_players` logs which players participated
   * `GameEvent.event_type` distinguishes intro/transition/main_event
 
 ## Graph Structure
@@ -51,7 +52,7 @@
 
 # Technical Implementation Guide
 
-## 1. Data Model Summary (Already Done ✅)
+## 1. Data Model Summary
 
 ### Scene Model Changes
 ```python
@@ -68,7 +69,16 @@ class Player(BaseModel):
     scene_progression: [str]  # NEW: list of events completed (intro, transition, main_event)
 ```
 
-### GameEvent Model Changes  
+### NarrativeEvent Model Changes (Narrative Graph)
+```python
+class NarrativeEvent(BaseModel):
+    # ... existing fields ...
+    participating_players: List[str]  # NEW: Player IDs required for this event (REQUIRED, never empty)
+    # Single player = async OK (that player can do solo)
+    # Multiple players = sync required (all must be present)
+```
+
+### GameEvent Model Changes (Event Log)
 ```python
 class GameEvent(BaseModel):
     participating_players: List[str] = []  # NEW: Moved from Scene
@@ -90,6 +100,7 @@ class GameEvent(BaseModel):
 - Event type: `"character_intro"`
 - Event ID format: `INTRO_{character_id}`
 - Purpose: Show defining moment from character's past
+- Set `participating_players: [player_id]` (only that player)
 - These events have no failure outcomes (purely observational)
 
 **STEP 2: Connect Intros to Starting Event**
@@ -100,6 +111,13 @@ class GameEvent(BaseModel):
 **STEP 3: Add to Graph**
 - Prepend intro events to narrative_graph.events
 - Prepend intro edges to narrative_graph.edges
+
+**Note on Main Events:**
+- When generating campaign narrative graph, AI MUST populate `participating_players` for each main event
+- Single player ID = that player can experience solo (async OK)
+- Multiple player IDs = all must be present (sync required)
+- Milestone/climax events should list all players
+- Field is REQUIRED, never empty
 
 ---
 
@@ -197,8 +215,10 @@ class GameEvent(BaseModel):
 - Add participating_players based on who's involved
 
 **Step 4: Check Sync Point**
-- Determine if next_event requires sync (check event.type or participating_players in GameEvent)
-- Sync required for: milestone, climax, choice_point events
+- Determine if next_event requires sync by checking `next_event.participating_players`
+- If `len(participating_players) == 1`: async OK (single player event)
+- If `len(participating_players) > 1`: sync required (all must be present)
+- Check if current player is in the participating_players list
 
 **Step 5A: If Sync Required**
 - Check which players have reached this point (compare scene_progression)
@@ -226,10 +246,12 @@ class GameEvent(BaseModel):
 - [ ] Fix duplicate event_type in GameEvent (remove string type, keep Literal)
 - [ ] Add current_event_id to Player
 - [ ] Change scene_progression to List[str] in Player
+- [ ] Add participating_players to NarrativeEvent (in narrative graph)
 
 **Narrative Graph:**
 - [ ] Modify generate_campaign_narrative_web to add intro events after generation
 - [ ] Add edges connecting intro events to starting event
+- [ ] Update campaign narrative web prompt to populate participating_players for events
 
 **Scene Generation:**
 - [ ] Create generate_character_intro_scene method in ai_dm.py
@@ -248,13 +270,15 @@ class GameEvent(BaseModel):
 
 ## 6. Key Architecture Points
 
-1. **Intro events:** Added to narrative graph AFTER generation, one per character
+1. **Intro events:** Added to narrative graph AFTER generation, one per character with single participating_player
 2. **Transition scenes:** Generated DYNAMICALLY for EVERY edge traversal (universal rule)
 3. **Universal transitions:** Every movement from one event to another creates a transition scene
 4. **Event IDs:** Scene.event_id links to NarrativeEvent.id (or synthetic for transitions)
-5. **Participation:** In GameEvent.participating_players, not Scene
-6. **Sync detection:** Based on NarrativeEvent.type (milestone/climax = sync)
-7. **Async flow:** Each player progresses independently until sync point
+5. **Participation tracking:** 
+   - NarrativeEvent.participating_players = which players REQUIRED for event (determines sync, REQUIRED field, never empty)
+   - GameEvent.participating_players = which players ACTUALLY participated (logging)
+6. **Sync detection:** Based on NarrativeEvent.participating_players (single player = async OK, multiple = sync required)
+7. **Async flow:** Each player progresses independently until sync point (event with len(participating_players) > 1)
 
 ---
 
