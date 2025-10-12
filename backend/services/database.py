@@ -86,7 +86,9 @@ class DatabaseManager:
             "completed_at": None,
             "world_content": None,
             "campaign_content": None,
-            "events_json": None
+            "events_json": None,
+            "character_avatars": {},
+            "scene_background_url": None
         }
         result = self.games.insert_one(game_doc)
         return str(result.inserted_id)
@@ -132,6 +134,21 @@ class DatabaseManager:
         self.game_participants.update_one(
             {"session_id": session_id, "user_handle": user_handle},
             {"$set": {"character_name": character_name}}
+        )
+    
+    def add_character_avatar(self, session_id: str, character_id: str, avatar_url: str):
+        """Add or update a character avatar URL in the game"""
+        # Initialize character_avatars if it doesn't exist, then add/update the avatar
+        self.games.update_one(
+            {"session_id": session_id},
+            {"$set": {f"character_avatars.{character_id}": avatar_url}}
+        )
+    
+    def update_scene_background(self, session_id: str, background_url: str):
+        """Update the scene background URL for a game"""
+        self.games.update_one(
+            {"session_id": session_id},
+            {"$set": {"scene_background_url": background_url}}
         )
     
     def get_user_games(self, user_handle: str) -> List[Dict[str, Any]]:

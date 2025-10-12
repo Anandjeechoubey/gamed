@@ -9,6 +9,21 @@ const nextConfig: NextConfig = {
     "192.168.29.236",  // Allow specific IP
     "192.168.*.*",     // Allow all IPs in local network
   ],
+
+  // Configure external image domains
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'storage.googleapis.com',
+        port: '',
+        pathname: '/dndai-gamed/**',
+      },
+    ],
+  },
+
+  // Enable standalone output for Docker
+  output: 'standalone',
 };
 
 export default nextConfig;

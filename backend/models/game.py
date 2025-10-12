@@ -245,12 +245,12 @@ class UserResponse(BaseModel):
 
 
 class GameHistoryResponse(BaseModel):
-    id: int
+    id: Optional[int] = None
     session_id: str
     host_handle: str
     status: str
     created_at: str
-    completed_at: Optional[str]
+    completed_at: Optional[str] = None
     participant_count: int
     participants: List[Dict[str, Any]]
 

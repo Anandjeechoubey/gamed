@@ -4,6 +4,7 @@ from services.redis_session_manager import session_manager
 from services.ai_dm import ai_dm
 from services.asset_generator import asset_generator
 from services.database import db
+from services.gcp_storage import storage_service
 from websocket.connection_manager import manager
 from models import (
     CreateSessionRequest,
@@ -348,21 +349,35 @@ async def generate_character_avatars(session_id: str, characters: List[Character
             )
             
             if avatar_bytes:
-                # Convert to base64 for transmission
-                avatar_base64 = base64.b64encode(avatar_bytes).decode('utf-8')
-                
-                # Send via WebSocket to all connected players in the session
-                await manager.broadcast_to_session(
-                    {
-                        "type": "character_avatar_generated",
-                        "character_id": character.id,
-                        "character_name": character.name,
-                        "avatar": f"data:image/png;base64,{avatar_base64}"
-                    },
-                    session_id
+                # Upload to GCP Storage
+                avatar_url = storage_service.upload_avatar(
+                    image_bytes=avatar_bytes,
+                    session_id=session_id,
+                    character_id=character.id
                 )
                 
-                print(f"Generated and sent avatar for {character.name}")
+                if avatar_url:
+                    # Store URL in MongoDB
+                    db.add_character_avatar(
+                        session_id=session_id,
+                        character_id=character.id,
+                        avatar_url=avatar_url
+                    )
+                    
+                    # Send via WebSocket to all connected players in the session
+                    await manager.broadcast_to_session(
+                        {
+                            "type": "character_avatar_generated",
+                            "character_id": character.id,
+                            "character_name": character.name,
+                            "avatar": avatar_url
+                        },
+                        session_id
+                    )
+                    
+                    print(f"Generated, uploaded, and sent avatar for {character.name}: {avatar_url}")
+                else:
+                    print(f"Failed to upload avatar for {character.name}")
             else:
                 print(f"Failed to generate avatar for {character.name}")
                 
@@ -390,19 +405,31 @@ async def generate_scene_background_task(session_id: str, world_description: str
         )
         
         if background_bytes:
-            # Convert to base64 for transmission
-            background_base64 = base64.b64encode(background_bytes).decode('utf-8')
-            
-            # Send via WebSocket to all connected players in the session
-            await manager.broadcast_to_session(
-                {
-                    "type": "scene_background_generated",
-                    "background": f"data:image/png;base64,{background_base64}"
-                },
-                session_id
+            # Upload to GCP Storage
+            background_url = storage_service.upload_scene_background(
+                image_bytes=background_bytes,
+                session_id=session_id
             )
             
-            print(f"Generated and sent scene background for session {session_id}")
+            if background_url:
+                # Store URL in MongoDB
+                db.update_scene_background(
+                    session_id=session_id,
+                    background_url=background_url
+                )
+                
+                # Send via WebSocket to all connected players in the session
+                await manager.broadcast_to_session(
+                    {
+                        "type": "scene_background_generated",
+                        "background": background_url
+                    },
+                    session_id
+                )
+                
+                print(f"Generated, uploaded, and sent scene background for session {session_id}: {background_url}")
+            else:
+                print(f"Failed to upload scene background for session {session_id}")
         else:
             print(f"Failed to generate scene background for session {session_id}")
             
