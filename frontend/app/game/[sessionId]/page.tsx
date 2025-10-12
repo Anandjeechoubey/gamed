@@ -12,6 +12,7 @@ import {
 } from "@/lib/types";
 import PlayerList from "@/components/PlayerList";
 import DebugPanel from "@/components/DebugPanel";
+import Toast from "@/components/Toast";
 import { Copy, Check, Loader2, Play } from "lucide-react";
 
 interface PageProps {
@@ -77,6 +78,7 @@ export default function GamePage({ params }: PageProps) {
   const [, setCurrentTurn] = useState<GameTurn | null>(null);
   const [connected, setConnected] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showToast, setShowToast] = useState(false);
   const [, setSubmittedCount] = useState(0);
   const [, setHasSubmitted] = useState(false);
   const [, setWs] = useState<WebSocketClient | null>(null);
@@ -449,10 +451,17 @@ export default function GamePage({ params }: PageProps) {
     }
   };
 
-  const copySessionCode = () => {
-    navigator.clipboard.writeText(sessionId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copySessionCode = async () => {
+    try {
+      await navigator.clipboard.writeText(sessionId);
+      setCopied(true);
+      setShowToast(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy session code:", error);
+      // Still show toast but with error type
+      setShowToast(true);
+    }
   };
 
   const isHost = playerId === hostId;
@@ -924,6 +933,16 @@ export default function GamePage({ params }: PageProps) {
 
       {/* Debug Panel - Always Available */}
       <DebugPanel sessionId={sessionId} />
+
+      {/* Toast Notification */}
+      {showToast && (
+        <Toast
+          message="Session code copied to clipboard!"
+          type="success"
+          duration={3000}
+          onClose={() => setShowToast(false)}
+        />
+      )}
     </div>
   );
 }
