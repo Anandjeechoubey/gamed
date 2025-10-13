@@ -677,7 +677,7 @@ async def start_campaign(session_id: str):
     # ========================================
     print("\n🕸️  STAGE 3: Generating Campaign Narrative Graph...")
     narrative_graph, graph_prompt, graph_response = await ai_dm.generate_campaign_narrative_web(
-        session.world, selected_characters, char_web
+        session.world, selected_characters, char_web, session.players
     )
     session.narrative_graph = narrative_graph
     session.current_narrative_event_id = narrative_graph.starting_event_id
@@ -702,8 +702,61 @@ async def start_campaign(session_id: str):
     print(f"   - Starting at: {narrative_graph.starting_event_id}")
     
     # ========================================
-    # STAGE 4: Generate First Scene from Narrative Graph
+    # STAGE 4: Generate Character Intro Scenes
     # ========================================
+    print("\n🎭 STAGE 4: Generating Character Introduction Scenes...")
+    
+    # Get intro events from graph
+    intro_events = [e for e in narrative_graph.events if e.event_type == "character_intro"]
+    print(f"   Found {len(intro_events)} intro events in graph")
+    
+    # Generate intro scene for each player
+    for player in session.players:
+        if not player.character:
+            continue
+            
+        # Find this player's intro event
+        intro_event = next(
+            (e for e in intro_events if player.character.name in e.name),
+            None
+        )
+        
+        if not intro_event:
+            print(f"⚠️  No intro event found for {player.character.name}")
+            continue
+        
+        print(f"   Generating intro for {player.character.name}...")
+        
+        # Generate intro scene
+        intro_scene, intro_prompt, intro_response = await ai_dm.generate_character_intro_scene(
+            narrative_event=intro_event,
+            character=player.character,
+            world=session.world,
+            character_narrative_web=char_web
+        )
+        
+        session.scenes.append(intro_scene)
+        player.current_event_id = intro_event.id
+        
+        # Track intro scene generation
+        session.add_event(
+            event_type="intro_scene_generated",
+            actor_id=player.id,
+            data={
+                "character_name": player.character.name,
+                "scene_id": intro_scene.scene_id,
+                "event_id": intro_event.id
+            },
+            participating_players=[player.id],
+            scene_type="intro_scene",
+            llm_request=intro_prompt[:10000],
+            llm_response=intro_response[:20000],
+            llm_metadata={"model": "gemini-2.5-flash", "operation": "intro_scene"}
+        )
+        
+        print(f"   ✅ Intro scene generated for {player.character.name}")
+    
+    # Set session to active (players will progress asynchronously from their intro events)
     session.status = "active"
     session.campaign_progress = 0
     
@@ -711,43 +764,7 @@ async def start_campaign(session_id: str):
     for player in session.players:
         player.status = PlayerStatus.ACTIVE
     
-    # Get the starting narrative event
-    starting_event = next((e for e in narrative_graph.events if e.id == narrative_graph.starting_event_id), None)
-    
-    if not starting_event:
-        raise HTTPException(status_code=500, detail="Starting event not found in narrative graph")
-    
-    print(f"\n🎬 Generating first scene from narrative event: {starting_event.name}")
-    
-    # Generate first scene using narrative event
-    scene, scene_prompt, scene_response = await ai_dm.generate_scene_from_narrative_event(
-        narrative_event=starting_event,
-        world=session.world,
-        character_narrative_web=char_web,
-        players=session.players,
-        scene_number=1,
-        previous_scenes=[]
-    )
-    
-    session.current_scene = scene
-    session.scenes.append(scene)
-    
-    # Track scene generation
-    session.add_event(
-        event_type="scene_generated",
-        actor_id="system",
-        data={
-            "scene_number": scene.scene_number,
-            "scene_title": scene.title,
-            "narrative_event_id": starting_event.id,
-            "participating_players": scene.participating_players
-        },
-        llm_request=scene_prompt[:10000],
-        llm_response=scene_response[:20000],
-        llm_metadata={"model": "gemini-2.5-flash", "operation": "scene_generation"}
-    )
-    print(f"✅ First scene generated: {scene.title}")
-    
+    # Save session state
     await session_manager.update_session(session)
     
     # Update database
@@ -757,6 +774,7 @@ async def start_campaign(session_id: str):
         "event_type": e.event_type,
         "actor_id": e.actor_id,
         "data": e.data,
+        "participating_players": e.participating_players,
         "llm_request": e.llm_request,
         "llm_response": e.llm_response,
         "llm_metadata": e.llm_metadata
@@ -769,27 +787,303 @@ async def start_campaign(session_id: str):
         status="active"
     )
     
-    # Broadcast SCENE to players (NOT the campaign)
-    await manager.broadcast_to_session(
-        {
-            "type": "scene_started",
-            "scene": {
-                "scene_id": scene.scene_id,
-                "scene_number": scene.scene_number,
-                "title": scene.title,
-                "description": scene.description,
-                "objective": {
-                    "description": scene.objective.description,
-                    "completed": scene.objective.completed
+    # Send each player their intro scene (personal messages, not broadcast)
+    for player in session.players:
+        if not player.character or not player.current_event_id:
+            continue
+            
+        # Find this player's intro scene
+        intro_scene = next(
+            (s for s in session.scenes if s.event_id == player.current_event_id),
+            None
+        )
+        
+        if intro_scene:
+            await manager.send_personal_message(
+                {
+                    "type": "intro_scene",
+                    "scene": {
+                        "scene_id": intro_scene.scene_id,
+                        "scene_number": intro_scene.scene_number,
+                        "title": intro_scene.title,
+                        "description": intro_scene.description,
+                        "objective": {
+                            "description": intro_scene.objective.description,
+                            "completed": intro_scene.objective.completed
+                        }
+                    },
+                    "character_name": player.character.name
                 },
-                "current_turn_player": scene.current_turn_player,
-                "actions": []
-            }
-        },
-        session_id
+                session_id,
+                player.id
+            )
+            print(f"   📤 Sent intro scene to {player.name}")
+    
+    print(f"\n✅ All intro scenes sent. Players will experience their character's past.")
+    print(f"   Main campaign will begin after all players complete their intros.")
+    
+    return {"status": "character_intros_started", "num_intros": len(intro_events)}
+
+
+@app.post("/api/sessions/{session_id}/player/{player_id}/progress")
+async def progress_player(session_id: str, player_id: str):
+    """Progress individual player through narrative (async gameplay with transitions)"""
+    session = await session_manager.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    # Find the player
+    player = next((p for p in session.players if p.id == player_id), None)
+    if not player:
+        raise HTTPException(status_code=404, detail="Player not found")
+    
+    if not player.current_event_id:
+        raise HTTPException(status_code=400, detail="Player has no current event")
+    
+    # Get current event
+    current_event = next(
+        (e for e in session.narrative_graph.events if e.id == player.current_event_id),
+        None
     )
     
-    return {"status": "campaign_started", "scene_id": scene.scene_id}
+    if not current_event:
+        raise HTTPException(status_code=404, detail="Current event not found in graph")
+    
+    # Get current scene for outcome reference
+    current_scene = next(
+        (s for s in session.scenes if s.event_id == player.current_event_id),
+        None
+    )
+    
+    if not current_scene:
+        raise HTTPException(status_code=404, detail="Current scene not found")
+    
+    # Find next event via edges
+    outgoing_edges = [e for e in session.narrative_graph.edges if e.from_event_id == current_event.id]
+    
+    if not outgoing_edges:
+        # No more events - campaign complete for this player
+        return {"status": "campaign_complete", "message": "You've reached the end of your character's journey"}
+    
+    # Select next edge (for now, take first - could be based on outcome later)
+    next_edge = outgoing_edges[0]
+    
+    # Get next event
+    next_event = next(
+        (e for e in session.narrative_graph.events if e.id == next_edge.to_event_id),
+        None
+    )
+    
+    if not next_event:
+        raise HTTPException(status_code=404, detail="Next event not found in graph")
+    
+    print(f"\n🎬 Player {player.name} progressing: {current_event.name} → {next_event.name}")
+    
+    # UNIVERSAL RULE: ALWAYS GENERATE TRANSITION FIRST
+    print(f"   Generating transition scene...")
+    transition_scene, trans_prompt, trans_response = await ai_dm.generate_transition_scene(
+        edge=next_edge,
+        from_event=current_event,
+        to_event=next_event,
+        world=session.world,
+        players=session.players,
+        previous_scene=current_scene
+    )
+    
+    session.scenes.append(transition_scene)
+    
+    # Track transition
+    session.add_event(
+        event_type="transition_scene_generated",
+        actor_id=player.id,
+        data={
+            "from_event": current_event.id,
+            "to_event": next_event.id,
+            "scene_id": transition_scene.scene_id
+        },
+        participating_players=[p.id for p in session.players],
+        scene_type="transition_scene",
+        llm_request=trans_prompt[:10000],
+        llm_response=trans_response[:20000],
+        llm_metadata={"model": "gemini-2.5-flash", "operation": "transition_scene"}
+    )
+    
+    # CHECK SYNC POINT
+    sync_required = len(next_event.participating_players) > 1
+    
+    print(f"   Next event requires {len(next_event.participating_players)} players")
+    print(f"   Sync required: {sync_required}")
+    
+    if sync_required:
+        # Check which players have reached this point
+        ready_players = [
+            p for p in session.players
+            if next_event.id in p.event_progression or p.current_event_id == next_event.id
+        ]
+        
+        all_required_ready = all(
+            p_id in [p.id for p in ready_players]
+            for p_id in next_event.participating_players
+        )
+        
+        print(f"   Ready players: {len(ready_players)}/{len(next_event.participating_players)}")
+        
+        if not all_required_ready:
+            # WAITING ROOM STATE
+            waiting_for = [
+                p.name for p in session.players
+                if p.id in next_event.participating_players and p.id not in [rp.id for rp in ready_players]
+            ]
+            
+            print(f"   ⏳ Waiting for: {', '.join(waiting_for)}")
+            
+            # Update player's progression
+            player.event_progression.append(current_event.id)
+            await session_manager.update_session(session)
+            
+            # Send waiting room message
+            await manager.send_personal_message(
+                {
+                    "type": "waiting_room",
+                    "waiting_for": waiting_for,
+                    "transition_scene": {
+                        "scene_id": transition_scene.scene_id,
+                        "title": transition_scene.title,
+                        "description": transition_scene.description
+                    },
+                    "next_event_name": next_event.name
+                },
+                session_id,
+                player_id
+            )
+            
+            return {"status": "waiting", "waiting_for": waiting_for}
+        
+        # ALL READY - Generate sync scene for all participating players
+        print(f"   ✅ All players ready! Generating sync scene...")
+        
+        sync_players = [p for p in session.players if p.id in next_event.participating_players]
+        
+        sync_scene, sync_prompt, sync_response = await ai_dm.generate_scene_from_narrative_event(
+            narrative_event=next_event,
+            world=session.world,
+            character_narrative_web=session.character_narrative_web,
+            players=sync_players,
+            scene_number=len(session.scenes) + 1,
+            previous_scenes=session.scenes
+        )
+        
+        session.scenes.append(sync_scene)
+        session.current_scene = sync_scene
+        
+        # Update all participating players
+        for p in sync_players:
+            p.current_event_id = next_event.id
+            p.event_progression.append(current_event.id)
+        
+        # Track scene generation
+        session.add_event(
+            event_type="sync_scene_generated",
+            actor_id="system",
+            data={
+                "scene_id": sync_scene.scene_id,
+                "event_id": next_event.id,
+                "scene_title": sync_scene.title
+            },
+            participating_players=[p.id for p in sync_players],
+            scene_type="main_event",
+            llm_request=sync_prompt[:10000],
+            llm_response=sync_response[:20000],
+            llm_metadata={"model": "gemini-2.5-flash", "operation": "sync_scene"}
+        )
+        
+        await session_manager.update_session(session)
+        
+        # Broadcast to all participating players
+        await manager.broadcast_to_session(
+            {
+                "type": "sync_scene_start",
+                "scene": {
+                    "scene_id": sync_scene.scene_id,
+                    "scene_number": sync_scene.scene_number,
+                    "title": sync_scene.title,
+                    "description": sync_scene.description,
+                    "objective": {
+                        "description": sync_scene.objective.description,
+                        "completed": sync_scene.objective.completed
+                    }
+                },
+                "event_name": next_event.name
+            },
+            session_id
+        )
+        
+        print(f"   ✅ Sync scene started for all players")
+        
+        return {"status": "sync_scene_started", "scene_id": sync_scene.scene_id}
+    
+    else:
+        # ASYNC OK - Generate scene for this player only
+        print(f"   ✅ Async event - generating scene for {player.name} only")
+        
+        async_scene, async_prompt, async_response = await ai_dm.generate_scene_from_narrative_event(
+            narrative_event=next_event,
+            world=session.world,
+            character_narrative_web=session.character_narrative_web,
+            players=[player],
+            scene_number=len(session.scenes) + 1,
+            previous_scenes=session.scenes
+        )
+        
+        session.scenes.append(async_scene)
+        
+        # Update this player only
+        player.current_event_id = next_event.id
+        player.event_progression.append(current_event.id)
+        
+        # Track scene generation
+        session.add_event(
+            event_type="async_scene_generated",
+            actor_id=player.id,
+            data={
+                "scene_id": async_scene.scene_id,
+                "event_id": next_event.id,
+                "scene_title": async_scene.title,
+                "player_name": player.name
+            },
+            participating_players=[player.id],
+            scene_type="main_event",
+            llm_request=async_prompt[:10000],
+            llm_response=async_response[:20000],
+            llm_metadata={"model": "gemini-2.5-flash", "operation": "async_scene"}
+        )
+        
+        await session_manager.update_session(session)
+        
+        # Send to this player only
+        await manager.send_personal_message(
+            {
+                "type": "async_scene",
+                "scene": {
+                    "scene_id": async_scene.scene_id,
+                    "scene_number": async_scene.scene_number,
+                    "title": async_scene.title,
+                    "description": async_scene.description,
+                    "objective": {
+                        "description": async_scene.objective.description,
+                        "completed": async_scene.objective.completed
+                    }
+                },
+                "event_name": next_event.name
+            },
+            session_id,
+            player_id
+        )
+        
+        print(f"   ✅ Async scene sent to {player.name}")
+        
+        return {"status": "async_scene_started", "scene_id": async_scene.scene_id}
 
 
 @app.post("/api/sessions/{session_id}/action")

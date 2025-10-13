@@ -16,6 +16,9 @@ import PromptInput from "@/components/PromptInput";
 import { NarrationPlayer } from "@/components/NarrationPlayer";
 import DebugPanel from "@/components/DebugPanel";
 import Toast from "@/components/Toast";
+import IntroSceneView from "@/components/IntroSceneView";
+import TransitionSceneView from "@/components/TransitionSceneView";
+import WaitingRoomView from "@/components/WaitingRoomView";
 import { Copy, Check, Loader2, Play } from "lucide-react";
 
 interface PageProps {
@@ -101,6 +104,15 @@ export default function GamePage({ params }: PageProps) {
   const [currentScene, setCurrentScene] = useState<Scene | null>(null);
   const [actionInput, setActionInput] = useState("");
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
+
+  // Character intro & async gameplay
+  const [introScene, setIntroScene] = useState<Scene | null>(null);
+  const [transitionScene, setTransitionScene] = useState<Scene | null>(null);
+  const [waitingRoom, setWaitingRoom] = useState<{
+    waitingFor: string[];
+    transitionScene?: Scene;
+    nextEventName: string;
+  } | null>(null);
 
   useEffect(() => {
     // Get player info from localStorage
@@ -336,6 +348,36 @@ export default function GamePage({ params }: PageProps) {
         console.log("Campaign completed", message);
         setGameStatus("campaign_completed");
         break;
+
+      case "intro_scene":
+        console.log("Intro scene received", message);
+        // Game is already active, just show the intro scene overlay
+        setIntroScene(message.scene as Scene);
+        break;
+
+      case "waiting_room":
+        console.log("Waiting room", message);
+        setWaitingRoom({
+          waitingFor: message.waiting_for as string[],
+          transitionScene: message.transition_scene as Scene | undefined,
+          nextEventName: message.next_event_name as string
+        });
+        break;
+
+      case "sync_scene_start":
+        console.log("Sync scene started", message);
+        setWaitingRoom(null);
+        setTransitionScene(null);
+        setCurrentScene(message.scene as Scene);
+        setGameStatus("active");
+        break;
+
+      case "async_scene":
+        console.log("Async scene started", message);
+        setTransitionScene(null);
+        setCurrentScene(message.scene as Scene);
+        setGameStatus("active");
+        break;
     }
   };
 
@@ -452,6 +494,25 @@ export default function GamePage({ params }: PageProps) {
     }
   };
 
+  const handleContinueIntro = async () => {
+    // Call progress endpoint to move from intro to transition/main event
+    try {
+      await fetch(`${getApiUrl()}/api/sessions/${sessionId}/player/${playerId}/progress`, {
+        method: "POST"
+      });
+      setIntroScene(null); // Clear intro scene, transition will be sent via WebSocket
+    } catch (error) {
+      console.error("Failed to progress from intro:", error);
+      alert("Failed to continue. Please try again.");
+    }
+  };
+
+  const handleTransitionReady = async () => {
+    // Just clear transition scene, player is ready for next event
+    setTransitionScene(null);
+    // The next scene will be delivered via WebSocket
+  };
+
   const handleNextScene = async () => {
     try {
       await fetch(`${getApiUrl()}/api/sessions/${sessionId}/next_scene`, {
@@ -477,6 +538,10 @@ export default function GamePage({ params }: PageProps) {
   };
 
   const isHost = playerId === hostId;
+  
+  // Get current player's character name
+  const currentPlayer = players.find(p => p.id === playerId);
+  const characterName = currentPlayer?.character?.name || "Your Character";
 
   return (
     <div 
@@ -488,6 +553,32 @@ export default function GamePage({ params }: PageProps) {
         backgroundAttachment: 'fixed'
       } : undefined}
     >
+      {/* Character Intro Scene Overlay */}
+      {introScene && (
+        <IntroSceneView
+          scene={introScene}
+          characterName={characterName}
+          onContinue={handleContinueIntro}
+        />
+      )}
+
+      {/* Transition Scene Overlay */}
+      {transitionScene && !waitingRoom && (
+        <TransitionSceneView
+          scene={transitionScene}
+          onReady={handleTransitionReady}
+        />
+      )}
+
+      {/* Waiting Room Overlay */}
+      {waitingRoom && (
+        <WaitingRoomView
+          waitingFor={waitingRoom.waitingFor}
+          transitionScene={waitingRoom.transitionScene}
+          nextEventName={waitingRoom.nextEventName}
+        />
+      )}
+
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="bg-gray-800 rounded-lg p-6 mb-6 shadow-lg">
