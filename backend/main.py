@@ -485,10 +485,7 @@ async def generate_world(session_id: str, request: GenerateWorldRequest, backgro
         session_id
     )
 
-    # Start background task to generate avatars for each character
     background_tasks.add_task(generate_character_avatars, session_id, characters)
-    
-    # Start background task to generate scene background
     background_tasks.add_task(generate_scene_background_task, session_id, world.content)
     
     return {"status": "world_generated", "num_characters": len(characters), "characters": characters}
@@ -589,7 +586,7 @@ async def lock_character_selections(session_id: str):
 
 @app.post("/api/sessions/{session_id}/start")
 async def start_campaign(session_id: str):
-    """Generate campaign using 3-stage narrative process and start first scene (host only)"""
+    """Generate campaign and start first scene (host only)"""
     session = await session_manager.get_session(session_id)
     
     if not session:
@@ -597,6 +594,9 @@ async def start_campaign(session_id: str):
     
     if session.status != "ready":
         raise HTTPException(status_code=400, detail="Not all players are ready")
+
+    if session.world is None:
+        raise HTTPException(status_code=400, detail="World not generated!")
     
     selected_characters = [p.character for p in session.players if p.character]
     print(f"\n🎭 Starting 3-stage campaign generation")
@@ -1164,79 +1164,6 @@ async def get_debug_info(session_id: str):
     }
     
     return debug_info
-
-
-# Remove turn-based gameplay for now
-# @app.post("/api/sessions/{session_id}/submit")
-# async def submit_response(session_id: str, response: PlayerResponse):
-    """Submit a player's response"""
-    session = session_manager.get_session(session_id)
-    
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
-    
-    if session.status != "active":
-        raise HTTPException(status_code=400, detail="Game not active")
-    
-    # Get current turn
-    current_turn = session.game_history[-1]
-    
-    # Store player response
-    current_turn.player_responses[response.player_id] = response.response
-    
-    # Update player status
-    player = session.get_player(response.player_id)
-    if player:
-        player.status = PlayerStatus.SUBMITTED
-    
-    session_manager.update_session(session)
-    
-    # Notify all players
-    await manager.broadcast_to_session(
-        {
-            "type": "player_submitted",
-            "player_id": response.player_id,
-            "submitted_count": len(current_turn.player_responses),
-            "total_players": len(session.players)
-        },
-        session_id
-    )
-    
-    # Check if all players have submitted
-    if session.all_players_submitted():
-        # Generate next turn with AI
-        next_turn = ai_dm.process_turn(
-            session.game_history,
-            current_turn.player_responses
-        )
-        
-        session.game_history.append(next_turn)
-        session.current_turn += 1
-        
-        # Reset player statuses
-        for player in session.players:
-            player.status = PlayerStatus.ACTIVE
-        
-        session_manager.update_session(session)
-        
-        # Broadcast next turn to all players
-        await manager.broadcast_to_session(
-            {
-                "type": "next_turn",
-                "turn": {
-                    "turn_number": next_turn.turn_number,
-                    "narration": next_turn.narration,
-                    "prompt": {
-                        "type": next_turn.prompt.type,
-                        "question": next_turn.prompt.question,
-                        "options": next_turn.prompt.options
-                    }
-                }
-            },
-            session_id
-        )
-    
-    return {"status": "submitted"}
 
 
 @app.websocket("/ws/{session_id}/{player_id}")

@@ -1,8 +1,7 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Literal, Dict, Any, Union
+from typing import Optional, Literal, Any
 from datetime import datetime
 from enum import Enum
-import json
 
 
 class PlayerStatus(str, Enum):
@@ -18,8 +17,9 @@ class Character(BaseModel):
     id: str
     name: str
     description: str
-    attributes: Dict[str, Any] = {}  # Flexible character attributes
+    attributes: dict[str, Any] = {}  # Flexible character attributes
     backstory: str = ""
+    detailed_description: str = ""
 
 
 class PlayerStats(BaseModel):
@@ -28,8 +28,8 @@ class PlayerStats(BaseModel):
     max_health: int = 100
     experience: int = 0
     level: int = 1
-    inventory: List[str] = []  # Items acquired during gameplay
-    status_effects: List[str] = []  # Buffs/debuffs
+    inventory: list[str] = []  # Items acquired during gameplay
+    status_effects: list[str] = []  # Buffs/debuffs
     notes: str = ""  # Player's personal notes
     
 
@@ -50,7 +50,7 @@ class PromptType(str, Enum):
 class Prompt(BaseModel):
     type: PromptType
     question: str
-    options: Optional[List[str]] = None  # For MCQ
+    options: Optional[list[str]] = None  # For MCQ
     max_length: int = 200  # For text input
 
 
@@ -72,7 +72,7 @@ class SceneObjective(BaseModel):
     """What players need to accomplish in a scene"""
     description: str
     completed: bool = False
-    success_conditions: List[str] = []
+    success_conditions: list[str] = []
 
 
 class PlayerAction(BaseModel):
@@ -83,7 +83,7 @@ class PlayerAction(BaseModel):
     action_text: str  # What the player wants to do
     timestamp: datetime = Field(default_factory=datetime.now)
     dm_response: Optional[str] = None  # DM's narration of the outcome
-    stat_changes: Dict[str, Any] = {}  # HP changes, items gained, etc.
+    stat_changes: dict[str, Any] = {}  # HP changes, items gained, etc.
 
 
 class Scene(BaseModel):
@@ -93,8 +93,8 @@ class Scene(BaseModel):
     title: str
     description: str  # Initial scene setting
     objective: SceneObjective
-    participating_players: List[str] = []  # Player IDs involved in this scene
-    actions: List[PlayerAction] = []  # All actions taken in this scene
+    participating_players: list[str] = []  # Player IDs involved in this scene
+    actions: list[PlayerAction] = []  # All actions taken in this scene
     current_turn_player: Optional[str] = None  # Which player's turn it is
     status: Literal["active", "completed"] = "active"
     created_at: datetime = Field(default_factory=datetime.now)
@@ -112,25 +112,25 @@ class GameEvent(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.now)
     event_type: str  # e.g., "session_created", "player_joined", "world_generated", "character_selected", etc.
     actor_id: Optional[str] = None  # Player or system that triggered the event
-    data: Dict[str, Any] = {}  # Event-specific data
+    data: dict[str, Any] = {}  # Event-specific data
     
     # For LLM interactions
     llm_request: Optional[str] = None  # User input or prompt sent to LLM
     llm_response: Optional[str] = None  # Response from LLM
-    llm_metadata: Dict[str, Any] = {}  # Model, tokens, etc.
+    llm_metadata: dict[str, Any] = {}  # Model, tokens, etc.
 
 
 class GameSession(BaseModel):
     id: str
     host_id: str
-    players: List[Player] = []
+    players: list[Player] = []
     current_turn: int = 0
-    game_history: List[GameTurn] = []
+    game_history: list[GameTurn] = []
     status: Literal["waiting", "world_generated", "character_selection", "ready", "active", "completed"] = "waiting"
     created_at: datetime = Field(default_factory=datetime.now)
     max_players: int = 6
     world: Optional[World] = None  # Generated world
-    available_characters: List[Character] = []  # Characters generated for players
+    available_characters: list[Character] = []  # Characters generated for players
     
     # Multi-stage narrative generation
     character_narrative_web: Optional[str] = None  # Step 1: Interweaved PC arcs
@@ -138,13 +138,13 @@ class GameSession(BaseModel):
     narrative_graph: Optional["NarrativeGraph"] = None  # Step 3: Complete narrative graph (forward reference)
     
     # Scene-based gameplay
-    scenes: List[Scene] = []  # All scenes in the game
+    scenes: list[Scene] = []  # All scenes in the game
     current_scene: Optional[Scene] = None  # Active scene
     current_narrative_event_id: Optional[str] = None  # Current node in narrative graph
     campaign_progress: int = 0  # % of campaign completed
     
     # Event tracking for full game replay
-    events: List[GameEvent] = []  # Complete chronological event log
+    events: list[GameEvent] = []  # Complete chronological event log
     last_updated: datetime = Field(default_factory=datetime.now)
     
     def add_player(self, player: Player) -> bool:
@@ -172,8 +172,8 @@ class GameSession(BaseModel):
         return any(p.character and p.character.id == character_id for p in self.players)
     
     def add_event(self, event_type: str, actor_id: Optional[str] = None, 
-                  data: Dict[str, Any] = None, llm_request: Optional[str] = None,
-                  llm_response: Optional[str] = None, llm_metadata: Dict[str, Any] = None) -> GameEvent:
+                  data: dict[str, Any] = None, llm_request: Optional[str] = None,
+                  llm_response: Optional[str] = None, llm_metadata: dict[str, Any] = None) -> GameEvent:
         """Add an event to the session history"""
         import uuid
         event = GameEvent(
@@ -210,11 +210,11 @@ class PlayerResponse(BaseModel):
 class SessionResponse(BaseModel):
     session_id: str
     host_id: str
-    players: List[Player]
+    players: list[Player]
     status: str
     current_turn: int
     world: Optional[World] = None
-    available_characters: List[Character] = []
+    available_characters: list[Character] = []
     character_narrative_web: Optional[str] = None
     campaign: Optional[str] = None
 
@@ -251,7 +251,7 @@ class GameHistoryResponse(BaseModel):
     created_at: str
     completed_at: Optional[str]
     participant_count: int
-    participants: List[Dict[str, Any]]
+    participants: list[dict[str, Any]]
 
 
 class PlayerActionRequest(BaseModel):
@@ -278,31 +278,31 @@ class NarrativeEvent(BaseModel):
     type: Literal["event", "milestone", "choice_point", "climax"] = "event"
     id: str = Field(..., description="Unique event ID, format 'EV<number>' (e.g., 'EV1').")
     name: str = Field(..., description="Short evocative title for the event (3–6 words).")
-    success_outcomes: List[str] = Field(..., description="1–3 distinct success outcomes and their immediate narrative effect.")
-    failure_outcomes: List[str] = Field(..., description="1–3 distinct failure outcomes and their immediate narrative effect.")
+    success_outcomes: list[str] = Field(..., description="1–3 distinct success outcomes and their immediate narrative effect.")
+    failure_outcomes: list[str] = Field(..., description="1–3 distinct failure outcomes and their immediate narrative effect.")
     narrative_purpose: str = Field(..., description="Why this event exists: reveal, escalate, test, redirect, etc.")
     world_context: str = Field(..., description="One- or two-sentence world/faction context that spawned this event.")
     pc_relevance: str = Field(..., description="Which PC arcs this event affects and how.")
     scene_setup: str = Field(..., description="Sensory setup: where, when, who is present, and immediate stakes (2–4 sentences).")
     key_conflict: str = Field(..., description="Central dilemma or decision the party faces in this scene.")
-    possible_approaches: List[str] = Field(..., description="2–5 likely player approaches (combat, stealth, diplomacy, trick, ritual).")
-    side_effects: Optional[List[str]] = Field(None, description="Small ripple effects that may influence but not break future events.")
-    improv_hooks: Optional[List[str]] = Field(None, description="DM improv hooks if players go off-script (1–3 short items).")
-    npc_roles: Optional[List[str]] = Field(None, description="Short list of major NPCs and one-line agendas.")
+    possible_approaches: list[str] = Field(..., description="2–5 likely player approaches (combat, stealth, diplomacy, trick, ritual).")
+    side_effects: Optional[list[str]] = Field(None, description="Small ripple effects that may influence but not break future events.")
+    improv_hooks: Optional[list[str]] = Field(None, description="DM improv hooks if players go off-script (1–3 short items).")
+    npc_roles: Optional[list[str]] = Field(None, description="Short list of major NPCs and one-line agendas.")
     thematic_resonance: Optional[str] = Field(None, description="Theme or moral question explored by this event.")
     time_pressure: Optional[str] = Field(None, description="If present, the time constraint in play (e.g., 'urgent: 3 rounds').")
     tactical_layer: Optional[str] = Field(None, description="Primary gameplay mode: 'combat', 'social', 'exploration', 'puzzle', 'resource farming'.")
-    meta: Optional[Dict[str, Any]] = Field(None, description="Additional metadata for the event; Feel free to add any additional fields as needed.")
+    meta: Optional[dict[str, Any]] = Field(None, description="Additional metadata for the event; Feel free to add any additional fields as needed.")
 
 
 class NarrativeGraph(BaseModel):
     """Complete campaign narrative graph"""
     title: str = Field(..., description="Campaign title.")
     description: str = Field(..., description="Short campaign synopsis (2–4 sentences).")
-    main_themes: List[str] = Field(..., description="3–6 keywords for core themes.")
+    main_themes: list[str] = Field(..., description="3–6 keywords for core themes.")
     starting_event_id: str = Field(..., description="ID of the starting event (must be one of the events).")
-    events: List[NarrativeEvent] = Field(..., description="List of events.")
-    edges: List[NarrativeEdge] = Field(..., description="List of edges. Every edge must be referenced by at least one event.")
+    events: list[NarrativeEvent] = Field(..., description="List of events.")
+    edges: list[NarrativeEdge] = Field(..., description="List of edges. Every edge must be referenced by at least one event.")
     current_world_situation: Optional[str] = Field(None, description="Brief description of the world state at campaign start.")
     core_antagonist: Optional[str] = Field(None, description="The main antagonist or looming threat.")
     final_goal: Optional[str] = Field(None, description="What success or failure means for the campaign climax.")

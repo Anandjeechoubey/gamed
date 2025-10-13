@@ -2,7 +2,6 @@ import os
 import json
 import uuid
 from typing import Dict, List, Tuple, Any
-from datetime import datetime
 from google import genai
 from google.genai.types import GenerateContentConfig
 from models import GameTurn,Character, World, Prompt, PromptType, Scene, SceneObjective, Player, PlayerAction, NarrativeGraph, NarrativeEvent, NarrativeEdge
@@ -29,19 +28,11 @@ class AIDungeonMaster:
         self.model_name = "gemini-2.5-flash"
         
         # Load instruction prompts
-        self.world_instruction = self._load_instruction("generate_world.md")
+        self.world_instruction = self._load_instruction("generate_world2.md")
         self.character_narrative_web_instruction = self._load_instruction("generate_character_narrative_web.md")
         self.campaign_narrative_web_instruction = self._load_instruction("generate_campaign_narrative_web.md")
         self.campaign_instruction = self._load_instruction("campaign.md")
         
-        self.system_prompt = """You are a Game Master for a multiplayer RPG. Your role is to:
-1. Create engaging narratives based on the world setting
-2. Generate immersive story content that respects the world lore
-3. Integrate character backstories meaningfully into the narrative
-
-Keep descriptions vivid and concise. Make the world feel alive and mysterious.
-"""
-    
     def _load_instruction(self, filename: str) -> str:
         """Load instruction file content"""
         instruction_path = os.path.join(os.path.dirname(__file__), "..", "instruction", filename)
@@ -51,52 +42,6 @@ Keep descriptions vivid and concise. Make the world feel alive and mysterious.
         except FileNotFoundError:
             print(f"Warning: Instruction file {filename} not found")
             return ""
-    
-    async def start_game(self) -> GameTurn:
-        """Generate the initial game introduction"""
-        prompt = f"""{self.system_prompt}
-
-Generate the opening scene for a new D&D adventure. Set the scene, introduce the setting, 
-and give players their first choice. Return ONLY valid JSON."""
-        
-        try:
-            response = await self.client.aio.models.generate_content(
-                model=self.model_name,
-                contents=prompt
-            )
-            return self._parse_response(response.text, turn_number=1)
-        except Exception as e:
-            print(f"Error starting game: {e}")
-            return self._get_fallback_start()
-    
-    async def process_turn(
-        self, 
-        game_history: List[GameTurn], 
-        player_responses: Dict[str, str]
-    ) -> GameTurn:
-        """Process player responses and generate next turn"""
-        
-        # Build context from game history
-        context = self._build_context(game_history, player_responses)
-        
-        prompt = f"""{self.system_prompt}
-
-Game context:
-{context}
-
-Based on the players' responses, continue the story. Generate the next scene and prompt.
-Return ONLY valid JSON."""
-        
-        try:
-            response = await self.client.aio.models.generate_content(
-                model=self.model_name,
-                contents=prompt
-            )
-            turn_number = len(game_history) + 1
-            return self._parse_response(response.text, turn_number)
-        except Exception as e:
-            print(f"Error processing turn: {e}")
-            return self._get_fallback_turn(len(game_history) + 1)
     
     def _parse_response(self, response_text: str, turn_number: int) -> GameTurn:
         """Parse AI response into GameTurn object"""
@@ -211,7 +156,7 @@ Generate a complete world document following the instruction format above.
                 model=self.model_name,
                 contents=prompt
             )
-            world_content = response.text
+            world_content = response.text or ""
             return World(content=world_content), prompt, world_content
         except Exception as e:
             print(f"Error generating world: {e}")
@@ -220,39 +165,50 @@ Generate a complete world document following the instruction format above.
     
     async def generate_characters(self, num_players: int, world: World) -> List[Character]:
         """Generate characters based on the number of players and the world"""
-        prompt = f"""Based on the following world:
+        prompt = f"""
+        You are an expert world-builder and narrative designer. Your task is to generate {num_players} unique and diverse characters that are deeply integrated into the provided world and its current storyline.
+         
+        ### CONTEXT ###
 
-{world.content[:2000]}...
+        <|WORLD_START|>
+        {world.content}
+        <|WORLD_END|>
+        
+        ### INSTRUCTIONS ###
 
-Generate {num_players} unique and diverse characters suitable for this world. Each character should have:
-- A unique name
-- A compelling description (2-3 sentences)
-- Key attributes (skills, abilities, etc.)
-- A brief backstory (1-2 sentences)
+        Based on ALL the context provided above, generate {num_players} characters. Each character MUST adhere to the following five constraints to ensure deep narrative integration:
+        
+        1.  **Connection to Storyline:** The character's backstory or a recent significant life event MUST be directly caused by or connected to one of the `key_events` from the `current_storyline`. This makes them immediately relevant to the unfolding plot.
+        2.  **Cultural Grounding:** The character's core motivation or personal weakness MUST be a direct reflection of a specific cultural value, social norm, or historical trauma described in the `world`. This grounds their personality in the world's lore.
+        3.  **Factional Relationship:** The character MUST have a clearly defined, non-neutral relationship (e.g., loyal member, bitter rival, recent exile, targeted victim, secret informant) with one of the `active_factions`. State this relationship explicitly in the description or backstory. This establishes their place in the world's social and political web.
+        4.  **Rule Consistency:** The character's listed attributes, skills, and abilities MUST be consistent with the established laws of magic, technology, and physics in the `world`. If a skill is unusual, briefly explain its origin within the world's rules. This ensures plausibility.
+        5.  **Geographical Anchor:** The character's place of origin or current residence mentioned in their backstory MUST be a location described in the `world`, and their description should reflect the geography or environment of that place. This connects them physically to the world.
 
-Return ONLY valid JSON in this exact format:
-{{
-    "characters": [
+        Return ONLY valid JSON in this exact format:
         {{
-            "name": "Character Name",
-            "description": "Character description",
-            "attributes": {{
-                "class": "Warrior/Mage/Rogue/etc",
-                "specialty": "What they excel at",
-                "weakness": "Their weakness"
-            }},
-            "backstory": "Brief backstory"
+            "characters": [
+                {{
+                    "detailed_description": "Very detailed description about the character, contextualizing their existence in the world and current storyline",
+                    "name": "Character Name",
+                    "description": "Character description",
+                    "attributes": {{
+                        "class": "Warrior/Mage/Rogue/etc",
+                        "specialty": "What they excel at",
+                        "weakness": "Their weakness"
+                    }},
+                    "backstory": "Brief backstory"
+                }}
+            ]
         }}
-    ]
-}}
-"""
+        """
         
         try:
             response = await self.client.aio.models.generate_content(
                 model=self.model_name,
                 contents=prompt
             )
-            data = self._parse_json_response(response.text)
+            data = self._parse_json_response(response.text or "")
+            print(f"Character generation output:\n\n{data}")
             
             characters = []
             for char_data in data.get("characters", []):
@@ -261,7 +217,8 @@ Return ONLY valid JSON in this exact format:
                     name=char_data["name"],
                     description=char_data["description"],
                     attributes=char_data.get("attributes", {}),
-                    backstory=char_data.get("backstory", "")
+                    backstory=char_data.get("backstory", ""),
+                    detailed_description=char_data.get("detailed_description", "")
                 )
                 characters.append(character)
             
@@ -539,7 +496,8 @@ Based on the world and characters above, generate a complete campaign following 
                 name=char_data["name"],
                 description=char_data["description"],
                 attributes=char_data["attributes"],
-                backstory=char_data["backstory"]
+                backstory=char_data["backstory"],
+                detailed_description=""
             ))
         
         return characters
