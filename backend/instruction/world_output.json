@@ -1,0 +1,1686 @@
+{
+  "world_description": {
+    "layer_1_pillars_of_creation": {
+      "world_name": {
+        "primary": "string",
+        "etymology": "string - breakdown of linguistic components from proto-lexicon",
+        "historical_forms": [
+          "list of previous names showing linguistic drift"
+        ]
+      },
+      "tagline": "string - one sentence core experience",
+      "central_conceit": {
+        "paradox_statement": "string - the fundamental 'what if' as inherent tension",
+        "paradox_components": {
+          "thesis": "string - the first contradictory element",
+          "antithesis": "string - the opposing contradictory element",
+          "synthesis_impossibility": "string - why resolution is impossible"
+        },
+        "generative_questions": [
+          "list of questions this paradox raises"
+        ]
+      },
+      "core_themes": [
+        {
+          "theme_name": "string",
+          "manifestation": "string - how this theme appears in world mechanics",
+          "character_journey_relation": "string - how this drives inner character arcs"
+        }
+      ],
+      "genre_mix": {
+        "primary": "string",
+        "secondary": [
+          "list"
+        ],
+        "tone_implications": "string - what this mix means for world feel"
+      },
+      "cosmic_laws": [
+        {
+          "law_name": "string",
+          "law_statement": "string - the unbreakable rule",
+          "mechanical_function": "string - exactly how this operates",
+          "limitations": [
+            "list of what this law cannot do or prevent"
+          ],
+          "costs": [
+            "list of prices paid for using/triggering this law"
+          ],
+          "thematic_metaphor": "string - what real concept this represents",
+          "edge_cases": [
+            "list of unusual boundary conditions"
+          ]
+        }
+      ],
+      "core_systemic_tensions": [
+        {
+          "tension_name": "string - Force A vs Force B",
+          "description": "string - nature of the opposition",
+          "associated_stocks": [
+            {
+              "stock_name": "string - quantifiable variable name",
+              "current_value": "number or descriptive state",
+              "unit_of_measurement": "string",
+              "minimum_threshold": "number - point of critical failure",
+              "maximum_threshold": "number - point of critical overflow",
+              "historical_range": {
+                "ancient_era_value": "number",
+                "recent_past_value": "number",
+                "trajectory": "increasing/decreasing/oscillating"
+              },
+              "tangible_effects_at_levels": {
+                "low": "string - what happens when stock is depleted",
+                "medium": "string - normal state effects",
+                "high": "string - what happens at saturation"
+              }
+            }
+          ],
+          "related_flows": [
+            {
+              "flow_name": "string - process name",
+              "type": "reinforcing/balancing",
+              "source_stocks": [
+                "list of stocks this draws from"
+              ],
+              "target_stocks": [
+                "list of stocks this feeds into"
+              ],
+              "rate_formula": "string - logic determining flow speed",
+              "rate_modifiers": [
+                {
+                  "modifier_name": "string",
+                  "effect": "multiplier/additive/conditional",
+                  "value": "number or formula"
+                }
+              ],
+              "side_effects": [
+                "list of unintended stock changes"
+              ],
+              "controllable_by": [
+                "list of faction names that can influence this"
+              ]
+            }
+          ],
+          "archetype_pattern": "string - systems archetype name (e.g., 'Tragedy of the Commons', 'Fixes that Fail')",
+          "equilibrium_possibility": "boolean - can this tension ever stabilize?"
+        }
+      ],
+      "tone_and_mood": {
+        "primary_atmosphere": "string",
+        "emotional_palette": [
+          "list of dominant emotions the world evokes"
+        ],
+        "sensory_signatures": {
+          "visual": "string - characteristic colors/lighting",
+          "auditory": "string - characteristic sounds",
+        }
+      },
+      "causal_history": {
+        "origin_myth": {
+          "event_description": "string",
+          "cosmic_law_manifestation": "string - which law(s) caused this",
+          "initial_stock_states": [
+            {
+              "stock_name": "string - name of the associated stock",
+              "stock_value": "string - initial value"
+            }
+          ],
+          "first_paradox_emergence": "string - reason for first appearance of core tension"
+        },
+        "key_historical_turning_points": [
+          {
+            "era_name": "string",
+            "event": "string - description",
+            "trigger": "string - what stock/flow threshold caused this",
+            "stock_changes": [
+              {
+                "stock_name": "string",
+                "change_magnitude": "number or percentage",
+                "change_direction": "increase/decrease"
+              }
+            ],
+            "world_state_before": "string - description",
+            "world_state_after": "string - description",
+            "irreversible_consequences": [
+              "list of strings"
+            ]
+          }
+        ],
+        "current_era": {
+          "era_name": "string",
+          "defining_characteristic": "string - description",
+          "current_stock_snapshot": [
+            {
+              "stock_name": "string",
+              "stock_value": "string - value (should lie within the associated range)"
+            }
+          ],
+          "dominant_feedback_loop": "string - which system pattern is most active",
+          "stability_assessment": "string - stable/ascending/descending/chaotic"
+        }
+      },
+      "proto_lexicon": {
+        "description": "string - linguistic philosophy of the world",
+        "core_morphemes": [
+          {
+            "morpheme": "string",
+            "meaning": "string",
+            "phonetic_notes": "string - how it sounds",
+            "semantic_field": "string - related concepts",
+            "positive_negative_neutral": "string"
+          }
+        ],
+        "naming_rules": {
+          "compound_patterns": [
+            "list of valid morpheme combination rules"
+          ],
+          "phonological_constraints": [
+            "list of sound rules"
+          ],
+          "historical_drift_patterns": [
+            "list of common shortenings/alterations"
+          ]
+        }
+      }
+    },
+    "layer_2_world_shape": {
+      "world_type": {
+        "structure": "string - physical arrangement",
+        "cosmic_law_reason": "string - why the world has this shape due to Layer 1 laws",
+        "scale_implications": {
+          "travel_time_between_regions": "string - typical journey duration",
+          "isolation_vs_connectivity": "string - how easy is long-distance interaction"
+        }
+      },
+      "geomythic_origin": {
+        "event_name": "string",
+        "event_description": "string - what happened",
+        "cosmic_law_at_scale": "string - which law manifested and how",
+        "stock_involvement": [
+          {
+            "stock_name": "string",
+            "value_during_event": "number - critical threshold reached",
+            "consequence": "string - physical result"
+          }
+        ],
+        "permanent_scars": [
+          "list of lasting geographical features created"
+        ]
+      },
+      "regions": [
+        {
+          "name": {
+            "current": "string",
+            "etymology": "string - morpheme breakdown",
+            "historical_names": [
+              "list of string, latest to oldest... demonstrationg linguistic shift"
+            ]
+          },
+          "terrain_and_climate": {
+            "primary_biome": "string",
+            "climate_type": "string",
+            "unusual_characteristics": "string",
+            "geomythic_causation": "string - why it's this way due to Layer 1"
+          },
+          "defining_geomythic_feature": {
+            "feature_name": "string",
+            "physical_description": "string",
+            "origin_event": "string - specific historical moment that created it",
+            "cosmic_law_signature": "string - visible evidence of which law shaped it",
+            "current_state": "string - is it stable/growing/fading",
+            "accessibility": "string - can people safely approach it",
+            "local_effects": [
+              "list of ongoing influences on nearby area"
+            ]
+          },
+          "resource_stocks": [
+            {
+              "stock_name": "string",
+              "resource_type": "raw_material/energy/abstract_concept",
+              "physical_form": "string - what it looks like",
+              "extraction_method": "string - how it's harvested",
+              "current_abundance": "number or state",
+              "depletion_rate": "number - current flow out",
+              "regeneration_rate": "number - current flow in",
+              "regeneration_mechanism": "string - what replenishes it",
+              "connected_to_global_stock": "string - which Layer 1 stock this feeds",
+              "extraction_side_effects": [
+                "list of consequences of harvesting"
+              ],
+              "controlled_by_faction": "string or null",
+              "black_market_value": "string - relative worth",
+              "unique_properties": [
+                "list of special characteristics"
+              ],
+              "artifact_applications": [
+                "list of what can be crafted from this"
+              ]
+            }
+          ],
+          "local_problem": {
+            "description": "string - current crisis",
+            "root_cause_stock": "string - which stock imbalance causes this",
+            "affected_population": "string - who suffers",
+            "attempted_solutions": [
+              "list of failed interventions"
+            ],
+            "escalation_trajectory": "string - what happens if unresolved"
+          },
+          "mood_and_atmosphere": {
+            "emotional_tone": "string",
+            "characteristic_sensory_details": "string",
+            "first_impression": "string - what travelers immediately notice"
+          },
+          "strategic_importance": {
+            "military_value": "string - why factions fight for this",
+            "economic_value": "string - resource importance",
+            "symbolic_value": "string - cultural or religious significance"
+          }
+        }
+      ],
+      "major_landmarks": [
+        {
+          "name": {
+            "current": "string",
+            "etymology": "string"
+          },
+          "location": "string - which region",
+          "landmark_type": "natural/constructed/hybrid",
+          "physical_description": "string - detailed appearance",
+          "scale": "string - size comparison",
+          "origin": {
+            "creating_event": "string - specific event from causal history",
+            "cosmic_law_involved": "string",
+            "responsible_entity": "string - person/faction/god who made it",
+            "purpose_when_created": "string - original function"
+          },
+          "current_state": {
+            "condition": "pristine/decaying/transformed/destroyed_but_lingering",
+            "current_function": "string - what it's used for now",
+            "accessibility": "string - who can enter",
+            "hazards": [
+              "list of dangers"
+            ]
+          },
+          "systemic_role": {
+            "associated_stocks": [
+              "list of stocks it affects"
+            ],
+            "flow_contribution": "string - is it a source/sink/transformer of any flow",
+            "influence_radius": "string - how far its effects reach"
+          },
+          "secrets": [
+            "list of hidden truths about this place"
+          ],
+          "adventure_potential": "string - why players would go here",
+          "unique_phenomenon": "string - impossible thing that happens here"
+        }
+      ],
+      "other_planes_dimensions": [
+        {
+          "name": {
+            "current": "string",
+            "etymology": "string"
+          },
+          "plane_type": "parallel_reality/elemental_realm/conceptual_space/afterlife",
+          "physical_laws": {
+            "differences_from_material": [
+              "list of rule changes"
+            ],
+            "dominant_cosmic_law": "string - which Layer 1 law is strongest here",
+            "survivability": "string - can mortals exist here"
+          },
+          "systemic_role": {
+            "stock_relationship": "string - which global stock this is source/sink for",
+            "flow_into_material": "string - what leaks through",
+            "flow_out_of_material": "string - what drains here",
+            "feedback_loop_type": "reinforcing/balancing"
+          },
+          "access_points": [
+            {
+              "location": "string - where in material world",
+              "access_method": "string - how to open crossing",
+              "stability": "permanent/periodic/random/deteriorating",
+              "guarded_by": "string or null"
+            }
+          ],
+          "inhabitants": [
+            "list of native species/entities"
+          ],
+          "strategic_importance": "string - why factions care about this plane",
+          "catastrophic_scenario": "string - what disaster if connection fails/overflows"
+        }
+      ]
+    },
+    "layer_3_power_web": {
+      "factions": [
+        {
+          "identity": {
+            "name": {
+              "formal": "string",
+              "etymology": "string",
+              "colloquial": "string - what common folk call them"
+            },
+            "type": "string - governmental structure",
+            "founding_date": "string - era and circumstances",
+            "founder": "string - person or event that created faction",
+            "symbol": {
+              "description": "string - visual appearance",
+              "symbolism": "string - what it represents",
+              "display_context": "string - where/how used"
+            }
+          },
+          "systemic_goal": {
+            "target_stock": "string - which global or regional stock they want to control",
+            "desired_state": "string or number - ideal value for that stock",
+            "philosophical_justification": "string - why they believe this is right",
+            "ultimate_vision": "string - end state of world if they succeed",
+            "opposition_to_paradox": "string - how their goal relates to central paradox"
+          },
+          "methods_and_flows": {
+            "primary_flows": [
+              {
+                "flow_name": "string",
+                "mechanism": "string - specific action taken",
+                "target_stocks_modified": [
+                  {
+                    "stock_name": "string",
+                    "magnitude_per_cycle": "number - rate of change",
+                    "intentional": "boolean - is this a planned effect"
+                  }
+                ],
+                "resource_cost": {
+                  "input_stocks_consumed": [
+                    {
+                      "stock_name": "string",
+                      "consumption_rate": "number"
+                    }
+                  ]
+                },
+                "side_effects": [
+                  {
+                    "unintended_stock": "string",
+                    "magnitude": "number",
+                    "awareness_level": "unaware/aware_but_ignored/aware_and_concerned"
+                  }
+                ],
+                "scalability": "string - can this be increased, what limits it"
+              }
+            ],
+            "infrastructure": [
+              {
+                "structure_name": "string",
+                "function": "string - what it does to stocks/flows",
+                "locations": [
+                  "list of where these exist"
+                ],
+                "vulnerability": "string - how it could be disrupted"
+              }
+            ]
+          },
+          "controlled_resources": {
+            "primary_stocks": [
+              {
+                "stock_name": "string",
+                "control_percentage": "number - how much of total supply",
+                "control_method": "military_occupation/legal_ownership/monopoly/secrecy",
+                "contestation_level": "uncontested/disputed/actively_fought_over"
+              }
+            ]
+          },
+          "organization": {
+            "leadership_structure": "string - hierarchy",
+            "decision_making": "string - how choices are made",
+            "membership_requirements": [
+              "list of criteria to join"
+            ],
+            "membership_size": "string or number",
+            "internal_stability": "unified/factional/collapsing"
+          },
+          "relationships": {
+            "primary_rival": {
+              "faction_name": "string",
+              "nature_of_conflict": "string - why they oppose each other",
+              "conflict_type": "ideological/resource_competition/historical_grievance",
+              "escalation_state": "cold_war/proxy_conflicts/open_warfare"
+            },
+            "allies": [
+              "list with nature of alliance"
+            ],
+            "puppets_or_infiltrated": [
+              "list of factions they secretly control"
+            ],
+            "interaction_matrix_row": [
+              {
+                "other_faction": "string",
+                "relationship_type": "competitive/parasitic/predatory/symbiotic/hostile/defensive/neutral",
+                "dominant_stock_interaction": "string - which stock is contested",
+                "flow_interaction": "string - how they affect each other's methods"
+              }
+            ]
+          },
+          "public_face": {
+            "stated_mission": "string - official propaganda",
+            "public_reputation": {
+              "among_common_folk": "string",
+              "among_elite": "string",
+              "among_scholars": "string"
+            },
+            "propaganda_methods": [
+              "list of how they shape narrative"
+            ]
+          },
+          "secrets_and_corruptions": [
+            {
+              "secret_type": "hidden_goal/concealed_method/false_origin/internal_corruption",
+              "description": "string - the hidden truth",
+              "actual_systemic_effect": "string - what they're really doing to stocks",
+              "knowledge_distribution": "string - who knows this secret",
+              "discovery_consequence": "string - what happens if revealed"
+            }
+          ],
+          "player_interaction_vectors": {
+            "join_requirements": [
+              "list or 'impossible'"
+            ],
+            "available_missions": [
+              "list of quest types aligned with faction goals"
+            ],
+            "rewards_for_service": {
+              "material": [
+                "list of resources/items"
+              ],
+              "knowledge": [
+                "list of secrets they could reveal"
+              ],
+              "status": "string - social benefits"
+            },
+            "betrayal_opportunities": [
+              "list of ways to undermine them"
+            ],
+            "critical_vulnerability": "string - their point of maximum system destabilization"
+          },
+          "artifacts_and_signature_items": [
+            {
+              "item_name": "string",
+              "item_type": "tool/weapon/armor/consumable/infrastructure",
+              "function": "string - what it does in terms of stocks/flows",
+              "creation_method": "string - how it's made",
+              "availability": "faction_exclusive/rare_outside/common_in_faction",
+              "appearance": "string - distinctive look",
+              "mechanical_properties": {
+                "stock_effects": [
+                  {
+                    "affected_stock": "string",
+                    "effect_magnitude": "number",
+                    "duration": "instant/sustained/permanent"
+                  }
+                ],
+                "cosmic_law_interaction": "string - does it leverage/break/enhance any law"
+              }
+            }
+          ]
+        }
+      ],
+      "religions_and_deities": [
+        {
+          "identity": {
+            "deity_name": "string",
+            "deity_etymology": "string",
+            "titles": [
+              "list"
+            ],
+            "domain": "string - sphere of influence",
+            "personality": "string - character traits",
+            "appearance": "string - how they manifest"
+          },
+          "doctrine_and_influence": {
+            "core_belief": "string - central teaching",
+            "interpretation_of_cosmic_law": "string - how they explain Layer 1 rules",
+            "prescribed_behaviors": [
+              {
+                "behavior": "string - action followers should take",
+                "systemic_consequence": {
+                  "affected_stocks": [
+                    {
+                      "stock_name": "string",
+                      "flow_direction": "increase/decrease",
+                      "magnitude": "string - small/medium/large/variable"
+                    }
+                  ]
+                },
+                "ritual_frequency": "daily/weekly/seasonal/once_in_lifetime"
+              }
+            ],
+            "forbidden_actions": [
+              "list with consequences"
+            ],
+            "path_to_divine_favor": "string - how to gain deity's attention"
+          },
+          "organization": {
+            "church_structure": "string - hierarchy",
+            "holy_sites": [
+              "list with locations"
+            ],
+            "priesthood_requirements": [
+              "list"
+            ],
+            "relationship_to_secular_power": "state_religion/independent/persecuted/puppet"
+          },
+          "symbols_and_practices": {
+            "holy_symbol": {
+              "description": "string",
+              "meaning": "string",
+              "power": "string - does it have mechanical effects"
+            },
+            "sacred_texts": [
+              "list"
+            ],
+            "key_rituals": [
+              {
+                "ritual_name": "string",
+                "purpose": "string",
+                "stock_flow_effect": "string",
+                "participants": "string - who performs it",
+                "components_required": [
+                  "list of material needs"
+                ]
+              }
+            ]
+          },
+          "actual_nature": {
+            "existence_status": "literal_entity/anthropomorphized_force/mass_delusion/dead_but_lingering",
+            "true_power_level": "string - can they actually intervene",
+            "secret_truth": "string - hidden reality about this deity",
+            "actual_stock_effect": "string - what worship really does to world system",
+            "discrepancy_explanation": "string - why doctrine differs from reality"
+          },
+          "corruption_or_system_anomaly": {
+            "description": "string - the hidden flaw",
+            "discoverable_evidence": [
+              "list of clues players could find"
+            ],
+            "consequences_of_exposure": "string - what happens if revealed",
+            "vested_interests_in_secrecy": [
+              "list of who wants this hidden"
+            ]
+          },
+          "divine_artifacts": [
+            {
+              "artifact_name": "string",
+              "form": "string - physical appearance",
+              "purported_power": "string - what believers think it does",
+              "actual_mechanism": "string - what it really does to stocks/laws",
+              "location": "string - where it is now",
+              "creation_myth": "string - origin story"
+            }
+          ]
+        }
+      ]
+    },
+    "layer_4_living_world": {
+      "species": [
+        {
+          "species_name": {
+            "common": "string",
+            "etymology": "string",
+            "self_designation": "string - what they call themselves"
+          },
+          "biological_profile": {
+            "physical_description": "string - appearance",
+            "average_lifespan": "string",
+            "reproduction": "string - method",
+            "sensory_capabilities": [
+              "list of senses and ranges"
+            ],
+            "unique_biology": "string - special traits"
+          },
+          "cosmic_law_interaction": {
+            "natural_relationship": "string - how their biology relates to Layer 1 paradox",
+            "unique_perception": "string - what they sense that others don't",
+            "vulnerability": "string - how cosmic law affects them differently",
+            "advantage": "string - special resistance or ability"
+          },
+          "psychological_profile": {
+            "baseline_cognition": "string - how they think",
+            "emotional_range": "string - what they feel",
+            "communication_style": "string - how they express",
+            "memory_and_learning": "string - especially relevant if memory is part of cosmic law"
+          },
+          "population_dynamics": {
+            "total_population_stock": "number or estimate",
+            "population_distribution": [
+              "list of regions and percentages"
+            ],
+            "growth_flows": {
+              "birth_rate": "number",
+              "death_rate": "number",
+              "net_change": "increasing/stable/declining"
+            },
+            "threat_level": "string - extinction risk assessment"
+          },
+          "role_in_world_system": "string - why this species matters to stocks/flows"
+        }
+      ],
+      "cultures": [
+        {
+          "identity": {
+            "culture_name": {
+              "endonym": "string - what they call themselves",
+              "etymology": "string",
+              "exonym": "string - what others call them"
+            },
+            "primary_species": "string",
+            "geographic_base": [
+              "list of regions"
+            ],
+            "population_size": "string or number"
+          },
+          "formation_history": {
+            "origin_event": "string - founding moment",
+            "founding_pressures": [
+              "list of systemic forces that shaped formation"
+            ],
+            "key_adaptations": "string - how they evolved to survive their environment",
+            "defining_trauma_or_triumph": "string - formative historical experience"
+          },
+          "core_values_framework": {
+            "derived_from": "string - which Layer 2/3 pressures created these values",
+            "value_dimensions": [
+              {
+                "dimension": "string - e.g., Individualism vs Communitarianism",
+                "position": "string - where on spectrum",
+                "manifestation": "string - how this appears in daily life",
+                "survival_logic": "string - why this value helps them survive system pressures"
+              }
+            ],
+            "ultimate_good": "string - what they value most",
+            "ultimate_evil": "string - what they fear/despise most",
+            "virtue_hierarchy": [
+              "list of traits in order of importance"
+            ]
+          },
+          "traditions_and_rituals": [
+            {
+              "tradition_name": "string",
+              "type": "festival/rite_of_passage/daily_practice/crisis_response",
+              "purpose": {
+                "stated": "string - what they think it's for",
+                "actual_systemic_function": "string - which stock/flow it influences",
+                "psychological_function": "string - what it does for social cohesion"
+              },
+              "practice_details": "string - what actually happens",
+              "frequency": "string",
+              "participants": "string - who takes part",
+              "consequences_of_abandonment": "string - what happens if they stop"
+            }
+          ],
+          "material_culture": {
+            "architecture": {
+              "style": "string - aesthetic",
+              "materials": [
+                "list of primary building resources from Layer 2"
+              ],
+              "functional_adaptations": "string - how buildings solve environmental problems",
+              "symbolic_elements": "string - meaningful design features",
+              "typical_structures": [
+                "list of common building types"
+              ]
+            },
+            "clothing_and_adornment": {
+              "typical_garments": "string - what people wear",
+              "material_sources": [
+                "list of fabrics/materials from Layer 2"
+              ],
+              "climate_adaptation": "string - practical features",
+              "status_indicators": "string - how class/role is shown",
+              "taboos": [
+                "list of forbidden styles/items"
+              ]
+            },
+            "art_and_aesthetics": {
+              "dominant_forms": [
+                "list - music, visual, performative, etc."
+              ],
+              "thematic_focus": "string - what art is usually about",
+              "relationship_to_cosmic_law": "string - how art interprets Layer 1"
+            }
+          },
+          "magical_worldview": {
+            "folk_interpretation": "string - how common people understand cosmic law",
+            "relationship_to_official_doctrine": "aligned/divergent/syncretic",
+            "superstitions": [
+              "list of common beliefs"
+            ],
+            "magical_practices": [
+              {
+                "practice_name": "string",
+                "believed_effect": "string",
+                "actual_effect": "string - what it really does if anything",
+                "practitioner_requirements": [
+                  "list"
+                ]
+              }
+            ]
+          },
+          "social_structure": {
+            "organization_type": "tribal/feudal/caste/class/egalitarian",
+            "power_distribution": "string - who rules and how",
+            "social_mobility": "rigid/limited/fluid",
+            "family_structure": "string - kinship patterns",
+            "gender_roles": "string - if relevant to world",
+            "outsider_treatment": "string - how they treat strangers"
+          },
+          "linguistic_signature": {
+            "unique_sayings": [
+              {
+                "phrase": "string - the saying",
+                "literal_meaning": "string",
+                "deeper_meaning": "string - cultural wisdom encoded",
+                "usage_context": "string - when it's said"
+              }
+            ],
+            "naming_conventions": "string - how individuals are named",
+            "forbidden_words": [
+              "list - if any words are taboo"
+            ]
+          },
+          "inter_cultural_relations": [
+            {
+              "other_culture": "string",
+              "relationship": "allied/trade_partners/hostile/contemptuous/fearful",
+              "historical_basis": "string - why this relationship exists",
+              "current_flashpoint": "string - active source of tension"
+            }
+          ],
+          "player_interaction": {
+            "hospitality_level": "string - how they treat visitors",
+            "quest_opportunities": [
+              "list of culture-specific adventure hooks"
+            ],
+            "learnable_skills": [
+              "list of unique knowledge players could gain"
+            ],
+            "rewards_they_value": [
+              "list of what motivates them"
+            ]
+          }
+        }
+      ],
+      "economy_and_technology": {
+        "trade_system": {
+          "primary_trade_goods_stocks": [
+            {
+              "good_name": "string",
+              "source_region": "string",
+              "destination_regions": [
+                "list"
+              ],
+              "trade_volume_flow": "number - units per time period",
+              "price_dynamics": {
+                "base_value": "number",
+                "volatility": "stable/fluctuating/crisis_driven",
+                "controlling_factors": [
+                  "list of what affects price"
+                ]
+              },
+              "trade_route": {
+                "path": [
+                  "list of waypoints"
+                ],
+                "dangers": [
+                  "list of hazards"
+                ],
+                "controlled_by": "string - which faction"
+              }
+            }
+          ],
+          "trade_barriers": [
+            "list of tariffs, blockades, or natural obstacles"
+          ],
+          "black_markets": [
+            {
+              "location": "string",
+              "forbidden_goods": [
+                "list"
+              ],
+              "controlling_faction": "string"
+            }
+          ]
+        },
+        "currency_system": {
+          "primary_currency": {
+            "name": "string",
+            "etymology": "string",
+            "physical_form": "string - coins, shells, crystals, etc.",
+            "backing": "string - what gives it value",
+            "cosmic_law_connection": "string - relationship to Layer 1 if any",
+            "denominations": [
+              "list"
+            ],
+            "special_properties": "string - any magical aspects"
+          },
+          "alternative_exchange": [
+            "list of barter goods or secondary currencies"
+          ],
+          "wealth_distribution": "string - economic inequality level"
+        },
+        "technology_level": {
+          "overall_tier": "string - primitive/medieval/renaissance/industrial/magitech",
+          "development_logic": "string - why at this level per Layer 1 constraints",
+          "suppressed_technologies": [
+            {
+              "technology": "string",
+              "reason_suppressed": "string - cosmic law impossibility or faction control",
+              "consequences_if_developed": "string"
+            }
+          ],
+          "peak_achievements": [
+            "list of most advanced items/techniques"
+          ],
+          "technology_distribution": "string - who has access to what"
+        },
+        "magical_economy": {
+          "primary_magical_resource_stock": "string - the key consumable from Layer 1",
+          "extraction_and_distribution": {
+            "harvesting_method": "string",
+            "refining_process": "string",
+            "primary_producers": [
+              "list of factions/regions"
+            ],
+            "primary_consumers": [
+              "list of who uses it"
+            ]
+          },
+          "economic_loops": {
+            "reinforcing_loop": {
+              "description": "string - how using magic creates more demand/supply",
+              "example": "string - concrete scenario"
+            },
+            "balancing_loop": {
+              "description": "string - how scarcity limits usage",
+              "example": "string - concrete scenario"
+            }
+          },
+          "scarcity_state": "abundant/adequate/scarce/crisis",
+          "impact_of_scarcity": "string - what happens when supply is low",
+          "impact_of_abundance": "string - what happens when supply is high"
+        },
+        "infrastructure": {
+          "transportation": [
+            "list of methods and their range"
+          ],
+          "communication": [
+            "list of how information travels"
+          ],
+          "resource_storage": [
+            "list of warehouses, granaries, etc."
+          ]
+        },
+        "labor_and_specialization": {
+          "key_professions": [
+            {
+              "profession_name": "string",
+              "function": "string - role in economy/society",
+              "required_resources": [
+                "list of stocks they need"
+              ],
+              "produces": [
+                "list of goods/services they create"
+              ],
+              "social_status": "string - prestige level",
+              "relationship_to_cosmic_law": "string - how their work interacts with Layer 1",
+              "guild_or_organization": "string or null"
+            }
+          ]
+        }
+      }
+    },
+    "layer_5_story_threads": {
+      "current_crises": [
+        {
+          "crisis_name": "string",
+          "crisis_type": "runaway_reinforcing_loop/failed_balancing_loop/stock_overflow/stock_depletion/cascade_failure",
+          "systemic_diagnosis": {
+            "primary_unstable_loop": {
+              "loop_description": "string - the feedback mechanism out of control",
+              "stocks_involved": [
+                {
+                  "stock_name": "string",
+                  "current_value": "number",
+                  "critical_threshold": "number - point of catastrophe",
+                  "time_to_threshold": "string - urgency measure"
+                }
+              ],
+              "acceleration_rate": "string - how fast it's worsening",
+              "point_of_no_return": "string - when it becomes irreversible"
+            },
+            "contributing_factors": [
+              {
+                "factor": "string - action or condition",
+                "responsible_entity": "string - faction/culture/natural force",
+                "intentional": "boolean - is this deliberate",
+                "magnitude_of_contribution": "percentage or qualitative"
+              }
+            ]
+          },
+          "observable_manifestations": [
+            {
+              "symptom": "string - what people can see/experience",
+              "affected_regions": [
+                "list"
+              ],
+              "affected_populations": [
+                "list of species/cultures"
+              ],
+              "severity_progression": "string - how symptoms worsen over time"
+            }
+          ],
+          "attempted_solutions": [
+            {
+              "solution_name": "string",
+              "attempted_by": "string - faction",
+              "method": "string - what they tried",
+              "intended_effect": "string - goal",
+              "actual_effect": "string - what really happened",
+              "failure_reason": "string - why it didn't work",
+              "unintended_consequences": [
+                "list of new problems created"
+              ]
+            }
+          ],
+          "escalation_trajectory": {
+            "current_stage": "emerging/developing/critical/terminal",
+            "next_stage_trigger": "string - what event pushes to next level",
+            "stages_of_deterioration": [
+              {
+                "stage_name": "string",
+                "description": "string - world state at this stage",
+                "stock_values": [
+                  "list of key stocks at this point"
+                ],
+                "reversibility": "easily_reversed/difficult/impossible"
+              }
+            ]
+          },
+          "intervention_points": [
+            {
+              "intervention_type": "string - what action could help",
+              "target": "string - which stock/flow to affect",
+              "required_resources": [
+                "list"
+              ],
+              "difficulty": "trivial/moderate/heroic/impossible",
+              "side_effects": [
+                "list of consequences"
+              ],
+              "opposing_forces": [
+                "list of who would resist"
+              ],
+              "window_of_opportunity": "string - time frame available"
+            }
+          ],
+          "catastrophic_endpoint": {
+            "description": "string - what happens if unresolved",
+            "affected_scope": "local/regional/continental/planar/existential",
+            "final_stock_states": [
+              "list of terminal values"
+            ],
+            "irreversible_losses": [
+              "list of what would be permanently destroyed"
+            ],
+            "survivor_count": "string - who would be left",
+            "new_equilibrium": "string - what stable state would emerge from disaster"
+          },
+          "player_engagement_vectors": [
+            {
+              "hook_type": "rescue_mission/investigation/sabotage/diplomacy/resource_gathering",
+              "description": "string - specific task",
+              "impact_potential": "string - how much this could help",
+              "faction_alignment": "string - which side this helps"
+            }
+          ]
+        }
+      ],
+      "ancient_mysteries": [
+        {
+          "mystery_name": "string",
+          "mystery_type": "origin_question/paradox_explanation/historical_gap/artifact_purpose/entity_nature",
+          "central_question": "string - the core unanswered question",
+          "why_it_matters": "string - implications for world understanding",
+          "evidence_and_clues": [
+            {
+              "clue_type": "archaeological/textual/oral_tradition/physical_anomaly/prophetic",
+              "description": "string - what the clue is",
+              "location": "string - where it can be found",
+              "interpretation_conflicts": [
+                {
+                  "faction": "string",
+                  "interpretation": "string - what they believe it means"
+                }
+              ],
+              "authenticity": "genuine/corrupted/fabricated/misunderstood"
+            }
+          ],
+          "competing_theories": [
+            {
+              "theory_name": "string",
+              "proponent": "string - faction/culture/individual",
+              "explanation": "string - their answer to the mystery",
+              "supporting_evidence": [
+                "list"
+              ],
+              "contradictory_evidence": [
+                "list"
+              ],
+              "motivation_for_belief": "string - why they want this to be true"
+            }
+          ],
+          "actual_truth": {
+            "revelation": "string - the real answer",
+            "cosmic_law_implications": "string - how this changes understanding of Layer 1",
+            "why_hidden": "string - reason for obscurity",
+            "consequences_of_discovery": {
+              "knowledge_effects": "string - what learning this enables",
+              "political_effects": "string - how this shifts power",
+              "theological_effects": "string - religious implications",
+              "stock_effects": [
+                {
+                  "stock_name": "string",
+                  "change_if_revealed": "string - how revelation affects this"
+                }
+              ]
+            }
+          },
+          "investigation_path": {
+            "starting_hooks": [
+              "list of how players could begin investigating"
+            ],
+            "key_locations": [
+              "list of places with answers"
+            ],
+            "required_skills": [
+              "list of abilities needed"
+            ],
+            "danger_level": "string",
+            "estimated_duration": "string - campaign length"
+          },
+          "red_herrings": [
+            "list of false leads that seem promising"
+          ]
+        }
+      ],
+      "future_threats": [
+        {
+          "threat_name": "string",
+          "threat_type": "stock_extrapolation/prophecy/enemy_plan/cosmic_cycle",
+          "basis": "string - what current data suggests this",
+          "systemic_projection": {
+            "current_trend": "string - which stocks/flows lead here",
+            "extrapolation_method": "string - the logic of prediction",
+            "projected_timeline": {
+              "early_warning_signs": {
+                "timeframe": "string - when detectable",
+                "signs": [
+                  "list of observable indicators"
+                ]
+              },
+              "point_of_inevitability": {
+                "timeframe": "string - when unstoppable",
+                "condition": "string - what threshold makes it certain"
+              },
+              "manifestation": {
+                "timeframe": "string - when it fully arrives",
+                "description": "string - what actually happens"
+              }
+            }
+          },
+          "prophecy_or_warning": {
+            "source": "string - who/what predicted this",
+            "original_text": "string - the prophecy itself",
+            "interpretations": [
+              {
+                "interpreter": "string",
+                "reading": "string - what they think it means",
+                "actions_taken": "string - what they're doing based on this"
+              }
+            ],
+            "literal_accuracy": "string - how correct is the prophecy actually"
+          },
+          "grim_portents": [
+            {
+              "portent_number": "number - countdown position",
+              "event_description": "string - what happens at this stage",
+              "world_state_change": "string - how world differs after this",
+              "prevention_window": "closes/remains_open",
+              "player_perception": "obvious/subtle/hidden"
+            }
+          ],
+          "ultimate_manifestation": {
+            "description": "string - full realization of threat",
+            "scope": "string - what's affected",
+            "mechanism": "string - how cosmic laws enable this",
+            "final_stock_configuration": [
+              "list of end-state values"
+            ]
+          },
+          "prevention_strategies": [
+            {
+              "strategy_name": "string",
+              "approach": "string - method of prevention",
+              "requirements": [
+                "list of resources/actions needed"
+              ],
+              "success_likelihood": "string",
+              "cost": "string - what must be sacrificed",
+              "proposed_by": "string - faction",
+              "opposition": [
+                "list of who resists this plan"
+              ],
+              "paradox": "string - how preventing might cause new problems"
+            }
+          ],
+          "campaign_front_structure": {
+            "description": "string - front methodology",
+            "impulse": "string - what drives this threat forward",
+            "doom_clock_stages": [
+              {
+                "stage": "number",
+                "portent": "string",
+                "response_options": [
+                  "list of player choices"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "local_adventure_hooks": [
+        {
+          "hook_name": "string",
+          "hook_type": "rescue/investigation/heist/escort/defense/exploration/negotiation",
+          "scale": "individual/village/city/regional",
+          "location": "string - specific place from Layer 2",
+          "immediate_situation": "string - what's happening right now",
+          "connection_to_global_crisis": {
+            "parent_crisis": "string - which Layer 5 crisis this stems from",
+            "relationship": "direct_symptom/indirect_consequence/early_warning/microcosm",
+            "explanation": "string - how local connects to global"
+          },
+          "systemic_cause": {
+            "root_stock_imbalance": "string - ultimate cause",
+            "causal_chain": [
+              "list showing progression from stock to local problem"
+            ]
+          },
+          "involved_parties": {
+            "victims": [
+              "list of who suffers"
+            ],
+            "antagonists": [
+              "list of who causes problem"
+            ],
+            "neutral_parties": [
+              "list of other stakeholders"
+            ],
+            "hidden_players": [
+              "list of secret influences"
+            ]
+          },
+          "complications": [
+            {
+              "complication": "string - twist or obstacle",
+              "revelation_timing": "immediate/mid_quest/resolution",
+              "impact": "string - how this changes situation"
+            }
+          ],
+          "resolution_paths": [
+            {
+              "approach": "string - method",
+              "requirements": [
+                "list of skills/resources/choices"
+              ],
+              "outcomes": {
+                "immediate": "string - direct result",
+                "local_stock_effects": [
+                  {
+                    "stock": "string",
+                    "change": "string"
+                  }
+                ],
+                "global_ripples": "string - how local resolution affects Layer 3/5 dynamics",
+                "faction_reputation_changes": [
+                  {
+                    "faction": "string",
+                    "change": "increase/decrease/complex",
+                    "magnitude": "number"
+                  }
+                ]
+              },
+              "moral_weight": "string - ethical implications"
+            }
+          ],
+          "rewards": {
+            "material": [
+              "list of treasure/items"
+            ],
+            "information": [
+              "list of secrets/clues revealed"
+            ],
+            "relationships": [
+              "list of NPCs/factions affected"
+            ],
+            "world_state": "string - how world changes"
+          },
+          "failure_consequences": {
+            "immediate": "string - what happens to victims",
+            "escalation": "string - how problem worsens",
+            "contribution_to_crisis": "string - how failure accelerates global crisis"
+          },
+          "estimated_duration": "string - session length",
+          "difficulty": "string - challenge level",
+          "tone": "string - emotional feel of this adventure"
+        }
+      ],
+      "wild_card_events": [
+        {
+          "event_name": "string",
+          "trigger_condition": "string - what makes this happen",
+          "probability": "low/medium/high/inevitable",
+          "description": "string - what occurs",
+          "systemic_disruption": {
+            "affected_stocks": [
+              {
+                "stock": "string",
+                "disruption_type": "spike/crash/inversion/volatility",
+                "magnitude": "string"
+              }
+            ],
+            "cascade_potential": "contained/spreading/catastrophic"
+          },
+          "faction_responses": [
+            {
+              "faction": "string",
+              "response": "string - how they react"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "current_storyline": {
+    "title": "string - evocative name",
+    "synopsis": "string - 2-3 sentence overview",
+    "description": "string - detailed current state",
+    "origin": {
+      "triggering_event": "string - what started this",
+      "when": "string - time reference",
+      "responsible_party": "string - who/what caused it"
+    },
+    "systemic_basis": {
+      "unstable_feedback_loop": "string - which loop drives this",
+      "critical_stocks": [
+        {
+          "stock_name": "string",
+          "current_value": "number",
+          "trajectory": "rising/falling/oscillating",
+          "critical_threshold": "number",
+          "time_to_critical": "string"
+        }
+      ]
+    },
+    "key_events": [
+      {
+        "event_number": "number - chronological order",
+        "timestamp": "string - when it happened",
+        "event_description": "string - what occurred",
+        "location": "string",
+        "participants": [
+          "list of key actors"
+        ],
+        "consequences": {
+          "immediate": "string - direct effects",
+          "stock_changes": [
+            {
+              "stock": "string",
+              "change": "string"
+            }
+          ],
+          "power_shifts": [
+            "list of faction status changes"
+          ],
+          "revealed_information": [
+            "list of what became known"
+          ]
+        },
+        "public_knowledge": "widespread/limited/secret"
+      }
+    ],
+    "current_state": {
+      "active_conflicts": [
+        "list of ongoing battles/disputes"
+      ],
+      "affected_regions": [
+        "list with severity"
+      ],
+      "displaced_populations": "string - refugee status",
+      "resource_shortages": [
+        "list of critical scarcities"
+      ],
+      "dominant_emotion": "string - prevailing mood"
+    },
+    "impending_doom": {
+      "doom_description": "string - what catastrophe approaches",
+      "manifestation_timeline": "string - when it fully arrives",
+      "current_stage": "string - where on countdown",
+      "next_portent": "string - next sign of escalation",
+      "scope_of_destruction": "string - what will be lost",
+      "final_stock_configuration": [
+        "list of end states"
+      ],
+      "survivors": "string - who might survive",
+      "reversibility_cutoff": "string - point of no return"
+    },
+    "intervention_opportunities": {
+      "obvious_solutions": [
+        {
+          "approach": "string",
+          "champion": "string - who proposes this",
+          "why_it_wont_work": "string - fatal flaw"
+        }
+      ],
+      "hidden_solutions": [
+        {
+          "approach": "string",
+          "discovery_requirement": "string - what must be learned",
+          "feasibility": "string"
+        }
+      ],
+      "player_agency_points": [
+        "list of where choices matter most"
+      ]
+    },
+    "narrative_momentum": {
+      "pacing": "slow_burn/escalating/explosive/aftermath",
+      "tension_sources": [
+        "list of pressure points"
+      ],
+      "ticking_clocks": [
+        {
+          "clock_name": "string",
+          "segments_remaining": "number",
+          "segment_duration": "string",
+          "advancement_triggers": [
+            "list of what moves clock forward"
+          ]
+        }
+      ]
+    },
+    "information_landscape": {
+      "common_knowledge": [
+        "list of what everyone knows"
+      ],
+      "elite_knowledge": [
+        "list of what leaders know"
+      ],
+      "secret_knowledge": [
+        {
+          "secret": "string",
+          "known_by": [
+            "list"
+          ],
+          "discovery_method": "string - how players could learn"
+        }
+      ],
+      "misinformation": [
+        {
+          "false_belief": "string",
+          "believed_by": [
+            "list"
+          ],
+          "actual_truth": "string",
+          "source_of_deception": "string"
+        }
+      ]
+    },
+    "emotional_arcs": {
+      "collective_mood_trajectory": "string - how public feeling evolves",
+      "key_emotional_beats": [
+        {
+          "beat": "string - moment type",
+          "description": "string - what happens emotionally"
+        }
+      ]
+    }
+  },
+  "active_factions": [
+    {
+      "name": "string - faction identity",
+      "role_in_storyline": "protagonist/antagonist/wild_card/victim/opportunist",
+      "goal_specific_to_storyline": {
+        "objective": "string - what they want from this crisis",
+        "motivation": "string - why they want it",
+        "target_stock_state": {
+          "stock_name": "string",
+          "desired_value": "number or state"
+        },
+        "success_definition": "string - what victory looks like"
+      },
+      "philosophy_and_limits": {
+        "operational_philosophy": "string - how they operate",
+        "tactical_methods": [
+          "list of typical actions"
+        ],
+        "moral_boundaries": {
+          "will_not_do": [
+            "list of lines they won't cross"
+          ],
+          "will_reluctantly_do": [
+            "list of distasteful but acceptable acts"
+          ],
+          "will_eagerly_do": [
+            "list of preferred methods"
+          ]
+        },
+        "justification": "string - how they rationalize actions"
+      },
+      "public_stance": {
+        "official_position": "string - public statement",
+        "propaganda_narrative": "string - story they tell",
+        "public_actions": [
+          "list of visible activities"
+        ],
+        "reputation_by_group": [
+          {
+            "group": "string - culture/faction/region",
+            "perception": "hero/villain/neutral/unknown"
+          }
+        ]
+      },
+      "secret_truth": {
+        "hidden_agenda": "string - real goal if different from stated",
+        "concealed_methods": [
+          "list of covert operations"
+        ],
+        "shocking_revelation": "string - explosive secret",
+        "evidence_location": [
+          "list of where proof exists"
+        ],
+        "consequences_of_exposure": {
+          "to_faction": "string - what happens to them",
+          "to_storyline": "string - how plot changes",
+          "to_stocks": [
+            {
+              "stock": "string",
+              "effect": "string"
+            }
+          ]
+        },
+        "who_knows": {
+          "within_faction": [
+            "list of insiders"
+          ],
+          "outside_faction": [
+            "list of external parties"
+          ],
+          "suspicions": [
+            "list of who suspects"
+          ]
+        }
+      },
+      "resources_and_capabilities": {
+        "controlled_stocks": [
+          {
+            "stock_name": "string",
+            "amount": "number or description",
+            "control_method": "string"
+          }
+        ],
+        "key_assets": [
+          "list of important resources/locations/people"
+        ],
+        "signature_artifacts": [
+          {
+            "artifact_name": "string",
+            "function": "string - what it does",
+            "quantity": "unique/limited/mass_produced",
+            "recognizability": "string - is it distinctive"
+          }
+        ],
+        "military_strength": "string - combat capability",
+        "economic_power": "string - wealth/trade influence",
+        "intelligence_network": "string - information gathering ability",
+        "magical_capacity": "string - arcane resources"
+      },
+      "current_actions": {
+        "active_operations": [
+          {
+            "operation_name": "string",
+            "objective": "string",
+            "location": "string",
+            "progress": "planning/in_progress/completed/failed",
+            "visibility": "overt/covert/suspected",
+            "player_interaction_potential": "string - how PCs could engage"
+          }
+        ],
+        "recent_moves": [
+          "list of completed actions and their effects"
+        ],
+        "next_planned_action": {
+          "action": "string",
+          "timing": "string - when they'll do it",
+          "prevention_opportunity": "string - how to stop it"
+        }
+      },
+      "relationships_in_storyline": {
+        "allies": [
+          {
+            "ally_name": "string",
+            "alliance_type": "formal/informal/secret",
+            "shared_goal": "string",
+            "tension_points": [
+              "list of disagreements"
+            ],
+            "stability": "rock_solid/strained/failing"
+          }
+        ],
+        "enemies": [
+          {
+            "enemy_name": "string",
+            "conflict_nature": "string - why they fight",
+            "conflict_intensity": "cold_war/skirmishes/open_warfare",
+            "irreconcilable_difference": "string - why peace is impossible"
+          }
+        ],
+        "complex_relationships": [
+          {
+            "other_faction": "string",
+            "relationship": "string - nuanced description",
+            "public_appearance": "string - what others see",
+            "private_reality": "string - actual dynamic"
+          }
+        ]
+      },
+      "key_members": [
+        {
+          "name": "string",
+          "role": "string - position in faction",
+          "personality": "string - character traits",
+          "personal_goal": "string - individual motivation",
+          "alignment_with_faction": "zealot/loyal/wavering/traitor",
+          "player_interaction": "string - how PCs might encounter them",
+          "leverage_points": [
+            "list of vulnerabilities/desires"
+          ]
+        }
+      ],
+      "player_engagement": {
+        "recruitment_pitch": "string - how they'd recruit PCs",
+        "available_quests": [
+          {
+            "quest_name": "string",
+            "description": "string",
+            "reward": "string",
+            "hidden_cost": "string - catch or consequence"
+          }
+        ],
+        "betrayal_opportunities": [
+          {
+            "method": "string - how to undermine them",
+            "payoff": "string - benefit",
+            "consequences": "string - risks"
+          }
+        ],
+        "aid_without_joining": "string - how to help as neutral party"
+      },
+      "dramatic_potential": {
+        "internal_conflicts": [
+          "list of factional tensions"
+        ],
+        "tragic_flaw": "string - what will be their downfall",
+        "moment_of_choice": "string - key decision point approaching",
+        "redemption_possibility": "string - can they be saved",
+        "villain_humanity": "string - sympathetic elements if antagonist"
+      },
+      "failure_state": {
+        "defeat_condition": "string - what losing looks like",
+        "consequences_of_failure": {
+          "to_faction": "string",
+          "to_storyline": "string",
+          "to_world": "string"
+        },
+        "remnants": "string - what survives their defeat"
+      },
+      "victory_state": {
+        "success_condition": "string - what winning looks like",
+        "consequences_of_victory": {
+          "immediate": "string - direct effects",
+          "long_term": "string - lasting changes",
+          "unintended": "string - what they didn't anticipate"
+        },
+        "new_problems_created": [
+          "list of issues their victory causes"
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "internal_consistency_checks": {
+      "causal_chain_verified": "boolean",
+      "stock_flow_balance": "boolean",
+      "faction_goal_conflicts_identified": "boolean",
+      "etymological_consistency": "boolean"
+    },
+    "dm_notes": {
+      "key_leverage_points": [
+        "list of most important player intervention opportunities"
+      ],
+      "hidden_connections": [
+        "list of non-obvious relationships between elements"
+      ],
+      "improvisation_guidance": "string - how to handle unexpected player actions",
+      "tone_reminders": [
+        "list of atmospheric priorities"
+      ]
+    }
+  }
+}
