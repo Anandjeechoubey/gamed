@@ -1,0 +1,1788 @@
+{
+  "world_description": {
+    "layer_1_pillars_of_creation": {
+      "world_name": {
+        "primary": "Solace",
+        "etymology": "An ironic name for a world defined by the constant, high-stakes anxiety of social survival. The founders hoped for a peaceful world, but the laws of Clout made that impossible.",
+        "historical_forms": [
+          "The Great Hangout",
+          "The Realm of Rad"
+        ]
+      },
+      "tagline": "In a world powered by popularity, saving it is social suicide.",
+      "central_conceit": {
+        "paradox_statement": "Social status, or 'Clout,' is a tangible, quantifiable source of magical power, but the very act of overtly using that power is perceived as 'try-hard' and 'uncool,' thus diminishing the Clout that fuels it.",
+        "paradox_components": {
+          "thesis": "The more popular you are (the higher your Clout), the more potent and reality-warping your abilities become.",
+          "antithesis": "To maintain Clout, one must project an aura of 'effortless cool.' Actively trying, practicing, or using your power in a showy, desperate way is the ultimate social faux pas, causing a catastrophic loss of Clout.",
+          "synthesis_impossibility": "One cannot use the power without risking the very status that grants it. This creates an eternal, inescapable conflict between ambition and acceptance, forcing individuals to either hoard their power in pristine, popular inaction, or spend it and risk becoming a nobody."
+        },
+        "generative_questions": [
+          "What happens to those with zero Clout?",
+          "How do you fight a war when the most powerful spell is also the most humiliating?",
+          "Can a person be genuinely good and popular at the same time?",
+          "What kind of society emerges when trends and fads can literally alter physical law?"
+        ]
+      },
+      "core_themes": [
+        {
+          "theme_name": "Popularity vs. Power",
+          "manifestation": "The central paradox itself. Characters must constantly weigh actions that would be effective against actions that will maintain or increase their Clout.",
+          "character_journey_relation": "A character might start as a 'nobody' seeking power, only to become popular and afraid to use it. Or a popular character might have to sacrifice their status to do the right thing, becoming a powerful but lonely outcast."
+        },
+        {
+          "theme_name": "Conformity vs. Individuality",
+          "manifestation": "Clout is gained by adhering to the prevailing trends set by high-Clout individuals. Deviating is risky and drains Clout, but may lead to discovering new, 'effort-based' forms of power.",
+          "character_journey_relation": "Drives the choice between joining a clique for safety and power, or striking out on one's own. It's the classic 'nerd vs. jock' or 'punk vs. preppy' conflict, but with magical stakes."
+        },
+        {
+          "theme_name": "The Agony of Adolescence",
+          "manifestation": "The entire world operates on the social rules of a high school. Awkwardness can literally trip you. A bad breakup can manifest as a personal thunderstorm. Fear of missing out is a tangible curse.",
+          "character_journey_relation": "Characters are forced to confront their insecurities, as those insecurities have direct, physical consequences. Growing up means learning to control your own emotional and social fallout."
+        }
+      ],
+      "genre_mix": {
+        "primary": "80s High School Adventure Comedy",
+        "secondary": [
+          "Swords & Sorcery",
+          "Coming-of-Age Drama",
+          "Satirical Fantasy"
+        ],
+        "tone_implications": "The world is vibrant, often hilarious, and drenched in neon and synth-pop, but the stakes are genuinely epic and the personal emotional conflicts are treated with sincerity. The juxtaposition of saving the world with worrying about a pimple before prom is the core tonal experience."
+      },
+      "cosmic_laws": [
+        {
+          "law_name": "The Law of Social Gravity",
+          "law_statement": "Clout is a tangible energy that flows towards and accumulates in individuals, places, and concepts perceived as 'cool' by the collective consciousness.",
+          "mechanical_function": "High-Clout individuals, like popular kids, act as 'gravity wells,' passively drawing small amounts of Clout from those around them. This is why cliques form.",
+          "limitations": [
+            "This law is based on perception, not reality. A fake but well-publicized heroic act can generate more Clout than a real but unknown one.",
+            "It cannot create Clout from nothing; it only moves it around."
+          ],
+          "costs": [
+            "Being in a high-Clout area can feel draining for low-Clout individuals.",
+            "High-Clout individuals become targets for social climbers."
+          ],
+          "thematic_metaphor": "Represents peer pressure and the magnetic pull of the 'in-crowd'.",
+          "edge_cases": [
+            "An object can become a 'fad artifact' if enough people think it's cool, accumulating massive Clout until the trend passes."
+          ]
+        },
+        {
+          "law_name": "The Law of Effortless Power",
+          "law_statement": "The more effortless a feat of power appears, the more Clout it generates for the caster. The less effort, the more reward.",
+          "mechanical_function": "A spell cast with a casual, witty one-liner generates Clout. The same spell cast while sweating, chanting, and performing complex gestures drains Clout.",
+          "limitations": [
+            "Truly complex magic is almost impossible to perform without appearing to try, making it a self-negating act.",
+            "Requires genuine confidence; faking 'effortlessness' is often transparent and backfires spectacularly."
+          ],
+          "costs": [
+            "Discourages practice and study, leading to a generation of powerful but unskilled magic users.",
+            "The most powerful mages are those who are so skilled they make it look easy, or so arrogant they don't care."
+          ],
+          "thematic_metaphor": "The concept of 'cool' being something you either have or you don't. It's the James Dean of magical laws.",
+          "edge_cases": [
+            "Accidentally succeeding at a difficult task you weren't even trying to do can cause a massive, destabilizing Clout surge."
+          ]
+        },
+        {
+          "law_name": "The Poser's Paradox",
+          "law_statement": "Directly and overtly drawing upon one's Clout to fuel an ability is an admission of need, which is inherently uncool, causing a loss of Clout proportional to the power used.",
+          "mechanical_function": "When a spell is cast, the caster loses an amount of Clout stock. The more powerful or desperate the spell, the greater the loss. This is the primary balancing loop of the system.",
+          "limitations": [
+            "Does not apply to 'Dork-Magic', which is powered by study and preparation, but has its own social costs.",
+            "Low-level, 'cantrip' style effects are so minor their Clout cost is negligible."
+          ],
+          "costs": [
+            "Casting a truly world-saving spell could instantly turn the hero into a social pariah with zero power.",
+            "Makes heroes reluctant to use their full power except in the most dire, unwitnessed circumstances."
+          ],
+          "thematic_metaphor": "The social death of being a 'try-hard' or 'poser'. It's the universe telling you to 'be cool'.",
+          "edge_cases": [
+            "If an act is so overwhelmingly awesome (e.g., punching a meteor), the Clout generated by its coolness (Law of Effortless Power) can sometimes offset the cost from the Poser's Paradox."
+          ]
+        }
+      ],
+      "core_systemic_tensions": [
+        {
+          "tension_name": "Clout vs. Obscurity",
+          "description": "The fundamental struggle between being a popular, powerful 'somebody' and a powerless 'nobody'. This tension drives all social and political conflict.",
+          "associated_stocks": [
+            {
+              "stock_name": "Global_Clout_Pool",
+              "current_value": 750000,
+              "unit_of_measurement": "Creds",
+              "minimum_threshold": 100000,
+              "maximum_threshold": 2000000,
+              "historical_range": {
+                "ancient_era_value": 1500000,
+                "recent_past_value": 900000,
+                "trajectory": "oscillating"
+              },
+              "tangible_effects_at_levels": {
+                "low": "The 'Great Bummer' era. Magic is weak, the world is grey and mundane, innovation stagnates.",
+                "medium": "Current state. A vibrant but anxious world. Magic is common but costly.",
+                "high": "A 'Radical Era'. Magic is potent and unstable, trends shift violently, social structures collapse under the weight of constant one-upmanship."
+              }
+            },
+            {
+              "stock_name": "Average_Individual_Clout",
+              "current_value": 50,
+              "unit_of_measurement": "Creds",
+              "minimum_threshold": 0,
+              "maximum_threshold": 10000,
+              "historical_range": {
+                "ancient_era_value": 100,
+                "recent_past_value": 60,
+                "trajectory": "decreasing"
+              },
+              "tangible_effects_at_levels": {
+                "low": "Social invisibility, inability to perform magic, vulnerability to bullying.",
+                "medium": "Can cast minor spells, belongs to a social group, can navigate daily life.",
+                "high": "Reality warps to your whims, passive magical effects, constant attention and pressure."
+              }
+            }
+          ],
+          "related_flows": [
+            {
+              "flow_name": "Clout_Expenditure",
+              "type": "balancing",
+              "source_stocks": [
+                "Average_Individual_Clout"
+              ],
+              "target_stocks": [
+                "Ambient_Magical_Energy"
+              ],
+              "rate_formula": "Rate = (Spell_Power_Level^2) * (Caster_Try_Hard_Factor) * (Public_Scrutiny_Modifier)",
+              "rate_modifiers": [
+                {
+                  "modifier_name": "Public_Scrutiny_Modifier",
+                  "effect": "multiplier",
+                  "value": "1.0 for private, up to 5.0 for public display"
+                }
+              ],
+              "side_effects": [
+                "Increases Caster's 'Awkwardness_Residue' stock."
+              ],
+              "controllable_by": [
+                "Any magic user"
+              ]
+            },
+            {
+              "flow_name": "Trend_Hopping",
+              "type": "reinforcing",
+              "source_stocks": [
+                "Global_Clout_Pool"
+              ],
+              "target_stocks": [
+                "Average_Individual_Clout"
+              ],
+              "rate_formula": "Rate = (Conformity_Level) * (Trend_Hype_Value)",
+              "rate_modifiers": [],
+              "side_effects": [
+                "Decreases Individual_Authenticity stock."
+              ],
+              "controllable_by": [
+                "The Cheer-ocracy",
+                "The Arcane Punks (inversely)"
+              ]
+            }
+          ],
+          "archetype_pattern": "Success to the Successful",
+          "equilibrium_possibility": false
+        }
+      ],
+      "tone_and_mood": {
+        "primary_atmosphere": "Adventurous and comedic, with moments of genuine teen angst.",
+        "emotional_palette": [
+          "Exhilaration",
+          "Anxiety",
+          "Nostalgia",
+          "Satirical amusement",
+          "Camaraderie"
+        ],
+        "sensory_signatures": {
+          "visual": "Saturated neon colors, lens flare, big hair, denim and leather, Trapper Keeper-inspired geometry.",
+          "auditory": "A constant soundtrack of synth-pop, power ballads, and the distant sound of Skirmishball explosions.",
+          "tactile": "Cool leather, worn denim, sticky soda spills, the static charge of powerful magic.",
+          "olfactory": "Hairspray, cheap pizza, bubble gum, and the ozone tang of spent spell-energy."
+        }
+      },
+      "causal_history": {
+        "origin_myth": {
+          "event_description": "The First Prom. In the dawn of time, all Clout was unified. The First Prom King and Queen were beings of immense power. The King, in an act of ultimate vanity, tried to cast a spell to make the dance last forever, drawing all Clout into himself. The cosmic strain was too much, resulting in the 'Cloutaclysm.'",
+          "cosmic_law_manifestation": "This event was the ultimate violation of the Poser's Paradox. The King 'tried too hard' on a cosmic scale. The resulting Clout-expenditure was so vast it shattered the unified field of Clout into the current system, creating the laws as cosmic 'scar tissue' to prevent it from happening again.",
+          "initial_stock_states": [
+            "Global_Clout_Pool: Infinite (pre-shattering)",
+            "Average_Individual_Clout: N/A"
+          ],
+          "first_paradox_emergence": "The King's final, failed spell. He had the power to do it, but the act of using it destroyed his power and shattered reality."
+        },
+        "key_historical_turning_points": [
+          {
+            "era_name": "The Great Bummer (c. 400-500 BA - Before Aguefort)",
+            "event": "A prolonged period of anti-magic sentiment and extreme cynicism caused the Global_Clout_Pool to plummet.",
+            "trigger": "Global_Clout_Pool fell below the critical threshold of 100,000 Creds.",
+            "stock_changes": [
+              {
+                "stock_name": "Global_Clout_Pool",
+                "change_magnitude": -90,
+                "change_direction": "decrease"
+              }
+            ],
+            "world_state_before": "A flamboyant, magic-heavy era of warring cliques.",
+            "world_state_after": "A grey, mundane world. Magic was weak and unreliable. Society was drab and joyless. Referred to as 'The Flannel Age'.",
+            "irreversible_consequences": [
+              "Lost magical arts, forgotten trends, the birth of 'Dork-Magic' as a way to function without Clout."
+            ]
+          },
+          {
+            "era_name": "The Founding of Aguefort (Year 0)",
+            "event": "A council of fantasy races founded Aguefort Adventuring Academy as a 'Fix that Fails' to the Great Bummer.",
+            "trigger": "A charismatic hero created a new, exciting trend (Adventuring) that created a positive flow into the Global_Clout_Pool.",
+            "stock_changes": [
+              {
+                "stock_name": "Global_Clout_Pool",
+                "change_magnitude": 500,
+                "change_direction": "increase"
+              },
+              {
+                "stock_name": "Societal_Conformity_Index",
+                "change_magnitude": 50,
+                "change_direction": "increase"
+              }
+            ],
+            "world_state_before": "The end of the Great Bummer, cautious optimism.",
+            "world_state_after": "The current era. Magic returned, but became institutionalized and codified within the high school system, reinforcing the Central Paradox more than ever.",
+            "irreversible_consequences": [
+              "The fate of the world is now tied to the social dynamics of a single school."
+            ]
+          }
+        ],
+        "current_era": {
+          "era_name": "The Aguefort Era (38 AA - After Aguefort)",
+          "defining_characteristic": "A precarious balance of power between school cliques, with the faculty trying to maintain order against the constant threat of social meltdowns with world-altering consequences.",
+          "current_stock_snapshot": [
+            "Global_Clout_Pool: 750,000 Creds",
+            "Average_Individual_Clout: 50 Creds",
+            "Societal_Conformity_Index: 65%"
+          ],
+          "dominant_feedback_loop": "A 'Success to the Successful' loop where popular cliques (Jocks, Cheer-ocracy) accumulate Clout, which they use to set trends that further increase their Clout.",
+          "stability_assessment": "Chaotic but temporarily stable, like a house of cards in a gentle breeze."
+        }
+      },
+      "proto_lexicon": {
+        "description": "A fusion of 80s slang and fantasy terminology, reflecting the world's core duality. The phonetics are sharp and percussive.",
+        "core_morphemes": [
+          {
+            "morpheme": "Rad-",
+            "meaning": "Power, coolness, high Clout",
+            "phonetic_notes": "as in 'radical'",
+            "semantic_field": "magic, heroism, success",
+            "positive_negative_neutral": "positive"
+          },
+          {
+            "morpheme": "Gnar-",
+            "meaning": "Dangerous, difficult, awesome",
+            "phonetic_notes": "as in 'gnarly'",
+            "semantic_field": "monsters, challenges, epic feats",
+            "positive_negative_neutral": "neutral"
+          },
+          {
+            "morpheme": "-fort",
+            "meaning": "Place of gathering, institution",
+            "phonetic_notes": "as in 'fortress'",
+            "semantic_field": "locations, buildings",
+            "positive_negative_neutral": "neutral"
+          },
+          {
+            "morpheme": "Stax-",
+            "meaning": "Status, power, magical energy",
+            "phonetic_notes": "as in 'status' or 'stacks'",
+            "semantic_field": "social hierarchy, magic",
+            "positive_negative_neutral": "neutral"
+          },
+          {
+            "morpheme": "Vex-",
+            "meaning": "Problem, challenge, quest",
+            "phonetic_notes": "as in 'vexing'",
+            "semantic_field": "conflict, adventure",
+            "positive_negative_neutral": "negative"
+
+          },
+          {
+            "morpheme": "Wiz-",
+            "meaning": "Magic, knowledge, intelligence",
+            "phonetic_notes": "as in 'wizard'",
+            "semantic_field": "arcane arts, intellect",
+            "positive_negative_neutral": "neutral"
+          },
+          {
+            "morpheme": "Bogus-",
+            "meaning": "False, illusionary, uncool",
+            "phonetic_notes": "as in 'bogus'",
+            "semantic_field": "deception, failure, social death",
+            "positive_negative_neutral": "negative"
+          },
+          {
+            "morpheme": "Hesh-",
+            "meaning": "Rebellious, outcast, alternative",
+            "phonetic_notes": "as in 'hesher'",
+            "semantic_field": "individuality, forbidden arts",
+            "positive_negative_neutral": "neutral"
+          },
+          {
+            "morpheme": "Chro-",
+            "meaning": "Time, history, tradition",
+            "phonetic_notes": "as in 'chrono'",
+            "semantic_field": "lore, rules, the past",
+            "positive_negative_neutral": "neutral"
+          },
+          {
+            "morpheme": "-nym",
+            "meaning": "Name, reputation, identity",
+            "phonetic_notes": "as in 'synonym'",
+            "semantic_field": "identity, social standing",
+            "positive_negative_neutral": "neutral"
+          }
+        ],
+        "naming_rules": {
+          "compound_patterns": [
+            "Prefix-Root (Rad-stax: powerful status)",
+            "Root-Suffix (Ague-fort: place of challenge)",
+            "Descriptor + Noun (Bogus-Vex: a false quest)"
+          ],
+          "phonological_constraints": [
+            "Avoid soft, flowing sounds. Emphasize hard consonants and sharp vowels.",
+            "Double vowels are rare and usually indicate something ancient or uncool."
+          ],
+          "historical_drift_patterns": [
+            "'Gnar-' often softens to 'Nar-' or even 'Ar-'.",
+            "Ending '-fort' can be clipped to '-ert' in casual speech (e.g., 'Aguert')."
+          ]
+        }
+      }
+    },
+    "layer_2_world_shape": {
+      "world_type": {
+        "structure": "A single primary continent, Solace, surrounded by the Endless Ocean of Angst.",
+        "cosmic_law_reason": "The Law of Social Gravity dictates that people cluster together. The world hasn't expanded because it's not 'cool' to be an explorer or colonist; all the action (and Clout) is in one place.",
+        "scale_implications": {
+          "travel_time_between_regions": "Typically a few hours in an enchanted Trans-Am or on a charmed dirt bike. Walking is social suicide.",
+          "isolation_vs_connectivity": "Extremely high connectivity. Rumors and trends spread almost instantly via magical means, making the entire continent feel like one giant, inescapable high school."
+        }
+      },
+      "geomythic_origin": {
+        "event_name": "The Cloutaclysm",
+        "event_description": "The First Prom King's failed spell to make the prom eternal. The backlash of Clout energy was a 'Power Ballad' of such cosmic force that it didn't just shatter the Clout-field, it physically reshaped the bland, primordial landscape into a reflection of its own adolescent turmoil.",
+        "cosmic_law_at_scale": "The Poser's Paradox, manifested on a creator-god scale. The ultimate 'try-hard' move resulted in the ultimate Clout expenditure, which became raw creation energy.",
+        "stock_involvement": [
+          {
+            "stock_name": "Global_Clout_Pool",
+            "value_during_event": "Near-infinite",
+            "consequence": "The expenditure of this stock provided the raw energy for creation, but also created the fundamental scarcity that defines the modern world."
+          }
+        ],
+        "permanent_scars": [
+          "The Jock Peaks (mountains of petrified aggression)",
+          "The River of Tears (a literal river of angst-ridden soda)",
+          "The Petrified Hairspray Forests"
+        ]
+      },
+      "regions": [
+        {
+          "name": {
+            "current": "Elmville",
+            "etymology": "A deliberately bland, archetypal suburban name chosen to represent the 'default' social setting.",
+            "historical_names": [
+              "Fort Kickass (c. 12 AA)"
+            ]
+          },
+          "terrain_and_climate": {
+            "primary_biome": "Suburban Sprawl",
+            "climate_type": "Magically Temperate",
+            "unusual_characteristics": "The weather is influenced by the collective mood of Aguefort Academy. Exam week brings thunderstorms; pep rallies bring sunny skies.",
+            "geomythic_causation": "Elmville is built on a 'node' of perfect social neutrality, a remnant of the pre-Cloutaclysm world. This stability is why Aguefort was founded here."
+          },
+          "defining_geomythic_feature": {
+            "feature_name": "The Heartbreak Hills",
+            "physical_description": "A series of rolling hills on the edge of town that gently weep a sparkling, carbonated mist every evening. The grass is perpetually damp.",
+            "origin_event": "Formed from the collective sorrow of the First Prom Queen when the King's spell failed.",
+            "cosmic_law_signature": "A massive, permanent manifestation of social emotion creating a physical effect. A landmark of ambient sadness.",
+            "current_state": "Stable.",
+            "accessibility": "Perfectly safe. A popular spot for dramatic breakups and angsty poetry.",
+            "local_effects": [
+              "Casting emotional magic (charms, fears) is amplified here."
+            ]
+          },
+          "resource_stocks": [
+            {
+              "stock_name": "Suburban_Boredom_Stock",
+              "resource_type": "abstract_concept",
+              "physical_form": "A tangible sense of ennui that hangs in the air. Can be 'harvested' by performing mundane chores.",
+              "extraction_method": "Ritualistically mowing lawns, washing cars, or doing homework.",
+              "current_abundance": 8000,
+              "depletion_rate": 100,
+              "regeneration_rate": 150,
+              "regeneration_mechanism": "The sheer, unrelenting nature of suburban life.",
+              "connected_to_global_stock": "Acts as a raw material for 'Dork-Magic'.",
+              "extraction_side_effects": [
+                "Temporary loss of Clout."
+              ],
+              "controlled_by_faction": null,
+              "black_market_value": "Low, but essential for Arcane Punks.",
+              "unique_properties": [
+                "Can be distilled into potions of patience or focus."
+              ],
+              "artifact_applications": [
+                "Fuel for golem-like constructs made of lawn gnomes."
+              ]
+            }
+          ],
+          "local_problem": {
+            "description": "A turf war between skateboard-riding Gnomes and BMX-riding Dwarves over control of the best cul-de-sacs for practicing tricks.",
+            "root_cause_stock": "A localized scarcity of 'Prime Hangout Real Estate' stock.",
+            "affected_population": "Anyone trying to drive home without hitting a magical ramp.",
+            "attempted_solutions": [
+              "The Faculty declared cul-de-sacs a 'No-Shred Zone', which was immediately ignored."
+            ],
+            "escalation_trajectory": "The conflict is escalating into enchanted graffiti and minor trap-spells on the pavement."
+          },
+          "mood_and_atmosphere": {
+            "emotional_tone": "A mix of nostalgic comfort and deep-seated boredom.",
+            "characteristic_sensory_details": "The smell of cut grass and asphalt, the sound of distant lawnmowers and teenagers arguing.",
+            "first_impression": "Perfectly manicured lawns, identical houses, and an almost screamingly normal facade that barely hides the magical chaos underneath."
+          },
+          "strategic_importance": {
+            "military_value": "Zero. An open battle here would wreck property values, the ultimate taboo.",
+            "economic_value": "The center of all commerce and daily life.",
+            "symbolic_value": "Represents the 'normalcy' that all social factions either aspire to, rebel against, or try to control."
+          }
+        }
+      ],
+      "major_landmarks": [
+        {
+          "name": {
+            "current": "Aguefort Adventuring Academy",
+            "etymology": "Ague- (from Gnar-, 'challenge') + -fort ('place of'). The Place of Challenge."
+          },
+          "location": "Elmville",
+          "landmark_type": "Constructed",
+          "physical_description": "A sprawling campus that looks like a stereotypical American high school designed by a wizard. Towers have letterman jackets draped on them, the library has gothic arches and uncomfortable wooden chairs, and the football field is a sanctioned combat arena.",
+          "scale": "Vast, with several wings, dungeons (for detention), and magical extensions.",
+          "origin": {
+            "creating_event": "The Founding of Aguefort, at the end of the Great Bummer.",
+            "cosmic_law_involved": "The Law of Social Gravity. It was designed to be the 'coolest' place in the world to concentrate Clout and restart magic.",
+            "responsible_entity": "The Council of Founders (an elf, dwarf, orc, and gnome).",
+            "purpose_when_created": "To be a crucible for forging heroes and a stable engine for Clout generation."
+          },
+          "current_state": {
+            "condition": "Pristine on the surface, but riddled with magical graffiti, secret passages, and the occasional dimensional rift in a locker.",
+            "current_function": "The single most important institution in the world.",
+            "accessibility": "Open to students, faculty, and accredited visitors. Heavily warded against uncool intruders.",
+            "hazards": [
+              "Hallway stampedes between classes",
+              "Bully-wugs",
+              "Pop quizzes"
+            ]
+          },
+          "systemic_role": {
+            "associated_stocks": [
+              "Global_Clout_Pool",
+              "Average_Individual_Clout"
+            ],
+            "flow_contribution": "It is a massive Clout 'transformer.' It takes in raw adolescent ambition and anxiety and outputs trained adventurers and concentrated Clout flows.",
+            "influence_radius": "Global. What happens at Aguefort affects the entire world."
+          },
+          "secrets": [
+            "The school was built on the ruins of the First Prom King's palace.",
+            "The Principal is magically bound to the school's structural integrity."
+          ],
+          "adventure_potential": "It is the central hub for all adventures, quests, and social conflict.",
+          "unique_phenomenon": "The school's 'spirit level' is a measurable magical field. During pep rallies, the walls literally glow with Clout."
+        },
+        {
+          "name": {
+            "current": "The Mall of Many Doors",
+            "etymology": "A literal description."
+          },
+          "location": "A short drive from Elmville",
+          "landmark_type": "Hybrid",
+          "physical_description": "A classic 80s shopping mall, complete with a food court, arcade, and anchor stores. However, some storefronts are shimmering portals, and the janitors are actually planar custodians.",
+          "scale": "Finite on the outside, infinite on the inside.",
+          "origin": {
+            "creating_event": "A side effect of the Cloutaclysm. A nexus of 'what if' possibilities and alternate trends that couldn't exist in the main reality.",
+            "cosmic_law_involved": "Law of Social Gravity. Trends and ideas so powerful they create their own pocket dimensions.",
+            "responsible_entity": "Cosmic Accident",
+            "purpose_when_created": "None."
+          },
+          "current_state": {
+            "condition": "Chaotic but managed. The 'Store Directory' is a constantly shifting map of dangerous and wondrous planes.",
+            "current_function": "A place to acquire rare goods, find shortcuts to distant lands, or get hopelessly lost.",
+            "accessibility": "Open to the public, but entering a 'door' is at your own risk.",
+            "hazards": [
+              "Getting trapped in the 'Plane of Perpetual Plaid'",
+              "Bargain-hunting demons"
+            ]
+          },
+          "systemic_role": {
+            "associated_stocks": [
+              "Global_Clout_Pool"
+            ],
+            "flow_contribution": "A source of 'exotic' Clout from other realities, but also a potential drain if a particularly 'bogus' reality bleeds through.",
+            "influence_radius": "Planar."
+          },
+          "secrets": [
+            "The food court's central fountain is a direct tap to the elemental plane of soda."
+          ],
+          "adventure_potential": "Literally endless. 'Go to the mall' can be the start of any quest.",
+          "unique_phenomenon": "On certain days, a 'Midnight Madness Sale' causes random portals to open throughout the mall, mixing realities for a few chaotic hours."
+        }
+      ],
+      "other_planes_dimensions": [
+        {
+          "name": {
+            "current": "The Over-Social",
+            "etymology": "The realm 'above' the social world."
+          },
+          "plane_type": "Conceptual Space",
+          "physical_laws": {
+            "differences_from_material": [
+              "It is a realm of pure thought and reputation. Physical form is determined by one's self-image and how others perceive you."
+            ],
+            "dominant_cosmic_law": "The Law of Social Gravity is absolute here. The plane's entire geography is shaped by wells of Clout.",
+            "survivability": "Mortals can only survive for short periods, as their sense of self can be dissolved by the overwhelming psychic pressure of pure status."
+          },
+          "systemic_role": {
+            "stock_relationship": "It is the ultimate SOURCE and ideal state for the Global_Clout_Pool. All Clout aspires to return here.",
+            "flow_into_material": "Inspiration, new trends, 'Big Rad Energy'.",
+            "flow_out_of_material": "The Clout of legendary heroes and concepts that have become mythic.",
+            "feedback_loop_type": "Balancing. It absorbs excess Clout to prevent Radical Eras from becoming permanent."
+          },
+          "access_points": [
+            {
+              "location": "At the center of massive social events (e.g., the Prom of the Century).",
+              "access_method": "Achieving a state of transcendent coolness.",
+              "stability": "Random and momentary.",
+              "guarded_by": "The Bouncers of Perception"
+            }
+          ],
+          "inhabitants": [
+            "Archetypes of Cool (The Rebel, The Star Athlete, The Mysterious Loner)",
+            "The First Prom Queen (allegedly)"
+          ],
+          "strategic_importance": "Controlling a rift to the Over-Social would allow a faction to inject pure, high-grade Clout into the world, crowning themselves kings.",
+          "catastrophic_scenario": "If the barrier weakens, the raw conceptual pressure could erase individuality on a massive scale, forcing everyone into idealized archetypes."
+        },
+        {
+          "name": {
+            "current": "The Detention Dimension",
+            "etymology": "A literal name given by the first student banished there."
+          },
+          "plane_type": "Parallel Reality",
+          "physical_laws": {
+            "differences_from_material": [
+              "Time moves differently, usually much slower. A one-hour detention can feel like a decade.",
+              "Magic is nullified. It is a realm of pure, crushing mundanity."
+            ],
+            "dominant_cosmic_law": "An anti-paradox zone. There is no Clout, therefore there is no power, and no way to use power to lose it. It is perfect stasis.",
+            "survivability": "Survivable, but psychologically torturous. The primary danger is boredom."
+          },
+          "systemic_role": {
+            "stock_relationship": "The ultimate SINK for Clout. The act of 'giving detention' is a flow that removes a person's Clout from the material plane and shunts it here, where it is nullified.",
+            "flow_into_material": "Nothing. That's the point.",
+            "flow_out_of_material": "The Clout of anyone assigned detention. Also, lost homework, forgotten fads, and anything deemed 'uncool' by the faculty.",
+            "feedback_loop_type": "Balancing. It's the Faculty's primary tool for removing disruptive (high or low Clout) elements from the system."
+          },
+          "access_points": [
+            {
+              "location": "Detention Room, Aguefort Academy, Room 101.",
+              "access_method": "Being given a detention slip by a faculty member.",
+              "stability": "Permanent, unfortunately.",
+              "guarded_by": "A very tired-looking Golem made of chalk."
+            }
+          ],
+          "inhabitants": [
+            "The Forgotten (students from past decades who never left)",
+            "The First Prom King (rumored)"
+          ],
+          "strategic_importance": "It is a weapon of social annihilation. Banishing a rival here is the ultimate power move for the Faculty.",
+          "catastrophic_scenario": "If the dimension ever becomes 'full,' it could rupture, releasing decades of concentrated 'uncoolness' and forgotten entities back into the world, triggering another Great Bummer."
+        }
+      ]
+    },
+    "layer_3_power_web": {
+      "factions": [
+        {
+          "identity": {
+            "name": {
+              "formal": "The Faculty of Aguefort Academy",
+              "etymology": "N/A",
+              "colloquial": "The Man"
+            },
+            "type": "Magocratic Bureaucracy",
+            "founding_date": "0 AA",
+            "founder": "The Council of Founders",
+            "symbol": {
+              "description": "An open book with a ruler laid firmly across its pages.",
+              "symbolism": "Knowledge must be constrained by order.",
+              "display_context": "On banners, uniforms, and detention slips."
+            }
+          },
+          "systemic_goal": {
+            "target_stock": "Aguefort_Stability_Index",
+            "desired_state": "As close to 100% as possible.",
+            "philosophical_justification": "Without order, the chaotic nature of Clout will lead to another Cloutaclysm. We are the guardians of reality.",
+            "ultimate_vision": "A world where every student graduates on time, all quests are properly sanctioned, and nobody runs in the hallways.",
+            "opposition_to_paradox": "They try to manage the paradox by creating rules for how power can be used, which is a 'Fix that Fails' as it just makes rule-breaking cooler."
+          },
+          "methods_and_flows": {
+            "primary_flows": [
+              {
+                "flow_name": "Detention Assignment",
+                "mechanism": "Assigning detention to rule-breakers. This is a magical act that opens a micro-rift to the Detention Dimension.",
+                "target_stocks_modified": [
+                  {
+                    "stock_name": "Target's_Individual_Clout",
+                    "magnitude_per_cycle": -50,
+                    "intentional": true
+                  },
+                  {
+                    "stock_name": "Detention_Dimension_Fullness",
+                    "magnitude_per_cycle": 1,
+                    "intentional": false
+                  }
+                ],
+                "resource_cost": {
+                  "input_stocks_consumed": []
+                },
+                "side_effects": [
+                  {
+                    "unintended_stock": "Detention_Dimension_Fullness",
+                    "magnitude": 1,
+                    "awareness_level": "aware_but_ignored"
+                  }
+                ],
+                "scalability": "Limited by the number of faculty and their willingness to do paperwork."
+              }
+            ],
+            "infrastructure": [
+              {
+                "structure_name": "The Permanent Record",
+                "function": "A massive, magically-linked filing system that tracks every student's Clout. It acts as the anchor for the Detention system.",
+                "locations": [
+                  "The Principal's Office"
+                ],
+                "vulnerability": "If it were destroyed, all detentions would be voided and the faculty's authority would crumble."
+              }
+            ]
+          },
+          "controlled_resources": {
+            "primary_stocks": [
+              {
+                "stock_name": "School_Infrastructure_Integrity",
+                "control_percentage": 100,
+                "control_method": "Legal_ownership",
+                "contestation_level": "uncontested"
+              }
+            ]
+          },
+          "organization": {
+            "leadership_structure": "Principal Chronos at the top, with Heads of Departments (e.g., Head of Heroics, Head of Spell-Ed) below him.",
+            "decision_making": "Slow, committee-based, bureaucratic.",
+            "membership_requirements": [
+              "A teaching credential from the Sorcerous Suburbs",
+              "A high tolerance for teenage nonsense"
+            ],
+            "membership_size": "Approx. 100",
+            "internal_stability": "Unified in purpose, but prone to petty departmental rivalries."
+          },
+          "relationships": {
+            "primary_rival": {
+              "faction_name": "The Arcane Punks",
+              "nature_of_conflict": "Ideological. Order vs. Chaos. They see the Punks as a direct threat to the stability of the system.",
+              "conflict_type": "Ideological",
+              "escalation_state": "Cold_war"
+            },
+            "allies": [],
+            "puppets_or_infiltrated": [
+              "The Hall Monitors Guild"
+            ],
+            "interaction_matrix_row": [
+              {
+                "other_faction": "The Jock-Lords",
+                "relationship_type": "Symbiotic",
+                "dominant_stock_interaction": "Jocks enforce a kind of social order, which the Faculty tolerates. Faculty provides the arena (Skirmishball field) for Jocks to gain Clout.",
+                "flow_interaction": "Faculty looks the other way on minor Jock infractions in exchange for them keeping more chaotic elements in line."
+              },
+              {
+                "other_faction": "The Arcane Punks",
+                "relationship_type": "Hostile",
+                "dominant_stock_interaction": "Faculty actively tries to drain the Punks' Clout via detention.",
+                "flow_interaction": "Faculty bans 'Dork-Magic' items, which the Punks then create and distribute, increasing their rebellious Clout."
+              },
+              {
+                "other_faction": "The Cheer-ocracy",
+                "relationship_type": "Competitive",
+                "dominant_stock_interaction": "Both want to control student behavior, but for different reasons (order vs. trends).",
+                "flow_interaction": "Faculty approves or denies Cheer-ocracy events (dances, rallies), giving them leverage over their Clout-generating flows."
+              }
+            ]
+          },
+          "public_face": {
+            "stated_mission": "To provide a safe, structured environment for the heroes of tomorrow.",
+            "public_reputation": {
+              "among_common_folk": "Respected but feared.",
+              "among_elite": "A necessary, if tiresome, institution.",
+              "among_scholars": "Bureaucratic and stifling innovation."
+            },
+            "propaganda_methods": [
+              "Morning announcements",
+              "Inspirational posters",
+              "The Student Handbook"
+            ]
+          },
+          "secrets_and_corruptions": [
+            {
+              "secret_type": "Concealed Method",
+              "description": "The Detention Dimension is reaching its capacity. They are aware of the risk of an 'overflow' but have no other way to maintain order and are actively covering it up.",
+              "actual_systemic_effect": "Their primary tool for maintaining stability (the 'Detention Assignment' flow) is now the single greatest threat to it, a perfect 'Fixes that Fail' scenario.",
+              "knowledge_distribution": "Only Principal Chronos and a few senior faculty members know the full extent of the danger.",
+              "discovery_consequence": "Mass panic. A collapse of the Faculty's authority. A potential 'Jailbreak' quest to free powerful entities from the dimension before it bursts."
+            }
+          ],
+          "player_interaction_vectors": {
+            "join_requirements": [
+              "Impossible for students."
+            ],
+            "available_missions": [
+              "Confiscate forbidden items",
+              "Report rule-breakers",
+              "Chaperone a school dance"
+            ],
+            "rewards_for_service": {
+              "material": [
+                "Hall passes",
+                "Minor grade-bumps"
+              ],
+              "knowledge": [
+                "Access to student files"
+              ],
+              "status": "Being a 'teacher's pet', a source of negative Clout."
+            },
+            "betrayal_opportunities": [
+              "Leaking the truth about the Detention Dimension",
+              "Destroying the Permanent Record"
+            ],
+            "critical_vulnerability": "Their authority is based entirely on the system they've created. Exposing its flaws or contradictions would shatter it."
+          },
+          "artifacts_and_signature_items": [
+            {
+              "item_name": "The Standardized Detention Slip",
+              "item_type": "Consumable",
+              "function": "A magical contract that, when filled out and handed to a student, triggers the 'Detention Assignment' flow, draining their Clout.",
+              "creation_method": "Printed in the faculty lounge on a mimeograph powered by sighs.",
+              "availability": "Faction_exclusive",
+              "appearance": "A flimsy piece of paper filled with bureaucratic checkboxes.",
+              "mechanical_properties": {
+                "stock_effects": [
+                  {
+                    "affected_stock": "Target's_Individual_Clout",
+                    "effect_magnitude": -50,
+                    "duration": "Permanent until detention is served"
+                  }
+                ],
+                "cosmic_law_interaction": "It is a weaponized, bureaucratic application of the Poser's Paradox, punishing someone for being caught 'trying' to break a rule."
+              }
+            }
+          ]
+        }
+      ],
+      "religions_and_deities": [
+        {
+          "identity": {
+            "deity_name": "The First Prom King and Queen",
+            "deity_etymology": "Literal titles.",
+            "titles": [
+              "The Archetypes",
+              "The Trendsetters",
+              "The Eternally Popular"
+            ],
+            "domain": "Popularity, Conformity, Social Events, Young Love",
+            "personality": "Seen as idealized, perfect, yet tragically distant figures.",
+            "appearance": "Depicted as impossibly handsome and beautiful figures in glowing formal wear, their faces always slightly obscured by lens flare."
+          },
+          "doctrine_and_influence": {
+            "core_belief": "The path to power and enlightenment is to be popular. Conformity is a virtue, and being a trendsetter is the highest calling.",
+            "interpretation_of_cosmic_law": "The cosmic laws are a gift from them to guide their followers. The Poser's Paradox is a test to weed out the uncool.",
+            "prescribed_behaviors": [
+              {
+                "behavior": "Attend school dances and other social events.",
+                "systemic_consequence": {
+                  "affected_stocks": [
+                    {
+                      "stock_name": "Global_Clout_Pool",
+                      "flow_direction": "increase",
+                      "magnitude": "medium"
+                    },
+                    {
+                      "stock_name": "Societal_Conformity_Index",
+                      "flow_direction": "increase",
+                      "magnitude": "medium"
+                    }
+                  ]
+                },
+                "ritual_frequency": "Seasonal"
+              }
+            ],
+            "forbidden_actions": [
+              "Missing prom.",
+              "Wearing clashing colors.",
+              "Being an individual."
+            ],
+            "path_to_divine_favor": "Being elected Prom King or Queen."
+          },
+          "organization": {
+            "church_structure": "Informal, enforced by the Cheer-ocracy and other popular cliques.",
+            "holy_sites": [
+              "The school gymnasium",
+              "Lover's lanes",
+              "The Mall"
+            ],
+            "priesthood_requirements": [
+              "Must be on the prom court."
+            ],
+            "relationship_to_secular_power": "It IS the secular power structure of the student body."
+          },
+          "symbols_and_practices": {
+            "holy_symbol": {
+              "description": "A disco ball that sheds glitter-like light.",
+              "meaning": "The reflection of all, unified in a single, glorious purpose.",
+              "power": "Can be used to cast wide-area charm spells."
+            },
+            "sacred_texts": [
+              "Past yearbooks"
+            ],
+            "key_rituals": [
+              {
+                "ritual_name": "The Prom",
+                "purpose": "To elect the new avatars of the deities and reset the social order for the next year.",
+                "stock_flow_effect": "Causes a massive spike in the Global_Clout_Pool and resets the Societal_Conformity_Index to a new baseline.",
+                "participants": "The entire senior class.",
+                "components_required": [
+                  "An awkward theme",
+                  "A bad DJ",
+                  "Spiked punch"
+                ]
+              }
+            ]
+          },
+          "actual_nature": {
+            "existence_status": "Anthropomorphized_force. They were real once, but are now just concepts that the system uses to perpetuate itself.",
+            "true_power_level": "They have no will of their own, but the belief in them has immense power.",
+            "secret_truth": "The First Prom King was not a hero. He was a tyrant who caused the Cloutaclysm. The official religion is a cover-up.",
+            "actual_stock_effect": "Worship reinforces the very paradox that traps everyone, making true freedom or change impossible. It's a 'Shifting the Burden' archetype on a spiritual level.",
+            "discrepancy_explanation": "History is written by the popular kids."
+          },
+          "corruption_or_system_anomaly": {
+            "description": "The First Prom King is not a distant, benevolent god. He is rumored to be a conscious entity trapped in the Detention Dimension, furious and plotting his return to a world that doesn't worship him correctly.",
+            "discoverable_evidence": [
+              "Fragmented messages scrawled on the bottom of detention desks.",
+              "Whispers from 'The Forgotten' who have met him."
+            ],
+            "consequences_of_exposure": "It would shatter the foundation of the dominant social order and could be seen as a call to arms for outcasts and rebels.",
+            "vested_interests_in_secrecy": [
+              "The Cheer-ocracy, whose power is derived from the official doctrine."
+            ]
+          },
+          "divine_artifacts": [
+            {
+              "artifact_name": "The Crown of the Prom King",
+              "form": "A cheap, plastic-looking crown that hums with unbearable power.",
+              "purported_power": "Grants the wearer ultimate popularity.",
+              "actual_mechanism": "It's a powerful Clout amplifier, but using it violates the Poser's Paradox so spectacularly that the wearer's Clout is immediately drained to zero, turning them into a nobody.",
+              "location": "Lost after the Cloutaclysm.",
+              "creation_myth": "The crown worn by the First Prom King himself."
+            }
+          ]
+        }
+      ]
+    },
+    "layer_4_living_world": {
+      "species": [
+        {
+          "species_name": {
+            "common": "Elves",
+            "etymology": "N/A",
+            "self_designation": "The Beautiful People"
+          },
+          "biological_profile": {
+            "physical_description": "Tall, slender, with impeccable features and naturally perfect hair. Often have a faint, glittery sheen to their skin.",
+            "average_lifespan": "Effectively immortal as long as they remain popular.",
+            "reproduction": "Complicated social contracts.",
+            "sensory_capabilities": [
+              "Can perceive subtle shifts in the Global_Clout_Pool as a pleasant or unpleasant hum."
+            ],
+            "unique_biology": "Their physical well-being is directly tied to their Individual_Clout stock. A social snub can cause them to physically wilt, while a compliment can heal minor wounds."
+          },
+          "cosmic_law_interaction": {
+            "natural_relationship": "They are living embodiments of the Law of Social Gravity.",
+            "unique_perception": "They see the world as a complex web of social obligations and Clout flows.",
+            "vulnerability": "Extremely vulnerable to the Poser's Paradox. An elf trying hard is a truly pathetic sight.",
+            "advantage": "High base Clout. They start life on third base."
+          },
+          "psychological_profile": {
+            "baseline_cognition": "Hyper-aware of social cues, trends, and hierarchies.",
+            "emotional_range": "Intense but fleeting. Prone to melodrama.",
+            "communication_style": "Indirect, coded language, backhanded compliments.",
+            "memory_and_learning": "Perfect memory for social slights, poor memory for academic subjects."
+          },
+          "population_dynamics": {
+            "total_population_stock": "c. 5,000 in the Elmville area",
+            "population_distribution": [
+              "Concentrated in the wealthy 'Preppy Shores' region."
+            ],
+            "growth_flows": {
+              "birth_rate": 0.01,
+              "death_rate": "Variable, based on social scandals",
+              "net_change": "stable"
+            },
+            "threat_level": "Low, but a major social catastrophe could be an extinction-level event."
+          },
+          "role_in_world_system": "They are the primary drivers of the 'Success to the Successful' archetype, acting as the core of the Cheer-ocracy and other high-Clout cliques."
+        },
+        {
+          "species_name": {
+            "common": "Orcs",
+            "etymology": "N/A",
+            "self_designation": "The Team"
+          },
+          "biological_profile": {
+            "physical_description": "Large, muscular, with varying skin tones (greens, greys). Often adorned with team logos and war paint.",
+            "average_lifespan": "60 years, or until they graduate.",
+            "reproduction": "Direct and straightforward.",
+            "sensory_capabilities": [
+              "Can smell fear, which they find appetizing."
+            ],
+            "unique_biology": "Their physical strength increases with their team's 'Morale' stock, a localized form of Clout."
+          },
+          "cosmic_law_interaction": {
+            "natural_relationship": "They gain Clout through physical dominance and victory in sports, a very direct application of power.",
+            "unique_perception": "View the world in terms of 'us vs. them'.",
+            "vulnerability": "They struggle with tasks requiring subtlety, making them vulnerable to social manipulation.",
+            "advantage": "Their brand of power (physical intimidation) is less affected by the Poser's Paradox, as 'trying hard' in a physical contest is expected and rewarded."
+          },
+          "psychological_profile": {
+            "baseline_cognition": "Direct, goal-oriented, tactical.",
+            "emotional_range": "Anger, joy, loyalty. Not much in between.",
+            "communication_style": "Loud. Grunts are a complex language.",
+            "memory_and_learning": "Excellent muscle memory for plays, poor memory for names of non-Jocks."
+          },
+          "population_dynamics": {
+            "total_population_stock": "c. 7,000",
+            "population_distribution": [
+              "Near stadiums, gyms, and the Jock Peaks."
+            ],
+            "growth_flows": {
+              "birth_rate": 0.03,
+              "death_rate": 0.02,
+              "net_change": "increasing"
+            },
+            "threat_level": "Low."
+          },
+          "role_in_world_system": "They form the backbone of the Jock-Lords, acting as the muscle that enforces the social order."
+        }
+      ],
+      "cultures": [
+        {
+          "identity": {
+            "culture_name": {
+              "endonym": "The Squad",
+              "etymology": "N/A",
+              "exonym": "The Cheer-ocracy"
+            },
+            "primary_species": "Elves, with some high-Clout humans.",
+            "geographic_base": [
+              "The best lunch tables",
+              "The Preppy Shores"
+            ],
+            "population_size": "c. 50 core members, 500 followers"
+          },
+          "formation_history": {
+            "origin_event": "The first pep rally after Aguefort's founding.",
+            "founding_pressures": [
+              "The need to control and direct the flow of the newly resurgent Global_Clout_Pool."
+            ],
+            "key_adaptations": "Mastery of social manipulation, trend-setting, and wide-area charm magic.",
+            "defining_trauma_or_triumph": "The 'Fashion Cataclysm of '25 AA', when they successfully made parachute pants cool, proving their power over reality itself."
+          },
+          "core_values_framework": {
+            "derived_from": "The pressure to maintain their elite status at the top of the Social Gravity well.",
+            "value_dimensions": [
+              {
+                "dimension": "Communitarianism vs. Individualism",
+                "position": "Hyper-Communitarian",
+                "manifestation": "The group's status is everything. Individual desires are secondary. 'There is no 'I' in 'Team,' but there is in 'Cheer Captain'.'",
+                "survival_logic": "Their power is collective. A split in the Squad would be catastrophic for their Clout."
+              },
+              {
+                "dimension": "Universalism vs. Particularism",
+                "position": "Hyper-Particularist",
+                "manifestation": "The rules that apply to others do not apply to them. 'That's social suicide... for you.'",
+                "survival_logic": "Maintaining their mystique and special status is key to keeping their Clout high."
+              }
+            ],
+            "ultimate_good": "Being at the top of the social pyramid.",
+            "ultimate_evil": "Being basic.",
+            "virtue_hierarchy": [
+              "Popularity",
+              "Attractiveness",
+              "Loyalty (to the Squad)"
+            ]
+          },
+          "traditions_and_rituals": [
+            {
+              "tradition_name": "The Pep Rally",
+              "type": "Crisis Response / Ritual",
+              "purpose": {
+                "stated": "To raise school spirit before a big game.",
+                "actual_systemic_function": "A massive ritual to generate a huge flow of Clout from the student body and direct it towards the Jock-Lords and themselves, reinforcing the existing power structure.",
+                "psychological_function": "Reaffirms their leadership and the social order."
+              },
+              "practice_details": "A synchronized performance of acrobatic cheers that are actually somatic components for a massive enchantment.",
+              "frequency": "Before every major Skirmishball game.",
+              "participants": "The Cheer-ocracy leads, the whole school participates (willingly or not).",
+              "consequences_of_abandonment": "A catastrophic drop in school-wide Clout, likely leading to a loss in the game and a social recession."
+            }
+          ],
+          "material_culture": {
+            "architecture": {
+              "style": "Clean, bright, minimalist.",
+              "materials": [
+                "Enchanted marble",
+                "Imported woods"
+              ],
+              "functional_adaptations": "Homes have 'gossip rooms' with magical sound-proofing and 'selfie walls' with permanent perfect lighting.",
+              "symbolic_elements": "Open floor plans to signify they have nothing to hide (they have everything to hide).",
+              "typical_structures": [
+                "McMansions",
+                "Exclusive clubhouses"
+              ]
+            },
+            "clothing_and_adornment": {
+              "typical_garments": "Whatever is currently fashionable, because they decide what is fashionable. Always clean, perfectly fitted.",
+              "material_sources": [
+                "Silk from prismatic worms",
+                "Leather from stylish beasts"
+              ],
+              "climate_adaptation": "Magic ensures they are never too hot or too cold.",
+              "status_indicators": "The specific brand they are wearing this week.",
+              "taboos": [
+                "Wearing last week's fashion."
+              ]
+            },
+            "art_and_aesthetics": {
+              "dominant_forms": [
+                "Fashion",
+                "Choreographed dance",
+                "Social media-style portraiture"
+              ],
+              "thematic_focus": "Themselves.",
+              "relationship_to_cosmic_law": "They are masters of the Law of Social Gravity, treating it as an art form."
+            }
+          },
+          "magical_worldview": {
+            "folk_interpretation": "Magic is a tool for self-expression and maintaining one's place.",
+            "relationship_to_official_doctrine": "They are the 'official doctrine' of the student body.",
+            "superstitions": [
+              "If you say a nerd's name three times in a mirror, they'll appear and ask you for help with homework."
+            ],
+            "magical_practices": [
+              {
+                "practice_name": "The Cutting Remark",
+                "believed_effect": "To put someone in their place.",
+                "actual_effect": "A minor but potent curse that drains a small amount of the target's Clout.",
+                "practitioner_requirements": [
+                  "Perfect timing",
+                  "An audience"
+                ]
+              }
+            ]
+          },
+          "social_structure": {
+            "organization_type": "Strict Hierarchy (Matriarchy)",
+            "power_distribution": "Led by a single Cheer Captain, whose word is law.",
+            "social_mobility": "Rigid. New members are chosen, not made.",
+            "family_structure": "The Squad is the family.",
+            "gender_roles": "Primarily, but not exclusively, female-led.",
+            "outsider_treatment": "Varies from condescending pity to open hostility."
+          },
+          "linguistic_signature": {
+            "unique_sayings": [
+              {
+                "phrase": "As if!",
+                "literal_meaning": "As if that would happen.",
+                "deeper_meaning": "A counter-spell used to deflect social attacks or unwelcome propositions.",
+                "usage_context": "When confronted with something uncool."
+              }
+            ],
+            "naming_conventions": "Names are often trendy, popular names of the era.",
+            "forbidden_words": [
+              "Moist",
+              "Pus",
+              "Homework"
+            ]
+          },
+          "inter_cultural_relations": [
+            {
+              "other_culture": "The Arcane Punks",
+              "relationship": "Contemptuous",
+              "historical_basis": "They represent everything the Cheer-ocracy opposes: individuality, effort, and bad fashion.",
+              "current_flashpoint": "The Punks' embrace of 'Dork-Magic' is creating an alternate source of power that the Cheer-ocracy cannot control."
+            }
+          ],
+          "player_interaction": {
+            "hospitality_level": "Cold and exclusive. They will only talk to you if you are useful or have high Clout.",
+            "quest_opportunities": [
+              "Sabotage a rival's prom dress",
+              "Spread a rumor",
+              "Secure a rare cosmetic potion"
+            ],
+            "learnable_skills": [
+              "Advanced social magic",
+              "The ability to weaponize gossip"
+            ],
+            "rewards_they_value": [
+              "Increased status",
+              "Exclusive invitations",
+              "Secrets about their rivals"
+            ]
+          }
+        }
+      ],
+      "economy_and_technology": {
+        "trade_system": {
+          "primary_trade_goods_stocks": [
+            {
+              "good_name": "Cheat Sheets",
+              "source_region": "The Library (Arcane Punks)",
+              "destination_regions": [
+                "The entire student body"
+              ],
+              "trade_volume_flow": 50,
+              "price_dynamics": {
+                "base_value": 10,
+                "volatility": "Crisis_driven (spikes before exams)",
+                "controlling_factors": [
+                  "Faculty crackdowns",
+                  "Difficulty of the test"
+                ]
+              },
+              "trade_route": {
+                "path": [
+                  "Secret locker passages",
+                  "Notes passed in class"
+                ],
+                "dangers": [
+                  "Hall Monitors",
+                  "Detention"
+                ],
+                "controlled_by": "The Arcane Punks"
+              }
+            }
+          ],
+          "trade_barriers": [
+            "Faculty confiscation policies",
+            "Jock-Lord extortion rackets"
+          ],
+          "black_markets": [
+            {
+              "location": "Behind the bleachers",
+              "forbidden_goods": [
+                "Dork-Magic components",
+                "Unsanctioned potions",
+                "Fake ID's for the tavern"
+              ],
+              "controlling_faction": "The Arcane Punks"
+            }
+          ]
+        },
+        "currency_system": {
+          "primary_currency": {
+            "name": "Creds",
+            "etymology": "Short for 'Street Credibility'.",
+            "physical_form": "Small, metallic tokens that are always cool to the touch and bear the insignia of a popular fad (e.g., a tiny boombox, a pair of sunglasses).",
+            "backing": "It is solidified Clout. Each coin contains a minuscule, transferable amount.",
+            "cosmic_law_connection": "It is the physical manifestation of the Global_Clout_Pool.",
+            "denominations": [
+              "1-Cred Bit",
+              "10-Cred Token",
+              "100-Cred Bar"
+            ],
+            "special_properties": "Flipping a Cred can give a minor bonus to social checks. Can be 'spent' to offset a tiny amount of Clout loss from the Poser's Paradox."
+          },
+          "alternative_exchange": [
+            "Favors",
+            "Secrets",
+            "Lunch money"
+          ],
+          "wealth_distribution": "Extreme. The popular cliques hold 90% of the Creds."
+        },
+        "technology_level": {
+          "overall_tier": "Magitech 80s",
+          "development_logic": "Technology is viable as long as it's 'cool'. Practical but ugly tech is shunned. The Law of Effortless Power means complex machines are often replaced by a simple, stylish spell.",
+          "suppressed_technologies": [
+            {
+              "technology": "The Internet",
+              "reason_suppressed": "The Faculty fears that a decentralized social network would shatter their control and the Law of Social Gravity, leading to chaos.",
+              "consequences_if_developed": "A total restructuring of the Clout economy."
+            }
+          ],
+          "peak_achievements": [
+            "The enchanted Trans-Am that runs on distilled coolness.",
+            "Boom-Boxes that can cast sonic spells.",
+            "The Walkman of Holding, which can store dozens of enchanted mixtapes."
+          ],
+          "technology_distribution": "The Dwarves and Gnomes build it, the Elves and Orcs buy it."
+        },
+        "magical_economy": {
+          "primary_magical_resource_stock": "Global_Clout_Pool",
+          "extraction_and_distribution": {
+            "harvesting_method": "Being cool, setting trends, winning competitions, throwing parties.",
+            "refining_process": "Clout is naturally refined by social consensus. The more people agree something is cool, the more potent the Clout associated with it becomes.",
+            "primary_producers": [
+              "The Cheer-ocracy (via trends)",
+              "The Jock-Lords (via victory)"
+            ],
+            "primary_consumers": [
+              "Every magic user in existence"
+            ]
+          },
+          "economic_loops": {
+            "reinforcing_loop": {
+              "description": "Using Clout to do something awesome (Law of Effortless Power) generates more Clout, which allows you to do more awesome things.",
+              "example": "A Jock-Lord uses his Clout to score the winning touchdown in Skirmishball. This victory makes him and his team more popular, increasing their Clout stock."
+            },
+            "balancing_loop": {
+              "description": "Using Clout overtly or for a desperate reason (Poser's Paradox) drains your Clout, making you less able to use magic.",
+              "example": "A wizard desperately casts a huge fireball to stop a monster in the middle of the quad. Everyone sees him sweating and chanting. He wins, but is branded a 'try-hard' and loses half his Clout."
+            }
+          },
+          "scarcity_state": "Adequate, but poorly distributed.",
+          "impact_of_scarcity": "Social stagnation, weak magic, general 'bummer' mood (The Great Bummer).",
+          "impact_of_abundance": "Social chaos, powerful and unstable magic, constant one-upmanship (Radical Eras)."
+        },
+        "infrastructure": {
+          "transportation": [
+            "Enchanted cars, skateboards, bikes",
+            "The School Bus (a slow, low-Clout option)",
+            "Hallway shortcuts through abandoned lockers"
+          ],
+          "communication": [
+            "Passing notes (can be enchanted)",
+            "Telepathic gossip",
+            "The P.A. system"
+          ],
+          "resource_storage": [
+            "Footlockers",
+            "Trappers Keepers of Holding"
+          ]
+        },
+        "labor_and_specialization": {
+          "key_professions": [
+            {
+              "profession_name": "Adventurer",
+              "function": "The 'sanctioned' use of Clout-based magic. Undertaking quests is one of the few ways to use power without losing status.",
+              "required_resources": [
+                "Individual_Clout"
+              ],
+              "produces": [
+                "Completed quests, monster parts, legendary stories (which generate Clout)"
+              ],
+              "social_status": "High, if you're successful.",
+              "relationship_to_cosmic_law": "Adventuring is a 'loophole' in the Poser's Paradox, as questing is an accepted form of 'trying'.",
+              "guild_or_organization": "Aguefort Adventuring Academy"
+            },
+            {
+              "profession_name": "Dork-Mancer",
+              "function": "A practitioner of 'Dork-Magic', powered by math, study, and raw boredom instead of Clout.",
+              "required_resources": [
+                "Suburban_Boredom_Stock",
+                "Obscure Rulebooks"
+              ],
+              "produces": [
+                "Reliable, but un-flashy magical effects. Minor constructs. Well-organized spreadsheets."
+              ],
+              "social_status": "Extremely low.",
+              "relationship_to_cosmic_law": "They are a walking rejection of the Central Paradox. Their power has no Clout cost, but also generates no Clout.",
+              "guild_or_organization": "The Arcane Punks (unofficially)"
+            }
+          ]
+        }
+      }
+    },
+    "layer_5_story_threads": {
+      "current_crises": [
+        {
+          "crisis_name": "The Detention Dimension Overflow",
+          "crisis_type": "Failed_balancing_loop",
+          "systemic_diagnosis": {
+            "primary_unstable_loop": {
+              "loop_description": "The Faculty's reliance on the 'Detention Assignment' flow to maintain the 'Aguefort_Stability_Index' has filled the 'Detention_Dimension_Fullness' stock beyond its capacity. It's a classic 'Fixes that Fail' where the short-term solution has created a long-term existential threat.",
+              "stocks_involved": [
+                {
+                  "stock_name": "Detention_Dimension_Fullness",
+                  "current_value": 98,
+                  "critical_threshold": 100,
+                  "time_to_threshold": "Weeks"
+                }
+              ],
+              "acceleration_rate": "Increasing, as rising student chaos prompts more detentions.",
+              "point_of_no_return": "When the stock hits 100, the dimension will rupture."
+            },
+            "contributing_factors": [
+              {
+                "factor": "Over-zealous hall monitoring",
+                "responsible_entity": "The Faculty",
+                "intentional": true,
+                "magnitude_of_contribution": "90%"
+              }
+            ]
+          },
+          "observable_manifestations": [
+            {
+              "symptom": "Flickering lights in the detention room. The smell of stale coffee and despair leaking into the hallways. Faint whispers of 'this is bogus' heard near the walls.",
+              "affected_regions": [
+                "Aguefort Academy"
+              ],
+              "affected_populations": [
+                "Students and Faculty"
+              ],
+              "severity_progression": "Symptoms are becoming more physical: lockers rattling, ectoplasmic residue on desks."
+            }
+          ],
+          "attempted_solutions": [
+            {
+              "solution_name": "Double Secret Detention",
+              "attempted_by": "Principal Chronos",
+              "method": "Trying to create a new, even more secret detention dimension.",
+              "intended_effect": "To relieve pressure on the first one.",
+              "actual_effect": "It failed, and he accidentally banished the school's prize-winning petunia to it.",
+              "failure_reason": "You can't solve a 'Fixes that Fail' problem by applying the same fix more intensely.",
+              "unintended_consequences": []
+            }
+          ],
+          "escalation_trajectory": {
+            "current_stage": "Critical",
+            "next_stage_trigger": "A mass detention event, like after a food fight.",
+            "stages_of_deterioration": [
+              {
+                "stage_name": "The Rupture",
+                "description": "The Detention Dimension bursts, releasing decades of forgotten fads, uncool monsters, and angry, powerful outcasts (including, possibly, the First Prom King) into Aguefort.",
+                "stock_values": [
+                  "Detention_Dimension_Fullness: 0 (post-rupture)",
+                  "Aguefort_Stability_Index: 0"
+                ],
+                "reversibility": "Impossible"
+              }
+            ]
+          },
+          "intervention_points": [
+            {
+              "intervention_type": "Dimensional Venting",
+              "target": "Safely release the pressure from the 'Detention_Dimension_Fullness' stock into a null plane.",
+              "required_resources": [
+                "A powerful Dork-Mancer's knowledge of planar physics",
+                "A distraction for the faculty"
+              ],
+              "difficulty": "Heroic",
+              "side_effects": [
+                "May accidentally release a few minorly-uncool entities."
+              ],
+              "opposing_forces": [
+                "The Faculty, who would see it as a major security breach."
+              ],
+              "window_of_opportunity": "Before the next major school infraction."
+            }
+          ],
+          "catastrophic_endpoint": {
+            "description": "The school is overrun by beings of pure anti-Clout. Their presence acts as a massive drain on the Global_Clout_Pool, plunging the world into a new 'Great Bummer' instantly. The age of magic and coolness ends.",
+            "affected_scope": "Global",
+            "final_stock_states": [
+              "Global_Clout_Pool: 100,000 (critical)",
+              "Average_Individual_Clout: 1"
+            ],
+            "irreversible_losses": [
+              "Most forms of magic",
+              "The concept of 'fun'"
+            ],
+            "survivor_count": "Everyone survives, but they have to get real jobs.",
+            "new_equilibrium": "A stable, grey, mundane world. The ultimate victory for the faculty's desire for 'order'."
+          },
+          "player_engagement_vectors": [
+            {
+              "hook_type": "Sabotage",
+              "description": "Break into the faculty lounge and destroy all the blank detention slips.",
+              "impact_potential": "Temporarily stops the flow, buying time.",
+              "faction_alignment": "The Arcane Punks"
+            },
+            {
+              "hook_type": "Investigation",
+              "description": "A student was given detention and has been gone for three days. His friends want you to find out what happened to him.",
+              "impact_potential": "Could lead to the discovery of the entire crisis.",
+              "faction_alignment": "Neutral"
+            }
+          ]
+        }
+      ],
+      "ancient_mysteries": [
+        {
+          "mystery_name": "The True Nature of Dork-Magic",
+          "mystery_type": "Paradox_explanation",
+          "central_question": "If Clout is the source of all power, how can 'Dork-Magic'—a power explicitly defined by its lack of Clout—even exist? Is it a loophole or a remnant of a previous cosmic system?",
+          "why_it_matters": "If there's an alternate power source, the entire social structure is a lie. It could be a path to liberation or a threat to reality.",
+          "evidence_and_clues": [
+            {
+              "clue_type": "Textual",
+              "description": "Ancient, pre-Cloutaclysm tablets that describe magic as a function of mathematics and universal constants, not social status.",
+              "location": "Hidden in the 'restricted section' of the Aguefort library.",
+              "interpretation_conflicts": [
+                {
+                  "faction": "The Faculty",
+                  "interpretation": "These are dangerous heretical texts that threaten the established order."
+                },
+                {
+                  "faction": "The Arcane Punks",
+                  "interpretation": "This is the 'source code' of reality, the true path to power."
+                }
+              ],
+              "authenticity": "Genuine"
+            }
+          ],
+          "competing_theories": [
+            {
+              "theory_name": "The Loophole Theory",
+              "proponent": "The Arcane Punks",
+              "explanation": "The laws of Clout are a 'social construct' layered over true reality. Dork-Magic taps into the underlying, objective physics.",
+              "supporting_evidence": [
+                "Dork-Magic works even in low-Clout zones."
+              ],
+              "contradictory_evidence": [
+                "It's weak and incredibly difficult compared to Clout-magic."
+              ],
+              "motivation_for_belief": "It validates their entire counter-culture and offers a path to power without compromise."
+            }
+          ],
+          "actual_truth": {
+            "revelation": "Dork-Magic is indeed the 'original' magic of the universe. The Clout-based system is an artificial construct created by the First Prom King and Queen. The 'Cloutaclysm' wasn't an accident; it was the catastrophic failure of their attempt to overwrite the fundamental laws of reality with their own, more narcissistic ones.",
+            "cosmic_law_implications": "The Cosmic Laws are not fundamental. They can be resisted, subverted, or even, with enough power, dismantled.",
+            "why_hidden": "The truth would invalidate the power of every popular person on the planet and expose the gods as cosmic vandals.",
+            "consequences_of_discovery": {
+              "knowledge_effects": "The ability to systematically weaken the Clout system.",
+              "political_effects": "An all-out war between the Clout-based factions and a new movement of Dork-Mancers.",
+              "theological_effects": "The death of the Prom King and Queen religion.",
+              "stock_effects": [
+                {
+                  "stock_name": "Global_Clout_Pool",
+                  "change_if_revealed": "Will begin a steady, irreversible decline as belief in the system falters."
+                }
+              ]
+            }
+          },
+          "investigation_path": {
+            "starting_hooks": [
+              "Finding a pre-Cloutaclysm artifact that functions without Clout.",
+              "Translating the cryptic scrawls of Gygax, the All-Knowing Nerd."
+            ],
+            "key_locations": [
+              "The Library's restricted section",
+              "The ruins of the First Prom King's palace"
+            ],
+            "required_skills": [
+              "Ancient languages",
+              "Planar physics",
+              "A tolerance for being called a nerd"
+            ],
+            "danger_level": "Extremely High",
+            "estimated_duration": "Full Campaign"
+          },
+          "red_herrings": [
+            "A theory that Dork-Magic is secretly fueled by the First Prom King from his prison dimension."
+          ]
+        }
+      ],
+      "future_threats": [
+        {
+          "threat_name": "The Prophecy of the Ever-Bummer",
+          "threat_type": "Stock_extrapolation",
+          "basis": "If the Global_Clout_Pool ever drops to its minimum critical threshold, the magical 'charge' of the world will dissipate, and the laws of magic will cease to function.",
+          "systemic_projection": {
+            "current_trend": "The 'Detention Dimension Overflow' crisis and the potential discovery of 'The True Nature of Dork-Magic' both create massive negative flows on the Global_Clout_Pool.",
+            "extrapolation_method": "Linear projection of stock depletion.",
+            "projected_timeline": {
+              "early_warning_signs": {
+                "timeframe": "Now",
+                "signs": [
+                  "Colors seem less vibrant",
+                  "Music sounds flat",
+                  "Cantrips are starting to fail"
+                ]
+              },
+              "point_of_inevitability": {
+                "timeframe": "1 Year",
+                "condition": "The Global_Clout_Pool drops below 250,000 Creds."
+              },
+              "manifestation": {
+                "timeframe": "2 Years",
+                "description": "The 'Ever-Bummer' descends."
+              }
+            }
+          },
+          "prophecy_or_warning": {
+            "source": "A cryptic quatrain found on the back of an ancient lunch menu.",
+            "original_text": "'When the forgotten return and the rules are unwritten / The colors will fade and the last Cred spent / The world will fall silent, its coolness smitten / And all shall be mundanely content.'",
+            "interpretations": [
+              {
+                "interpreter": "The Faculty",
+                "reading": "A warning against chaos and rule-breaking ('the forgotten return').",
+                "actions_taken": "Cracking down harder, which accelerates the crisis."
+              },
+              {
+                "interpreter": "The Arcane Punks",
+                "reading": "A promise of liberation from the tyranny of Clout ('the rules are unwritten').",
+                "actions_taken": "Trying to hasten the prophecy, unaware of the full consequences."
+              }
+            ],
+            "literal_accuracy": "Disturbingly accurate."
+          },
+          "grim_portents": [
+            {
+              "portent_number": 1,
+              "event_description": "The Annual School Dance is cancelled due to 'lack of spirit'.",
+              "world_state_change": "A major Clout-generating ritual fails, causing a noticeable dip in the Global_Clout_Pool.",
+              "prevention_window": "Closes",
+              "player_perception": "Obvious"
+            },
+            {
+              "portent_number": 2,
+              "event_description": "The first 'Grey Day,' where all color drains from the world for 24 hours.",
+              "world_state_change": "Widespread panic. Magic is 50% less effective.",
+              "prevention_window": "Remains_open",
+              "player_perception": "Obvious"
+            }
+          ],
+          "ultimate_manifestation": {
+            "description": "The world becomes Earth. A normal, boring, non-magical suburbia. The ultimate horror.",
+            "scope": "Existential",
+            "mechanism": "The Clout-based cosmic laws, deprived of their fuel stock, become inert. The underlying, 'boring' physics of Dork-Magic become the only laws of reality.",
+            "final_stock_configuration": [
+              "Global_Clout_Pool: 0"
+            ]
+          },
+          "prevention_strategies": [
+            {
+              "strategy_name": "The Party of the Century",
+              "approach": "Throw the single most awesome, amazing, legendary party in history to create a massive positive flow into the Global_Clout_Pool and 'recharge' the world.",
+              "requirements": [
+                "Uniting all the cliques",
+                "The perfect band",
+                "A mythical location"
+              ],
+              "success_likelihood": "Low",
+              "cost": "It would require a level of cooperation never before seen.",
+              "proposed_by": "A hopeful bard.",
+              "opposition": [
+                "Every clique's rivalry and mistrust."
+              ],
+              "paradox": "The planning and effort required would drain the organizers' Clout, making them too uncool to pull it off."
+            }
+          ],
+          "campaign_front_structure": {
+            "description": "The Ever-Bummer is a 'Front' driven by the slow decay of Clout.",
+            "impulse": "Apathy and Cynicism.",
+            "doom_clock_stages": [
+              {
+                "stage": 1,
+                "portent": "The School Dance is cancelled.",
+                "response_options": [
+                  "Try to throw an alternate party."
+                ]
+              },
+              {
+                "stage": 2,
+                "portent": "The first Grey Day.",
+                "response_options": [
+                  "Investigate the source of the Clout drain."
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "local_adventure_hooks": [
+        {
+          "hook_name": "The Phantom of the A/V Club",
+          "hook_type": "Investigation",
+          "scale": "Individual",
+          "location": "The basement A/V club room at Aguefort.",
+          "immediate_situation": "The A/V club's equipment is malfunctioning, showing ghostly images of forgotten students and cancelled TV shows. The club president, a timid Gnome, is convinced he's being haunted.",
+          "connection_to_global_crisis": {
+            "parent_crisis": "The Detention Dimension Overflow",
+            "relationship": "Early_warning",
+            "explanation": "The A/V equipment, being sensitive to planar frequencies, is picking up the first 'echoes' of the entities trapped in the overflowing Detention Dimension."
+          },
+          "systemic_cause": {
+            "root_stock_imbalance": "Detention_Dimension_Fullness is nearing its critical threshold.",
+            "causal_chain": [
+              "Faculty overuses detention -> Detention Dimension fills up -> Planar walls weaken -> Psychic echoes bleed through -> A/V equipment picks them up."
+            ]
+          },
+          "involved_parties": {
+            "victims": [
+              "The A/V Club"
+            ],
+            "antagonists": [
+              "The psychic pressure from the Dimension (unintentionally)"
+            ],
+            "neutral_parties": [],
+            "hidden_players": [
+              "The ghost of a student from 1978 who wants to warn someone."
+            ]
+          },
+          "complications": [
+            {
+              "complication": "The faculty believes the A/V club is experimenting with forbidden technology and threatens to give them all detention.",
+              "revelation_timing": "Mid_quest",
+              "impact": "This would worsen the root problem exponentially."
+            }
+          ],
+          "resolution_paths": [
+            {
+              "approach": "Techno-exorcism using Dork-Magic.",
+              "requirements": [
+                "A successful Dork-Magic skill check",
+                "Repurposing a VCR into a ghost trap."
+              ],
+              "outcomes": {
+                "immediate": "The hauntings stop, and the ghost's warning is clearly received.",
+                "local_stock_effects": [
+                  {
+                    "stock": "AV_Club_Morale",
+                    "change": "increase"
+                  }
+                ],
+                "global_ripples": "The players now have the first concrete evidence of the Detention Dimension crisis.",
+                "faction_reputation_changes": [
+                  {
+                    "faction": "The Arcane Punks",
+                    "change": "increase",
+                    "magnitude": 5
+                  }
+                ]
+              },
+              "moral_weight": "Low. It's clearly the right thing to do."
+            },
+            {
+              "approach": "Report the A/V club to the faculty.",
+              "requirements": [
+                "Being a total narc."
+              ],
+              "outcomes": {
+                "immediate": "The faculty shuts down the club and gives everyone detention.",
+                "local_stock_effects": [],
+                "global_ripples": "The Detention Dimension crisis accelerates, bringing the world closer to doom.",
+                "faction_reputation_changes": [
+                  {
+                    "faction": "The Faculty",
+                    "change": "increase",
+                    "magnitude": 2
+                  },
+                  {
+                    "faction": "The Arcane Punks",
+                    "change": "decrease",
+                    "magnitude": 10
+                  }
+                ]
+              },
+              "moral_weight": "High. It's a selfish, cowardly, and catastrophic choice."
+            }
+          ],
+          "rewards": {
+            "material": [
+              "A slightly haunted but functional video camera."
+            ],
+            "information": [
+              "The truth about the impending Detention Dimension Overflow."
+            ],
+            "relationships": [
+              "The eternal gratitude of the A/V Club."
+            ],
+            "world_state": "The players are now aware of a world-ending threat."
+          },
+          "failure_consequences": {
+            "immediate": "The A/V Club is disbanded and given detention.",
+            "escalation": "The hauntings spread to other parts of the school.",
+            "contribution_to_crisis": "The crisis clock for the Detention Dimension Overflow advances by one stage."
+          },
+          "estimated_duration": "1-2 sessions",
+          "difficulty": "Low",
+          "tone": "Scooby-Doo mystery with existential dread."
+        }
+      ],
+      "wild_card_events": [
+        {
+          "event_name": "Surprise Pep Rally",
+          "trigger_condition": "The school's collective 'Morale' stock drops below 20%.",
+          "probability": "Medium",
+          "description": "The Cheer-ocracy, sensing a dip in Clout, calls an emergency Pep Rally. They perform a risky, high-energy cheer to instantly boost school spirit.",
+          "systemic_disruption": {
+            "affected_stocks": [
+              {
+                "stock": "Global_Clout_Pool",
+                "disruption_type": "spike",
+                "magnitude": "medium"
+              }
+            ],
+            "cascade_potential": "Contained, but can backfire if the cheer is performed poorly, causing a Clout crash instead."
+          },
+          "faction_responses": [
+            {
+              "faction": "The Arcane Punks",
+              "response": "Attempt to disrupt the rally with a 'stink bomb' of Dork-Magic."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "current_storyline": null,
+  "active_factions": [],
+  "metadata": {
+    "generation_timestamp": "2023-10-27T10:00:00Z",
+    "internal_consistency_checks": {
+      "causal_chain_verified": true,
+      "stock_flow_balance": true,
+      "faction_goal_conflicts_identified": true,
+      "etymological_consistency": true
+    },
+    "dm_notes": {
+      "key_leverage_points": [
+        "The vulnerability of the Permanent Record in the Principal's office.",
+        "The rivalry between the Cheer Captain and the head of the Jock-Lords.",
+        "The fact that Dork-Magic is the 'true' magic of the universe.",
+        "The impending overflow of the Detention Dimension."
+      ],
+      "hidden_connections": [
+        "Principal Chronos was once a member of the Arcane Punks before he 'sold out'.",
+        "The Cheer Captain is secretly studying Dork-Magic to hedge her bets.",
+        "The First Prom King isn't just in the Detention Dimension; he's figured out how to control it."
+      ],
+      "improvisation_guidance": "When in doubt, ask 'What would be the most hilarious and/or dramatic high school thing to happen right now?' and then figure out how it affects the Clout economy. Everything is driven by social anxiety.",
+      "tone_reminders": [
+        "John Hughes meets The Lord of the Rings.",
+        "Juxtapose epic stakes with petty motivations.",
+        "Keep the synth-pop playing."
+      ]
+    }
+  }
+}

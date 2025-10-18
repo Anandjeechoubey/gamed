@@ -96,33 +96,48 @@ class WorldGenerator:
         responses = []
 
         # Initial generation
+        print(f"Starting world generation (feedback loops: {num_feedback_loops})...")
         initial_prompt = self._build_initial_prompt(user_prompt)
         prompts_used.append(initial_prompt)
+        print(f"Prompt length: {len(initial_prompt)} chars")
 
         config = self._create_config()
-        response = await self.client.aio.models.generate_content(
-            model=self.model,
-            contents=initial_prompt,
-            config=config,
-        )
-        current_world = response.text or ""
-        responses.append(current_world)
+        print("Calling Gemini API for initial generation...")
+        try:
+            response = await self.client.aio.models.generate_content(
+                model=self.model,
+                contents=initial_prompt,
+                config=config,
+            )
+            current_world = response.text or ""
+            print(f"Initial world generated: {len(current_world)} chars")
+            responses.append(current_world)
+        except Exception as e:
+            print(f"Error in initial world generation: {e}")
+            raise
 
         # Enhancement loops
         for i in range(num_feedback_loops - 1):
+            print(f"Starting enhancement iteration {i + 2}...")
             enhancement_prompt = self._build_enhancement_prompt(
                 current_world, iteration=i + 2
             )
             prompts_used.append(enhancement_prompt)
 
-            response = await self.client.aio.models.generate_content(
-                model=self.model,
-                contents=enhancement_prompt,
-                config=config,
-            )
-            current_world = response.text or ""
-            responses.append(current_world)
+            try:
+                response = await self.client.aio.models.generate_content(
+                    model=self.model,
+                    contents=enhancement_prompt,
+                    config=config,
+                )
+                current_world = response.text or ""
+                print(f"Enhancement {i + 2} completed: {len(current_world)} chars")
+                responses.append(current_world)
+            except Exception as e:
+                print(f"Error in enhancement iteration {i + 2}: {e}")
+                raise
 
+        print("World generation completed successfully")
         return current_world, prompts_used, responses
 
     def _build_initial_prompt(self, user_prompt: str = "") -> str:
@@ -222,6 +237,7 @@ class AIDungeonMaster:
         self.campaign_narrative_web_instruction = self._load_instruction(
             "generate_campaign_narrative_web.md"
         )
+        self.scene_generation_instruction = self._load_instruction("generate_scene.md")
 
     def _load_instruction(self, filename: str) -> str:
         """Load instruction file content"""
@@ -619,10 +635,35 @@ Make it dramatic, immersive, and consequential!"""
     ) -> Tuple[Scene, str, str]:
         """Generate a scene from a narrative graph event node
 
-        This ensures the scene is consistent with the narrative graph structure.
+        This ensures the scene is consistent with the narrative graph structure,
+        world philosophy, and character arcs.
         """
 
-        # Build player context
+        # Build comprehensive character context
+        # Include full character sheets for context
+        character_sheets = []
+        for player in players:
+            char_data = {
+                "id": player.character.id,
+                "name": player.character.name,
+                "description": player.character.description,
+                "detailed_description": player.character.detailed_description,
+                "attributes": player.character.attributes,
+                "backstory": player.character.backstory,
+                "current_stats": {
+                    "level": player.stats.level,
+                    "health": player.stats.health,
+                    "max_health": player.stats.max_health,
+                    "inventory": player.stats.inventory[:5]
+                    if player.stats.inventory
+                    else [],
+                },
+            }
+            character_sheets.append(char_data)
+
+        character_sheets_json = json.dumps(character_sheets, indent=2)
+
+        # Build player status summaries
         player_summaries = []
         for player in players:
             char_info = f"**{player.character.name}** (Lvl {player.stats.level})"
@@ -631,117 +672,109 @@ Make it dramatic, immersive, and consequential!"""
             char_info += f" | HP: {player.stats.health}/{player.stats.max_health}"
             player_summaries.append(char_info)
 
-        # Previous scene outcomes
+        # Previous scene outcomes for narrative continuity
         scene_history = ""
         if previous_scenes:
-            last_scenes = previous_scenes[-2:]
-            scene_history = "\n\n**Recent Events:**\n"
+            last_scenes = previous_scenes[-3:]  # Last 3 scenes for better context
+            scene_history = "\n\n=== RECENT SCENE HISTORY ===\n"
             for scene in last_scenes:
-                scene_history += f"- Scene {scene.scene_number}: {scene.title}\n"
+                scene_history += f"\n**Scene {scene.scene_number}: {scene.title}**\n"
+                scene_history += f"Description: {scene.description[:200]}...\n"
                 if scene.outcome_summary:
-                    scene_history += f"  Outcome: {scene.outcome_summary}\n"
+                    scene_history += f"Outcome: {scene.outcome_summary}\n"
+                # Include recent player actions for continuity
+                if scene.actions:
+                    recent_actions = scene.actions[-3:]
+                    scene_history += "Key Actions:\n"
+                    for action in recent_actions:
+                        scene_history += (
+                            f"  - {action.player_name}: {action.action_text}\n"
+                        )
 
-        prompt = f"""You are the Dungeon Master. Generate a vivid, immersive scene based on the narrative event below.
+        # Build comprehensive prompt using the instruction template
+        prompt = f"""{self.scene_generation_instruction}
 
-**World Context:**
+=== INPUTS FOR SCENE GENERATION ===
+
+## $GAME_WORLD (Complete World Context)
+
 {world.content}
 
-**Character Arcs (PC Narrative Web):**
+## $CHARACTER_SHEETS (All Player Characters)
+
+```json
+{character_sheets_json}
+```
+
+## $CHARACTER_NARRATIVE_WEB (Character Arc Blueprint)
+
 {character_narrative_web}
 
-**Current Party Status:**
+## $NARRATIVE_EVENT (Current Event to Transform into Scene)
+
+**Event Details:**
+- **Event ID**: {narrative_event.id}
+- **Event Name**: {narrative_event.name}
+- **Event Type**: {narrative_event.type}
+- **Narrative Purpose**: {narrative_event.narrative_purpose}
+- **World Context**: {narrative_event.world_context}
+- **PC Relevance**: {narrative_event.pc_relevance}
+- **Scene Setup**: {narrative_event.scene_setup}
+- **Key Conflict**: {narrative_event.key_conflict}
+- **Possible Approaches**: {", ".join(narrative_event.possible_approaches)}
+- **Success Outcomes**: {", ".join(narrative_event.success_outcomes)}
+- **Failure Outcomes**: {", ".join(narrative_event.failure_outcomes)}
+
+## Current Party Status Summary
+
 {chr(10).join(player_summaries)}
 
 {scene_history}
 
-**Narrative Event to Adapt into Scene:**
-- Event ID: {narrative_event.id}
-- Event Name: {narrative_event.name}
-- Event Type: {narrative_event.type}
-- Narrative Purpose: {narrative_event.narrative_purpose}
-- World Context: {narrative_event.world_context}
-- PC Relevance: {narrative_event.pc_relevance}
-- Scene Setup: {narrative_event.scene_setup}
-- Key Conflict: {narrative_event.key_conflict}
-- Possible Approaches: {", ".join(narrative_event.possible_approaches)}
-- Success Outcomes: {", ".join(narrative_event.success_outcomes)}
-- Failure Outcomes: {", ".join(narrative_event.failure_outcomes)}
+---
 
-**Your Task:**
-Transform this narrative event into an immersive, playable scene:
-1. Write a vivid 2-3 paragraph description that brings the scene to life
-2. Frame the key conflict in an engaging way
-3. Make players feel the stakes
-4. Respect the narrative event's purpose and PC relevance
-5. Honor the world lore and character arcs
+## YOUR TASK
 
-**Output Format (JSON):**
-{{
-  "title": "Scene Title (based on event name)",
-  "description": "2-3 immersive paragraphs bringing the scene to life",
-  "objective": {{
-    "description": "Clear objective derived from key conflict",
-    "success_conditions": ["condition 1", "condition 2"]
-  }},
-  "participating_players": ["all"]
-}}
+Generate Scene #{scene_number} following the instruction guidelines above.
 
-Make it dramatic and memorable!"""
+**Key Requirements:**
+1. Focus deeply on characters whose stakes are mentioned in "PC Relevance"
+2. Ground the scene in the world's systemic philosophy (Central Conceit, Cosmic Laws, Stocks/Flows)
+3. Make the key conflict from the narrative event vivid and immediate
+4. Show how this scene connects to the world's larger crises and faction goals
+5. Ensure player choices will have clear systemic impacts
+6. Build from the narrative continuity of previous scenes
 
-        try:
-            response = await self.client.aio.models.generate_content(
-                model=self.model_name, contents=prompt
-            )
-            response_text = response.text.strip()
+**Output ONLY valid JSON matching the format specified in the instruction.**
+"""
 
-            # Parse JSON
-            json_text = response_text
-            if "```json" in response_text:
-                json_text = response_text.split("```json")[1].split("```")[0].strip()
-            elif "```" in response_text:
-                json_text = response_text.split("```")[1].split("```")[0].strip()
+        response = await self.client.aio.models.generate_content(
+            model=self.model_name, contents=prompt
+        )
+        scene_data = self._parse_json_response(response.text)
 
-            scene_data = json.loads(json_text)
+        # Determine participating players
+        participating_player_ids = [p.id for p in players]
 
-            # Determine participating players
-            participating_player_ids = [p.id for p in players]
-
-            # Create scene
-            scene = Scene(
-                scene_id=str(uuid.uuid4()),
-                scene_number=scene_number,
-                title=scene_data.get("title", narrative_event.name),
-                description=scene_data.get("description", narrative_event.scene_setup),
-                objective=SceneObjective(
-                    description=scene_data["objective"]["description"],
-                    success_conditions=scene_data["objective"].get(
-                        "success_conditions", []
-                    ),
+        # Create scene
+        scene = Scene(
+            scene_id=str(uuid.uuid4()),
+            scene_number=scene_number,
+            title=scene_data.get("title", narrative_event.name),
+            description=scene_data.get("description", narrative_event.scene_setup),
+            objective=SceneObjective(
+                description=scene_data["objective"]["description"],
+                success_conditions=scene_data["objective"].get(
+                    "success_conditions", []
                 ),
-                participating_players=participating_player_ids,
-                current_turn_player=participating_player_ids[0]
-                if participating_player_ids
-                else None,
-            )
+            ),
+            participating_players=participating_player_ids,
+            current_turn_player=participating_player_ids[0]
+            if participating_player_ids
+            else None,
+        )
 
-            return scene, prompt, response_text
-
-        except Exception as e:
-            print(f"Error generating scene from narrative event: {e}")
-            # Fallback: use narrative event data directly
-            scene = Scene(
-                scene_id=str(uuid.uuid4()),
-                scene_number=scene_number,
-                title=narrative_event.name,
-                description=f"{narrative_event.scene_setup}\n\n{narrative_event.world_context}",
-                objective=SceneObjective(
-                    description=narrative_event.key_conflict,
-                    success_conditions=narrative_event.possible_approaches,
-                ),
-                participating_players=[p.id for p in players],
-                current_turn_player=players[0].id if players else None,
-            )
-            return scene, prompt, "Fallback scene from narrative event"
+        return scene, prompt, response.text
 
     async def process_player_action(
         self,

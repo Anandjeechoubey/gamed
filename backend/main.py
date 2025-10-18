@@ -1,3 +1,4 @@
+import random
 from fastapi import (
     FastAPI,
     WebSocket,
@@ -448,9 +449,23 @@ async def generate_world(
         raise HTTPException(status_code=400, detail="World already generated")
 
     # === WORLD GENERATION ===
-    world, combined_prompts, world_response = await ai_dm.generate_world(
-        request.host_input
-    )
+    print(f"Starting world generation for session {session_id}")
+    try:
+        world, combined_prompts, world_response = await ai_dm.generate_world(
+            request.host_input,
+            temperature=min(1.0, 0.2 + random.random()),
+            num_feedback_loops=3,
+        )
+        print(f"World generation successful for session {session_id}")
+    except Exception as e:
+        print(f"Error generating world for session {session_id}: {e}")
+        import traceback
+
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500, detail=f"Failed to generate world: {str(e)}"
+        )
+
     session.world = world
     session.status = "world_generated"
 
@@ -469,9 +484,23 @@ async def generate_world(
 
     # === CHARACTER GENERATION ===
 
-    # Generate 2x characters based on number of players
+    # Generate 6x characters based on number of players
     num_players = len(session.players)
-    characters = await ai_dm.generate_characters(num_players * 2, world)
+    print(
+        f"Starting character generation for session {session_id} ({num_players * 6} characters)"
+    )
+    try:
+        characters = await ai_dm.generate_characters(num_players * 6, world)
+        print(f"Character generation successful for session {session_id}")
+    except Exception as e:
+        print(f"Error generating characters for session {session_id}: {e}")
+        import traceback
+
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500, detail=f"Failed to generate characters: {str(e)}"
+        )
+
     session.available_characters = characters
     session.status = "character_selection"
 
@@ -977,6 +1006,8 @@ async def next_scene(session_id: str):
     total_events = len(session.narrative_graph.events)
     session.campaign_progress = min(100, int((scene_count / total_events) * 100))
 
+    assert session.world is not None
+    assert session.character_narrative_web is not None
     # Generate scene from narrative event
     (
         scene,
