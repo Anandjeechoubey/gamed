@@ -222,7 +222,7 @@ Generate a complete world document following the instruction format above.
         """Generate characters based on the number of players and the world"""
         prompt = f"""Based on the following world:
 
-{world.content[:2000]}...
+{world.content}...
 
 Generate {num_players} unique and diverse characters suitable for this world. Each character should have:
 - A unique name
@@ -307,8 +307,14 @@ Based on the world and characters above, generate a character narrative web foll
             fallback = "Character narrative web placeholder..."
             return fallback, prompt, fallback
     
-    async def generate_campaign_narrative_web(self, world: World, characters: List[Character], character_narrative_web: str) -> tuple[NarrativeGraph, str, str]:
+    async def generate_campaign_narrative_web(self, world: World, characters: List[Character], character_narrative_web: str, players: List[Player]) -> tuple[NarrativeGraph, str, str]:
         """Generate campaign narrative web using thinking model for consistency
+        
+        Args:
+            world: Generated world
+            characters: List of selected characters
+            character_narrative_web: Character narrative web
+            players: List of players (for creating intro events)
         
         Returns:
             tuple: (NarrativeGraph, prompt_used, response_text)
@@ -373,6 +379,10 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
             
             # Parse and validate response
             narrative_graph = self._parse_and_validate_narrative_graph(response_text)
+            
+            # Add character intro events
+            narrative_graph = self._add_intro_events_to_graph(narrative_graph, players)
+            
             return narrative_graph, prompt, response_text
             
         except Exception as e:
@@ -385,6 +395,10 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
                 )
                 response_text = response.text
                 narrative_graph = self._parse_and_validate_narrative_graph(response_text)
+                
+                # Add character intro events
+                narrative_graph = self._add_intro_events_to_graph(narrative_graph, players)
+                
                 return narrative_graph, prompt, response_text
             except Exception as e2:
                 print(f"Error with fallback model: {e2}")
@@ -406,12 +420,258 @@ Output ONLY valid JSON matching the NarrativeGraph schema above.
                             pc_relevance="All characters meet",
                             scene_setup="The party gathers in a tavern",
                             key_conflict="Will they accept the call to adventure?",
-                            possible_approaches=["Accept quest", "Decline and leave"]
+                            possible_approaches=["Accept quest", "Decline and leave"],
+                            participating_players=[p.id for p in players]  # All players
                         )
                     ],
                     edges=[]
                 )
+                
+                # Add character intro events
+                fallback_graph = self._add_intro_events_to_graph(fallback_graph, players)
+                
                 return fallback_graph, prompt, str(fallback_graph.model_dump_json())
+    
+    def _add_intro_events_to_graph(self, narrative_graph: NarrativeGraph, players: List[Player]) -> NarrativeGraph:
+        """Add character intro events to the narrative graph
+        
+        Args:
+            narrative_graph: The generated narrative graph
+            players: List of players with selected characters
+            
+        Returns:
+            Modified narrative graph with intro events prepended
+        """
+        intro_events = []
+        intro_edges = []
+        
+        for player in players:
+            if not player.character:
+                continue
+                
+            # Create intro event for this character
+            intro_event = NarrativeEvent(
+                event_type="character_intro",
+                id=f"INTRO_{player.character.id[:8]}",
+                name=f"{player.character.name}'s Past",
+                success_outcomes=["Player understands character's motivations"],
+                failure_outcomes=[],  # Intros can't fail - purely observational
+                narrative_purpose=f"Introduce {player.character.name} through a defining moment from their past",
+                world_context=f"Flashback to {player.character.name}'s history before the adventure",
+                pc_relevance=f"Establishes {player.character.name}'s motivations and personality",
+                scene_setup=f"A pivotal moment in {player.character.name}'s life that shaped who they are",
+                key_conflict="Who is this character and what drives them?",
+                possible_approaches=["Watch and understand"],
+                participating_players=[player.id]  # Only this player
+            )
+            intro_events.append(intro_event)
+            
+            # Create edge from intro to starting event
+            intro_edge = NarrativeEdge(
+                from_event_id=intro_event.id,
+                to_event_id=narrative_graph.starting_event_id,
+                condition=f"{intro_event.name} completed",
+                description=f"{player.character.name} joins the adventure"
+            )
+            intro_edges.append(intro_edge)
+        
+        # Prepend intro events and edges to the graph
+        narrative_graph.events = intro_events + narrative_graph.events
+        narrative_graph.edges = intro_edges + narrative_graph.edges
+        
+        print(f"✅ Added {len(intro_events)} character intro events to narrative graph")
+        
+        return narrative_graph
+    
+    async def generate_character_intro_scene(
+        self,
+        narrative_event: NarrativeEvent,
+        character: Character,
+        world: World,
+        character_narrative_web: str
+    ) -> Tuple[Scene, str, str]:
+        """Generate character introduction scene - a cinematic flashback
+        
+        Args:
+            narrative_event: The intro event from the graph
+            character: The character being introduced
+            world: Generated world context
+            character_narrative_web: Character narrative web
+            
+        Returns:
+            tuple: (Scene, prompt_used, response_text)
+        """
+        
+        prompt = f"""Generate a CHARACTER INTRODUCTION SCENE - a cinematic flashback.
+
+**Character:**
+- Name: {character.name}
+- Description: {character.description}
+- Backstory: {character.backstory}
+- Attributes: {json.dumps(character.attributes)}
+
+**World Context:**
+{world.content[:1000]}
+
+**Character Arc Context:**
+{character_narrative_web[:800]}
+
+**Requirements:**
+- Show ONE defining moment from their past that shaped who they are
+- Write 2-3 vivid paragraphs in PAST TENSE (this is a flashback)
+- Show the character's personality through their actions, not exposition
+- End with a moment of reflection on what this means to them
+- Make it dramatic, emotional, and character-defining
+
+**Output JSON:**
+{{
+  "title": "{character.name}: [Brief evocative title]",
+  "description": "[2-3 paragraph cinematic flashback in past tense]",
+  "character_insight": "[One sentence about what this moment reveals about the character]"
+}}
+
+Output ONLY valid JSON."""
+        
+        try:
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
+            data = self._parse_json_response(response.text)
+            
+            # Create the intro scene
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                event_id=narrative_event.id,
+                scene_number=0,  # Intros are always scene 0
+                title=data["title"],
+                description=data["description"],
+                objective=SceneObjective(
+                    description="Watch this character's defining moment",
+                    completed=False
+                ),
+                current_turn_player=None  # No turns in intro scenes
+            )
+            
+            print(f"✅ Generated intro scene for {character.name}")
+            return scene, prompt, response.text
+            
+        except Exception as e:
+            print(f"Error generating character intro scene: {e}")
+            # Fallback scene
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                event_id=narrative_event.id,
+                scene_number=0,
+                title=f"{character.name}: The Past",
+                description=f"A glimpse into {character.name}'s past: {character.backstory}",
+                objective=SceneObjective(
+                    description="Understand this character",
+                    completed=False
+                ),
+                current_turn_player=None
+            )
+            return scene, prompt, str(e)
+    
+    async def generate_transition_scene(
+        self,
+        edge: NarrativeEdge,
+        from_event: NarrativeEvent,
+        to_event: NarrativeEvent,
+        world: World,
+        players: List[Player],
+        previous_scene: Scene
+    ) -> Tuple[Scene, str, str]:
+        """Generate transition scene between narrative events
+        
+        Works for ALL edge types including intro → main event.
+        
+        Args:
+            edge: The narrative edge being traversed
+            from_event: Previous event
+            to_event: Next event
+            world: World context
+            players: Players involved
+            previous_scene: The scene just completed
+            
+        Returns:
+            tuple: (Scene, prompt_used, response_text)
+        """
+        
+        # Special handling for intro → main event transitions
+        is_intro_transition = from_event.event_type == "character_intro"
+        
+        # Build player info
+        player_names = ", ".join([p.character.name for p in players if p.character])
+        
+        prompt = f"""Generate a TRANSITION SCENE between narrative events.
+
+**Previous Event:** {from_event.name}
+**Next Event:** {to_event.name}
+**Transition Context:** {edge.description}
+**Outcome of Previous Scene:** {previous_scene.outcome_summary or "The scene concluded"}
+
+**{"Character" if is_intro_transition else "Party"}:** {player_names}
+
+**World Context:**
+{world.content[:600]}
+
+{f"**SPECIAL:** This is a character joining the adventure from their backstory. Show how they transition from their past (the flashback) to the present moment where the adventure begins." if is_intro_transition else ""}
+
+**Requirements:**
+- Acknowledge what just happened in the previous scene
+- Create a calm, roleplay-friendly moment for character interaction
+- Write 1-2 paragraphs in PRESENT TENSE
+- Reference the transition context: {edge.description}
+- End with an open-ended prompt that encourages roleplay
+
+**Output JSON:**
+{{
+  "title": "[2-4 word transition title]",
+  "description": "[1-2 paragraph scene setting in present tense]",
+  "prompt": "[Open question or situation that encourages roleplay]"
+}}
+
+Output ONLY valid JSON."""
+        
+        try:
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
+            data = self._parse_json_response(response.text)
+            
+            # Create transition scene
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                event_id=f"TRANS_{from_event.id}_TO_{to_event.id}",
+                scene_number=previous_scene.scene_number + 1,
+                title=data["title"],
+                description=data["description"],
+                objective=SceneObjective(
+                    description=data["prompt"],
+                    completed=False
+                )
+            )
+            
+            print(f"✅ Generated transition scene: {from_event.name} → {to_event.name}")
+            return scene, prompt, response.text
+            
+        except Exception as e:
+            print(f"Error generating transition scene: {e}")
+            # Fallback scene
+            scene = Scene(
+                scene_id=str(uuid.uuid4()),
+                event_id=f"TRANS_{from_event.id}_TO_{to_event.id}",
+                scene_number=previous_scene.scene_number + 1,
+                title="Moving Forward",
+                description=f"The party moves from {from_event.name} toward {to_event.name}. {edge.description}",
+                objective=SceneObjective(
+                    description="What do you do?",
+                    completed=False
+                )
+            )
+            return scene, prompt, str(e)
     
     def _parse_and_validate_narrative_graph(self, response_text: str) -> NarrativeGraph:
         """Parse and validate narrative graph from AI response"""

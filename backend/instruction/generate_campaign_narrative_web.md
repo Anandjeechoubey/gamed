@@ -28,9 +28,11 @@ The graph must contain:
 
 #### `NarrativeEvent`
 
+**Note:** All events you generate should have `"event_type": "main_event"`. Character intro events and transition events are added automatically by the system.
+
 ```json
 {
-  "type": "event",
+  "event_type": "main_event",
   "id": "EV1",
   "name": "Shadows in the Market",
   "success_outcomes": [
@@ -42,8 +44,8 @@ The graph must contain:
       "City watch blames the PCs for chaos"
     ],
   "narrative_purpose": "Introduce the cult and pull PCs into conflict.",
-  "world_context": "Lethanar’s markets are under growing cult influence.",
-  "pc_relevance": "PC1’s vendetta and PC3’s prophetic vision intersect here.",
+  "world_context": "Lethanar's markets are under growing cult influence.",
+  "pc_relevance": "PC1's vendetta and PC3's prophetic vision intersect here.",
   "scene_setup": "In the crowded night market, cloaked figures ambush a relic trader.",
   "key_conflict": "Do the PCs intervene, investigate, or ignore the incident?",
   "possible_approaches": ["Fight the cultists", "Negotiate", "Shadow them"],
@@ -52,7 +54,8 @@ The graph must contain:
   "npc_roles": ["Merchant", "Cultist"],
   "thematic_resonance": "The cult's influence spreads through the market.",
   "time_pressure": "Urgent: 3 rounds",
-  "tactical_layer": "combat"
+  "tactical_layer": "combat",
+  "participating_players": ["player1", "player2"]
 }
 ```
 
@@ -91,6 +94,10 @@ The graph must contain:
      * Serve a **clear narrative purpose** (advance story, reveal secret, test loyalty, shift faction balance).
      * Tie into **world lore** and **at least one PC flaw, bond, or goal**.
      * Offer **meaningful choices** with distinct consequences.
+     * Include **participating_players**: list of player IDs who must be present for this event
+       - Single player ID = async event (that player can experience alone)
+       - Multiple player IDs = sync event (all must be present)
+       - Major events (milestones, climaxes) should include ALL players
 
 3. **Graph Logic:**
 
@@ -134,7 +141,7 @@ Your output MUST be a valid JSON object with this exact structure:
   "starting_event_id": "EV1",
   "events": [
     {
-      "type": "event|milestone|choice_point|climax",
+      "event_type": "main_event",
       "id": "EV1",
       "name": "Event Name",
       "success_outcomes": ["outcome1", "outcome2"],
@@ -144,7 +151,8 @@ Your output MUST be a valid JSON object with this exact structure:
       "pc_relevance": "Which PCs involved and why",
       "scene_setup": "How to frame this as a scene",
       "key_conflict": "Central challenge",
-      "possible_approaches": ["approach1", "approach2"]
+      "possible_approaches": ["approach1", "approach2"],
+      "participating_players": ["player_id1", "player_id2"]
     }
   ],
   "edges": [

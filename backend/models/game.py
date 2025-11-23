@@ -40,6 +40,8 @@ class Player(BaseModel):
     character: Optional[Character] = None  # Selected character
     stats: PlayerStats = Field(default_factory=PlayerStats)  # Player's gameplay stats
     joined_at: datetime = Field(default_factory=datetime.now)
+    current_event_id: Optional[str] = None  # Current event in narrative graph
+    event_progression: List[str] = []  # List of event IDs completed
 
 
 class PromptType(str, Enum):
@@ -90,10 +92,10 @@ class Scene(BaseModel):
     """A dynamic scene within the campaign"""
     scene_id: str
     scene_number: int
+    event_id: str
     title: str
     description: str  # Initial scene setting
     objective: SceneObjective
-    participating_players: List[str] = []  # Player IDs involved in this scene
     actions: List[PlayerAction] = []  # All actions taken in this scene
     current_turn_player: Optional[str] = None  # Which player's turn it is
     status: Literal["active", "completed"] = "active"
@@ -110,9 +112,9 @@ class GameEvent(BaseModel):
     """Tracks every action/event in the game for full replay capability"""
     event_id: str
     timestamp: datetime = Field(default_factory=datetime.now)
-    event_type: str  # e.g., "session_created", "player_joined", "world_generated", "character_selected", etc.
     actor_id: Optional[str] = None  # Player or system that triggered the event
     data: Dict[str, Any] = {}  # Event-specific data
+    participating_players: List[str] = Field(min_length=1)  # At least one player required
     
     # For LLM interactions
     llm_request: Optional[str] = None  # User input or prompt sent to LLM
@@ -172,15 +174,33 @@ class GameSession(BaseModel):
         return any(p.character and p.character.id == character_id for p in self.players)
     
     def add_event(self, event_type: str, actor_id: Optional[str] = None, 
-                  data: Dict[str, Any] = None, llm_request: Optional[str] = None,
+                  data: Dict[str, Any] = None, participating_players: List[str] = None,
+                  scene_type: Literal["intro_scene", "transition_scene", "main_event"] = None,
+                  llm_request: Optional[str] = None,
                   llm_response: Optional[str] = None, llm_metadata: Dict[str, Any] = None) -> GameEvent:
-        """Add an event to the session history"""
+        """Add an event to the session history
+        
+        Args:
+            event_type: Event type string (legacy, kept for backward compat)
+            scene_type: New Literal type for scene types (intro_scene, transition_scene, main_event)
+        """
         import uuid
+        
+        # If scene_type not provided, try to infer from event_type or use default
+        if scene_type is None:
+            if "intro" in event_type.lower():
+                scene_type = "intro_scene"
+            elif "transition" in event_type.lower():
+                scene_type = "transition_scene"
+            else:
+                scene_type = "main_event"
+        
         event = GameEvent(
             event_id=str(uuid.uuid4()),
-            event_type=event_type,
             actor_id=actor_id,
             data=data or {},
+            participating_players=participating_players or ["system"],  # Default to system if not provided
+            event_type=scene_type,
             llm_request=llm_request,
             llm_response=llm_response,
             llm_metadata=llm_metadata or {}
@@ -276,7 +296,7 @@ class NarrativeEdge(BaseModel):
 
 class NarrativeEvent(BaseModel):
     """Event node in the campaign narrative graph"""
-    type: Literal["event", "milestone", "choice_point", "climax"] = "event"
+    event_type: Literal["character_intro", "main_event", "transition_event"] = "main_event"
     id: str = Field(..., description="Unique event ID, format 'EV<number>' (e.g., 'EV1').")
     name: str = Field(..., description="Short evocative title for the event (3–6 words).")
     success_outcomes: List[str] = Field(..., description="1–3 distinct success outcomes and their immediate narrative effect.")
@@ -294,7 +314,7 @@ class NarrativeEvent(BaseModel):
     time_pressure: Optional[str] = Field(None, description="If present, the time constraint in play (e.g., 'urgent: 3 rounds').")
     tactical_layer: Optional[str] = Field(None, description="Primary gameplay mode: 'combat', 'social', 'exploration', 'puzzle', 'resource farming'.")
     meta: Optional[Dict[str, Any]] = Field(None, description="Additional metadata for the event; Feel free to add any additional fields as needed.")
-
+    participating_players: List[str] = Field(min_length=1, description="List of player IDs required for this event")
 
 class NarrativeGraph(BaseModel):
     """Complete campaign narrative graph"""
